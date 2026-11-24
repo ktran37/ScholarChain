@@ -1,0 +1,29 @@
+{
+ "code": {
+  "experiments/p16-evaluation/er_summary.py": "54db5a3ed8bc45cee99bf0da19e3314a9c07866c7739e99b43ce9511acbfa8f5",
+  "experiments/p16-evaluation/p16lib.py": "e5e441079d231fd027d608d9174c25c7e6fcec4f386dc646032d06cfa479f929"
+ },
+ "heldOutReport": null,
+ "inputs": {
+  "a2r5.collected": {
+   "bytes": 1463,
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-a2-er-10k-r5/collected-summary.json",
+   "sha256": "36872776bb417f832e8a5db2bf9ec881ded99fe316f16aa5baabb442d30df345"
+  },
+  "b2.collected": {
+   "bytes": 1475,
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-b2-er-50k/raw-run-02/collected-summary.json",
+   "sha256": "0ab6ebbcb7a301b681db2b1478dbd1d1fd52986d19d34d99b4cb8fda1ab08b7a"
+  },
+  "p0:SHA256SUMS": {
+   "path": "target/p16-local-preflight/SHA256SUMS",
+   "sha256": "c8d65123fa05b880dc53ab46055c7087c0e6bef3d3a6a6d93079d7c33ee7d069"
+  },
+  "p0:er/raw/run-3727afd746e0bad33a0196df9d19b626/manifest.json": {
+   "path": "target/p16-local-preflight/er/raw/run-3727afd746e0bad33a0196df9d19b626/manifest.json",
+   "sha256": "aabc25a70dcd0e0ba228d4e828751089189cb805dca0570300a646fd8ac2e0ae"
+  }
+ },
+ "lib": "p16lib/1",
+ "rule": "p16-er/2"
+}

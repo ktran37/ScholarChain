@@ -1,0 +1,8 @@
+{
+ "code": {
+  "experiments/p16-evaluation/determinism_compare.py": "73b7a54d9324ce58acc2d9358459877207b164e06cdd1bd9b6ddeedf86d3dd6c",
+  "experiments/p16-evaluation/p16lib.py": "e5e441079d231fd027d608d9174c25c7e6fcec4f386dc646032d06cfa479f929"
+ },
+ "lib": "p16lib/1",
+ "rule": "p16-determinism/1"
+}

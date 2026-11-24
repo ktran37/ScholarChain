@@ -1,0 +1,30 @@
+{
+ "allSameSet": true,
+ "pairs": {
+  "er": {
+   "onlyInOther": [],
+   "onlyInP0": [],
+   "otherEntries": 15,
+   "p0Entries": 15,
+   "sameOrder": true,
+   "sameSet": true
+  },
+  "hadoop": {
+   "onlyInOther": [],
+   "onlyInP0": [],
+   "otherEntries": 148,
+   "p0Entries": 148,
+   "sameOrder": true,
+   "sameSet": true
+  },
+  "spark": {
+   "onlyInOther": [],
+   "onlyInP0": [],
+   "otherEntries": 158,
+   "p0Entries": 158,
+   "sameOrder": true,
+   "sameSet": true
+  }
+ },
+ "rule": "p16-classpath/1"
+}

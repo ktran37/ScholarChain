@@ -1,0 +1,13 @@
+{
+ "a": "target/experiments/p16-evaluation/raw-run-01/suite-run-01",
+ "b": "target/experiments/p16-evaluation/raw-run-01/suite-run-02",
+ "different": [],
+ "equal": 27,
+ "filesA": 27,
+ "filesB": 27,
+ "identical": true,
+ "mode": "tree",
+ "onlyInA": [],
+ "onlyInB": [],
+ "rule": "p16-determinism/1"
+}

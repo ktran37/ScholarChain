@@ -1,0 +1,278 @@
+{
+  "manifestSchemaVersion": "resolution-manifest-v2",
+  "tool": "er-resolve/10",
+  "runId": "run-fc65c69d9ddb7f9b884834fb2265c152",
+  "decidedAt": "2026-11-06T00:00:00Z",
+  "command": "sbt \"entityResolution/runMain org.scholarchain.entityresolution.run.ResolveCli\"",
+  "input": {
+    "path": "modules/entity-resolution/review-queue/review-queue.jsonl",
+    "sha256": "sha256:33532e28d658b3068037e0a90242784e4ded067a187518283c2a02124366bc2e",
+    "sourceVersionDefinition": "first 23 characters of input.sha256 (a truncated hash, not a dataset version)",
+    "lines": 651,
+    "linesDefinition": "valid pairs + invalid records after intake (an invalid record is one input line, or one duplicate or conflicting pair). It is not a count of file lines: blank lines are skipped; for Phase 4 input it spans selected-works, match-candidates and, with --phase4-include-coauthor-pairs, pair-candidates, whose line numbers are separate (invalid-input.jsonl names the file of every record)"
+  },
+  "intake": {
+    "validPairs": 651,
+    "invalidRecords": 0,
+    "invalidRecordsIncludingRunFailures": 0,
+    "runFailuresByReason": {},
+    "invalidByReason": {},
+    "conflictingEndpointLines": 0,
+    "invalidRecordsDefinition": "intake-level invalid records only (malformed or conflicting input lines, and intake DUPLICATE_PAIR from the coauthor-pair dedupe); run-level DUPLICATE_PAIR and DECISION_BUILD_FAILED records are in runFailuresByReason and in invalidRecordsIncludingRunFailures, and are counted in the per-task invalid counter",
+    "counterDefinition": "per task: input = valid pairs of that task + invalid records attributed to that task (an invalid record names its task when its line does); records with no task are counted under UNATTRIBUTED"
+  },
+  "idRulesVersion": "id-rules/2",
+  "featureVersion": "features/1",
+  "normVersion": "norm/1",
+  "cjkKeyPolicyVersion": "name-keys-cjk/1",
+  "configDigest": "289c2c6a5367348181ab2654d8b62a6d",
+  "policies": {
+    "RESEARCHER_IDENTITY": {
+      "version": "researcher-identity-policy/2",
+      "hash": "sha256:aa734903d4e0701c0cfd032ecb30aa1ee0214f2c0017dcfdf93b9cfeadefe73b",
+      "resource": "policy/researcher-identity-policy-2.json",
+      "status": "UNCALIBRATED",
+      "calibration": {
+        "status": "UNCALIBRATED"
+      },
+      "llm": {
+        "enabled": false,
+        "maxCalls": 100,
+        "maxFieldChars": 200,
+        "maxPromptChars": 6000,
+        "timeoutMillis": 10000
+      },
+      "thresholds": {
+        "accept": 0.8,
+        "reject": 0.3
+      }
+    },
+    "WORK": {
+      "version": "work-policy/2",
+      "hash": "sha256:94a7f09704c140bbaa49f0b4ea843fb54da6f6edd96385aef975e23eac51b635",
+      "resource": "policy/work-policy-2.json",
+      "status": "UNCALIBRATED",
+      "calibration": {
+        "status": "UNCALIBRATED"
+      },
+      "llm": {
+        "enabled": false,
+        "maxCalls": 100,
+        "maxFieldChars": 200,
+        "maxPromptChars": 6000,
+        "timeoutMillis": 10000
+      },
+      "thresholds": {
+        "accept": 0.8,
+        "reject": 0.3
+      }
+    }
+  },
+  "policyStatus": {
+    "RESEARCHER_IDENTITY": "UNCALIBRATED",
+    "WORK": "UNCALIBRATED"
+  },
+  "llm": {
+    "provider": "MODEL:claude-haiku-5-5;callTimeoutMs=435000;services-er-call-timeout/1+firewall=held-out-llm-evaluation-gate/1(EVALUATION-ONLY, HELD_OUT pairs 114, keys 81b721cbf962dcda3e2a219774cf5441)",
+    "descriptor": "MODEL:claude-haiku-5-5;callTimeoutMs=435000;services-er-call-timeout/1+firewall=held-out-llm-evaluation-gate/1(EVALUATION-ONLY, HELD_OUT pairs 114, keys 81b721cbf962dcda3e2a219774cf5441)/claude-haiku-5-5/rag-er-adjudication-prompt-v1@sha256:0c72e55b62a45b9d9fc5d03a4936516f33315c4b7ec23e0b18fee9db00703978",
+    "enabled": true,
+    "decisionBuildFailedByTask": {
+      "RESEARCHER_IDENTITY": 0,
+      "WORK": 0
+    },
+    "policyEnabled": {
+      "RESEARCHER_IDENTITY": false,
+      "WORK": false
+    },
+    "policyOverride": true,
+    "realModelMetrics": "NOT RUN",
+    "notice": "Test doubles are deterministic local functions of the prompt. They do not demonstrate model accuracy. No real model was called; real-model metrics: NOT RUN.",
+    "counts": {
+      "LLM_MALFORMED": 7,
+      "NOT_HELD_OUT_EVALUATION_GATE": 77,
+      "llmDecided": 41,
+      "llmFailedClosed": 7,
+      "llmSkipped": 77
+    }
+  },
+  "labelsRead": false,
+  "counters": {
+    "RESEARCHER_IDENTITY": {
+      "input": 516,
+      "accepted": 384,
+      "rejected": 41,
+      "unresolved": 86,
+      "conflict": 5,
+      "overflow": 0,
+      "invalid": 0,
+      "clusterMergesRefusedSize": 0,
+      "clusterMergesRefusedCannotLink": 0,
+      "chainConflictsConverted": 2,
+      "crossScriptGuarded": 0,
+      "crossScriptGuardSkippedLlm": 0,
+      "crossScriptInBand": 1,
+      "crossScriptInBandSkippedLlm": 1,
+      "crossScriptGuardWithheldAccept": 0,
+      "clustersWithRejectedPair": 0,
+      "linksFlaggedRejectedPair": 0,
+      "rejectedDecisionsInCluster": 0,
+      "byPathOutcome": {
+        "DETERMINISTIC_BIBLIOGRAPHIC/ACCEPTED": 298,
+        "DETERMINISTIC_BIBLIOGRAPHIC/CONFLICT": 2,
+        "DETERMINISTIC_BIBLIOGRAPHIC/REJECTED": 19,
+        "EXACT_IDENTIFIER/ACCEPTED": 71,
+        "EXACT_IDENTIFIER/CONFLICT": 3,
+        "LLM_ADJUDICATED/ACCEPTED": 15,
+        "LLM_ADJUDICATED/REJECTED": 22,
+        "PROBABILISTIC/UNRESOLVED": 86
+      }
+    },
+    "WORK": {
+      "input": 135,
+      "accepted": 104,
+      "rejected": 6,
+      "unresolved": 0,
+      "conflict": 25,
+      "overflow": 0,
+      "invalid": 0,
+      "clusterMergesRefusedSize": 0,
+      "clusterMergesRefusedCannotLink": 0,
+      "chainConflictsConverted": 0,
+      "crossScriptGuarded": 0,
+      "crossScriptGuardSkippedLlm": 0,
+      "crossScriptInBand": 0,
+      "crossScriptInBandSkippedLlm": 0,
+      "crossScriptGuardWithheldAccept": 0,
+      "clustersWithRejectedPair": 0,
+      "linksFlaggedRejectedPair": 0,
+      "rejectedDecisionsInCluster": 0,
+      "byPathOutcome": {
+        "DETERMINISTIC_BIBLIOGRAPHIC/REJECTED": 3,
+        "EXACT_IDENTIFIER/ACCEPTED": 104,
+        "EXACT_IDENTIFIER/CONFLICT": 25,
+        "LLM_ADJUDICATED/REJECTED": 3
+      }
+    },
+    "UNATTRIBUTED": {
+      "invalid": 0
+    }
+  },
+  "invariants": {
+    "RESEARCHER_IDENTITY": {
+      "input": 516,
+      "sumOfDispositions": 516,
+      "holds": true
+    },
+    "WORK": {
+      "input": 135,
+      "sumOfDispositions": 135,
+      "holds": true
+    }
+  },
+  "canonicalIdUniqueness": {
+    "RESEARCHER_IDENTITY": {
+      "invariant": "one canonical ID maps to one cluster",
+      "violations": 0,
+      "externalBasisWithheldClusters": 0,
+      "holds": true
+    },
+    "WORK": {
+      "invariant": "one canonical ID maps to one cluster",
+      "violations": 0,
+      "externalBasisWithheldClusters": 0,
+      "holds": true
+    }
+  },
+  "outputs": [
+    {
+      "path": "adjudication/adjudications.jsonl",
+      "sha256": "sha256:b39c1a4d8a9bdc75ade73b2a78f410f2f3ff0cfd3b7c617939afbac14de40e19",
+      "lines": 126
+    },
+    {
+      "path": "decisions/task=RESEARCHER_IDENTITY/outcome=ACCEPTED/decisions.jsonl",
+      "sha256": "sha256:5fe00ad73d446a24e8db5990a121d974653c5855c70372cb4cbc0234e515ce5f",
+      "lines": 384
+    },
+    {
+      "path": "decisions/task=RESEARCHER_IDENTITY/outcome=CONFLICT/decisions.jsonl",
+      "sha256": "sha256:8161d4683009f2ffd8896e722775c42bc426087c0a54d2dae6d131eedea71ff2",
+      "lines": 5
+    },
+    {
+      "path": "decisions/task=RESEARCHER_IDENTITY/outcome=REJECTED/decisions.jsonl",
+      "sha256": "sha256:1e2a1e93c1468ddfe79c7dde4772589bab201748d6d80c1d170b710bffc5b6cf",
+      "lines": 41
+    },
+    {
+      "path": "decisions/task=RESEARCHER_IDENTITY/outcome=UNRESOLVED/decisions.jsonl",
+      "sha256": "sha256:f725fa0580902b4ee8db5482381259a787b044501511a2f4d69003aff9fd2db8",
+      "lines": 86
+    },
+    {
+      "path": "decisions/task=WORK/outcome=ACCEPTED/decisions.jsonl",
+      "sha256": "sha256:1efd552526da7f5935e1b46f5f5560c68cb193363b8fe0ea08da81cbab919551",
+      "lines": 104
+    },
+    {
+      "path": "decisions/task=WORK/outcome=CONFLICT/decisions.jsonl",
+      "sha256": "sha256:9f3f11fabb815cf803d37b30b7ae75fc047ac59db547cbf4705e0dff6052cdb2",
+      "lines": 25
+    },
+    {
+      "path": "decisions/task=WORK/outcome=REJECTED/decisions.jsonl",
+      "sha256": "sha256:9c085177dc9c79ed050e06d1a87831a323dda64f5eb5f69bb9f73d474d7e010f",
+      "lines": 6
+    },
+    {
+      "path": "decisions/task=WORK/outcome=UNRESOLVED/decisions.jsonl",
+      "sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "lines": 0
+    },
+    {
+      "path": "invalid/invalid-input.jsonl",
+      "sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "lines": 0
+    },
+    {
+      "path": "links/task=RESEARCHER_IDENTITY/canonical-links.jsonl",
+      "sha256": "sha256:a0e37cf8986ad295b329121285ec50c98acde8d2e24b27ba6d20b866e54d3c69",
+      "lines": 464
+    },
+    {
+      "path": "links/task=WORK/canonical-links.jsonl",
+      "sha256": "sha256:8c648462c5435c14a1922bc817b43711b0109fec07f245e28f079469968b357f",
+      "lines": 130
+    },
+    {
+      "path": "overflow/overflow-input.jsonl",
+      "sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "lines": 0
+    },
+    {
+      "path": "review/resolution-review-queue.jsonl",
+      "sha256": "sha256:8dfe619aed81e8355a16667256d520d989cb61952eb06cc439b0a1bb9b689623",
+      "lines": 163
+    }
+  ],
+  "linkUncertainty": {
+    "reason": "CLUSTER_CONTAINS_REJECTED_PAIR",
+    "linkSchema": "canonical-link-v2",
+    "definition": "a cluster is formed transitively through ACCEPTED decisions and is not split by a REJECTED decision between two of its members; every LINKED link of such a cluster carries one uncertainty entry with reason CLUSTER_CONTAINS_REJECTED_PAIR listing the IDs of those REJECTED decisions (distinct, ascending), and those IDs are not in the link's decisionIds. Hard-rule rejections (RI-D1, RI-D2, RI-D4) are cannot-links and never share a cluster; the flag comes from score rejections, model-verdict (LLM stage) rejections and WORK WK-D2 rejections. Clustering and decision outcomes are unchanged; the pair is still a CLUSTER_NEGATIVE_EDGE review item",
+    "counters": "per task in counters: clustersWithRejectedPair, linksFlaggedRejectedPair (= members of those clusters), rejectedDecisionsInCluster"
+  },
+  "canonicalIdPolicy": "canonical IDs rest on a single external identifier when the cluster has one (stable under added members) and otherwise on the smallest member ID (run-scoped: changes when a lower-sorting member joins). Persist member IDs, not canonical IDs, across runs; link provenance counter canonicalBasisExternalId says which. When clusters kept apart by a cannot-link or size refusal share one external identifier, the external basis is withheld for each of them (canonicalBasisWithheldCollision=1) and the cluster-unique smallest-member-ID basis is used, so one canonical ID maps to one cluster.",
+  "knownLimits": [
+    "simplified and traditional forms of one name (王伟 vs 王偉) are different keys",
+    "romanised spellings (Wang Wei) are Latin keys and are not bridged to CJK keys",
+    "Japanese kana spellings of a kanji name are not bridged",
+    "a name above 16 code points gets no key",
+    "recall on real data is unmeasured: the committed samples contain no CJK author names",
+    "thresholds are UNCALIBRATED initial defaults; no precision, recall, F1 or other accuracy is established or claimed",
+    "different DOIs of one work (for example proceedings and journal versions) are reported as CONFLICT",
+    "names are parsed Western-style except CJK; spaceless CJK names are compared as whole strings",
+    "cross-script guard (er-resolve/10): applies to RESEARCHER_IDENTITY pairs in ALL scripts. A pair is guarded when the sets of letter scripts of its two cleaned names differ (Latin, Greek, Cyrillic, Han, Kana, Hangul, Arabic, Hebrew, Thai, Devanagari and every other script; Common and Inherited letters are not scripts), when both names are alphabetic and one holds several scripts, or when a name has no classifiable script (digits, symbols, emoji, only Common letters); a mixed-script name such as Han+Latin differs from a Han-only or a Latin-only name. Two names in one and the same script set (Han vs Han, Han+Latin vs Han+Latin) are not guarded and are scored as before. A guarded pair is never ACCEPTED or REJECTED by a name, a score, or a rule that rests on the shared work or the author position (RI-D3 and RI-D5 are withheld): it stays UNRESOLVED (rule RI-GUARD-CROSS-SCRIPT, reason CROSS_SCRIPT_NAME_NO_INDEPENDENT_EVIDENCE, withheld outcome in the shadow outcome) and a score inside the unresolved band stays UNRESOLVED on the PROBABILISTIC path. Only an exact researcher identifier decides it: an agreement of a checksum-valid ORCID, an OpenAlex author id or a Semantic Scholar author id, with no authoritative identifier conflict (a conflict, for example two different valid ORCIDs, is CONFLICT and takes precedence). A shared work DOI, an equal author position and a model verdict are not researcher identity evidence. The structural rules RI-D1 (distinct positions of one source record) and RI-D4 (different DBLP homonym suffixes) do not rest on names and still reject. No guarded pair, held or inside the unresolved band, is ever sent to the LLM stage, whatever the adjudicator (counters crossScriptGuarded, crossScriptInBand, crossScriptGuardWithheldAccept and the skip counters). The guard does not apply to the WORK task: work titles and author lists are not script-guarded, and a work pair is decided by work identifiers, WK-D1, WK-D2 and the score. The guard is a safety rule, not a measured one: no accuracy of the guard, of any rule or of any threshold is established",
+    "the cannot-link between two positions is keyed on the source record only: the same work, different positions, in different source records can join through a cross-work bridge (review round 2 N3); review the clusters before use",
+    "metrics of the evaluation tool are pairwise decision metrics, not cluster metrics"
+  ]
+}

@@ -1,0 +1,14 @@
+::step:: check inputs
+::ok:: manifest experiments/p16-evaluation/p16-evaluation.manifest.json
+::step:: check source tree
+::ok:: clean source tree at 1020cc9d29e60c87af09ac5bb7b1c222229a1247
+::step:: check that the manifest is committed at HEAD
+::ok:: manifest committed at HEAD 1020cc9d29e60c87af09ac5bb7b1c222229a1247; sha256 3a15bbbac9cc5f31fd11549ecc3211b0804dfd8e22921abd2aa9a16041cc4da9
+::step:: validate the manifest (scripts/experiment-manifest.schema.json)
+::ok:: manifest p16-evaluation: region us-east-1; cost bound 0.01 USD; wall clock 10800 s; max 1 queries; max 1 clients; output target/experiments/p16-evaluation/raw-run-01
+::step:: check approval record
+::ok:: approved source dbd46337ef5e3bda072331e0a04b12695f7a699b; HEAD 1020cc9d29e60c87af09ac5bb7b1c222229a1247 differs from it only under docs/agent-runs/ (6 path(s))
+::ok:: approval record docs/agent-runs/phase-16/human-gate-experiment-p16-evaluation.md (sha256 878e57e3d362d60157d8b6c018beceb1f918e24d2edbf8e550c8c54d533cddaf; approved commit dbd46337ef5e3bda072331e0a04b12695f7a699b; cost bound 0.01 <= 0.01 USD)
+::step:: run the experiment command (once; timeout 10800 s)
+run record: <REPO>/target/experiments/p16-evaluation/20261124T150259Z/run-record.json
+::fail:: experiment p16-evaluation exited 1; not retried; log <REPO>/target/experiments/p16-evaluation/20261124T150259Z/command.log

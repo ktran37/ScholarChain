@@ -1,0 +1,10 @@
+{
+ "code": {
+  "experiments/p16-evaluation/factory_metrics.py": "9062a82734e789245c3e671d24c74b8ec772d7144cbdaca47cf99a24cb64f4cf",
+  "experiments/p16-evaluation/p16lib.py": "e5e441079d231fd027d608d9174c25c7e6fcec4f386dc646032d06cfa479f929"
+ },
+ "filesScanned": 679,
+ "lib": "p16lib/1",
+ "rule": "p16-factory/2",
+ "scanDigestSha256": "fd71ca07769758fdf89529b865e3258a2c2713b9ef0af37607940445110210dc"
+}

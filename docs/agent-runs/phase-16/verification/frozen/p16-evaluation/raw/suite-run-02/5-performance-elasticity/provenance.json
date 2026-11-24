@@ -1,0 +1,140 @@
+{
+ "code": {
+  "experiments/p16-evaluation/p16lib.py": "e5e441079d231fd027d608d9174c25c7e6fcec4f386dc646032d06cfa479f929",
+  "experiments/p16-evaluation/performance.py": "b9caec300fcba4969eb713ef1c5f3b5750feb0042fdd9d1eacce2ac7804cb051"
+ },
+ "inputs": {
+  "a1r5.collected": {
+   "bytes": 14166,
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-a1-hadoop-10k-r5/collected-summary.json",
+   "sha256": "d55e94f277ba106b48dbacc536a16f390d64e8e2b35655cbb100df64095e27ed"
+  },
+  "a1r5.runRecord": {
+   "bytes": 5930,
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-a1-hadoop-10k-r5/runner/run-record.json",
+   "sha256": "1e888dfaa4939d2c50b5eb28646862b1bec79e72ca27320f9a77056b19bf7986"
+  },
+  "a3r5.collected": {
+   "bytes": 19173,
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-a3-spark-10k-r5/collected-summary.json",
+   "sha256": "f3683a3d1ef8dba823588455d33c05e23d63ebc6ef0fed5877bd7f088a3116ca"
+  },
+  "a3r5.runRecord": {
+   "bytes": 6586,
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-a3-spark-10k-r5/runner/run-record.json",
+   "sha256": "ec5e0e40da7a1dc5887e1178c14e027bee6a50148feb6bf7ac1724c9463eb04f"
+  },
+  "b1r3.collected": {
+   "bytes": 15665,
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-b1-hadoop-50k/raw-run-03/collected-summary.json",
+   "sha256": "a7504aae19d84146b3a0ad18671c4538f4f873e82badaf76707ddfea99315c79"
+  },
+  "b1r3.runRecord": {
+   "bytes": 11363,
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-b1-hadoop-50k/raw-run-03/runner/run-record.json",
+   "sha256": "a3204650ebbb69c56d1948c8f129101edac21cf4b81c0f519e06c59e6e40a4a4"
+  },
+  "b1r4.collected": {
+   "bytes": 15668,
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-b1-hadoop-50k/raw-run-04/collected-summary.json",
+   "sha256": "fde3ef12a0c59400ec4bad717694036a02ab862e3846b7283f14b087ed5b60e8"
+  },
+  "b1r4.runRecord": {
+   "bytes": 12901,
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-b1-hadoop-50k/raw-run-04/runner/run-record.json",
+   "sha256": "f37b65a9200f6cadb177834d56415f31b70142674b96914165863a48a65132a5"
+  },
+  "b3.collected": {
+   "bytes": 20340,
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-b3-spark-50k/raw-run-01/collected-summary.json",
+   "sha256": "4faae025cb79d91cfbb0c1878bfa8b424c4c5c56ad46efd762ed8ea3f517009c"
+  },
+  "b3.runRecord": {
+   "bytes": 9536,
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-b3-spark-50k/raw-run-01/runner/run-record.json",
+   "sha256": "56127aadc31a3035eccb56384e732f349ac384438afb80ad706e0e528c4f6956"
+  },
+  "c1.sent": {
+   "bytes": 5940,
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-c-embedding-backlog/raw-run-01/sent.jsonl",
+   "sha256": "48bcf28fe37ecacc69385c4cdee83f2e12fa72253d297df30e9d1ab683f60f9c"
+  },
+  "c2.runRecord": {
+   "bytes": 4707,
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-c-embedding-backlog-r2/raw-run-01/runner/run-record.json",
+   "sha256": "6b16785bc9db4425337bedc252b4bed449e1db0faee594471269fbd71b0958a8"
+  },
+  "c2.summary": {
+   "bytes": 2996,
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-c-embedding-backlog-r2/raw-run-01/summary.json",
+   "sha256": "2150e9890027ee94e0f42ced688bd8d1ba631f3d61b1f24a7cb68f1b0e11b5e2"
+  },
+  "c3.recheck": {
+   "bytes": 2998,
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-c-embedding-backlog-r3-recheck/scaling-activities-recheck.json",
+   "sha256": "2690fbe45569d06eb97cf6abb1681b3c5077fb2d59b0cd8c534d32e6b565bb50"
+  },
+  "c3.runRecord": {
+   "bytes": 5403,
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-c-embedding-backlog-r3/runner/run-record.json",
+   "sha256": "b5f29958f8f1ec4d9933950d8517a93972ad37a9d5e939c4f7bc1bec6a87399b"
+  },
+  "c3.summary": {
+   "bytes": 9408,
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-c-embedding-backlog-r3/summary.json",
+   "sha256": "bf635f41cc4c2c50bfee61ffbe59ee95adce032a4be6d026fae384f22d3f2047"
+  },
+  "combinedA.summary": {
+   "bytes": 31770,
+   "path": "docs/agent-runs/phase-15/verification/derived/combined/combined-a/experiment-summary.json",
+   "sha256": "aa0eee612a5aa93d1f16d23eb4d87f8477f8b3dc5b556e9665aac5b1bfcb60b7"
+  },
+  "combinedB.summary": {
+   "bytes": 34060,
+   "path": "docs/agent-runs/phase-15/verification/derived/combined/combined-b/experiment-summary.json",
+   "sha256": "b3c68cbb2321291c2c3d24953c67aee6c950b41cf429b00270ff60698b2b40d0"
+  },
+  "d.levels": {
+   "bytes": 614,
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-d-query-load-r1/levels.jsonl",
+   "sha256": "f15561af7a6bf1d15e8b5a54d09d08e0411300fe045a54f0fc9b8faccef5618c"
+  },
+  "d.queries": {
+   "bytes": 2330511,
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-d-query-load-r1/queries.jsonl",
+   "sha256": "9b0fcfd8ea964c0614bc6dbcec03ac7cfebdb7bf038074bf005a37afbb9cdc96"
+  },
+  "d.runRecord": {
+   "bytes": 8705,
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-d-query-load-r1/runner/run-record.json",
+   "sha256": "f7c1293bc16149081ad1b604a9c89152a5fa3b0a54719f362fd193e0fc85ae3b"
+  },
+  "d.summary": {
+   "bytes": 8782,
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-d-query-load-r1/summary.json",
+   "sha256": "9428eacdfbf75f753f7c392ac1b894dce290320adde2d3a39ca81c7be6246f69"
+  },
+  "e.summary": {
+   "bytes": 83450,
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-e-retrieval-modes-r2/summary.json",
+   "sha256": "fb0370f12a6aadd2a34749bc8e41b6077c311b073a706fd3e6d672c39de5a4c4"
+  },
+  "f.phases": {
+   "bytes": 694,
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-f-failure-recovery/phases.jsonl",
+   "sha256": "a72051469355d89ddf847f48bcd6dbf8f3e622df8bd0a569f442897903ad63a2"
+  },
+  "f.runRecord": {
+   "bytes": 3436,
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-f-failure-recovery/runner/run-record.json",
+   "sha256": "2dcd7939a91875a006fd9f6fce26451449267be99e95f4d3e73df43cd0d4a30d"
+  },
+  "f.summary": {
+   "bytes": 23785,
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-f-failure-recovery/summary.json",
+   "sha256": "3475cff9f51faf806c6972e3a9aa3d945b65b11e41304e1014379a95ba09a872"
+  }
+ },
+ "lib": "p16lib/1",
+ "rule": "p16-performance/2"
+}

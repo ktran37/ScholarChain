@@ -1,0 +1,2972 @@
+{
+ "M1_firstPassAcceptanceByAgent": {
+  "build-engineer": {
+   "acceptedLinkedOnly": 6,
+   "acceptedStrict": 4,
+   "firstPass": 6,
+   "linkedOnlyRate": 1.0,
+   "strictRate": 0.666667
+  },
+  "dataset-engineer": {
+   "acceptedLinkedOnly": 1,
+   "acceptedStrict": 0,
+   "firstPass": 1,
+   "linkedOnlyRate": 1.0,
+   "strictRate": 0.0
+  },
+  "dependency-updater": {
+   "acceptedLinkedOnly": 1,
+   "acceptedStrict": 0,
+   "firstPass": 1,
+   "linkedOnlyRate": 1.0,
+   "strictRate": 0.0
+  },
+  "deploy-engineer": {
+   "acceptedLinkedOnly": 0,
+   "acceptedStrict": 0,
+   "firstPass": 1,
+   "linkedOnlyRate": 0.0,
+   "strictRate": 0.0
+  },
+  "documentation-engineer": {
+   "acceptedLinkedOnly": 8,
+   "acceptedStrict": 7,
+   "firstPass": 11,
+   "linkedOnlyRate": 0.727273,
+   "strictRate": 0.636364
+  },
+  "domain-engineer": {
+   "acceptedLinkedOnly": 6,
+   "acceptedStrict": 5,
+   "firstPass": 8,
+   "linkedOnlyRate": 0.75,
+   "strictRate": 0.625
+  },
+  "entity-resolution-engineer": {
+   "acceptedLinkedOnly": 11,
+   "acceptedStrict": 0,
+   "firstPass": 11,
+   "linkedOnlyRate": 1.0,
+   "strictRate": 0.0
+  },
+  "factory-engineer": {
+   "acceptedLinkedOnly": 4,
+   "acceptedStrict": 4,
+   "firstPass": 4,
+   "linkedOnlyRate": 1.0,
+   "strictRate": 1.0
+  },
+  "hadoop-engineer": {
+   "acceptedLinkedOnly": 7,
+   "acceptedStrict": 5,
+   "firstPass": 7,
+   "linkedOnlyRate": 1.0,
+   "strictRate": 0.714286
+  },
+  "infra-engineer": {
+   "acceptedLinkedOnly": 7,
+   "acceptedStrict": 4,
+   "firstPass": 9,
+   "linkedOnlyRate": 0.777778,
+   "strictRate": 0.444444
+  },
+  "rag-engineer": {
+   "acceptedLinkedOnly": 5,
+   "acceptedStrict": 2,
+   "firstPass": 5,
+   "linkedOnlyRate": 1.0,
+   "strictRate": 0.4
+  },
+  "service-engineer": {
+   "acceptedLinkedOnly": 4,
+   "acceptedStrict": 1,
+   "firstPass": 4,
+   "linkedOnlyRate": 1.0,
+   "strictRate": 0.25
+  },
+  "spark-engineer": {
+   "acceptedLinkedOnly": 2,
+   "acceptedStrict": 2,
+   "firstPass": 3,
+   "linkedOnlyRate": 0.666667,
+   "strictRate": 0.666667
+  },
+  "storage-engineer": {
+   "acceptedLinkedOnly": 3,
+   "acceptedStrict": 2,
+   "firstPass": 3,
+   "linkedOnlyRate": 1.0,
+   "strictRate": 0.666667
+  },
+  "test-engineer": {
+   "acceptedLinkedOnly": 11,
+   "acceptedStrict": 4,
+   "firstPass": 12,
+   "linkedOnlyRate": 0.916667,
+   "strictRate": 0.333333
+  },
+  "unattributed": {
+   "acceptedLinkedOnly": 51,
+   "acceptedStrict": 51,
+   "firstPass": 56,
+   "linkedOnlyRate": 0.910714,
+   "strictRate": 0.910714
+  }
+ },
+ "M2_blockedOnEvents": {
+  "byAgent": {
+   "build-engineer": 5,
+   "code-reviewer": 59,
+   "dependency-updater": 1,
+   "documentation-engineer": 28,
+   "domain-engineer": 6,
+   "entity-resolution-engineer": 12,
+   "factory-engineer": 3,
+   "hadoop-engineer": 2,
+   "infra-engineer": 10,
+   "rag-engineer": 35,
+   "service-engineer": 10,
+   "spark-engineer": 5,
+   "storage-engineer": 21,
+   "test-engineer": 24,
+   "unattributed": 3
+  },
+  "byPhase": {
+   "phase-02": 3,
+   "phase-03": 2,
+   "phase-05": 9,
+   "phase-06": 4,
+   "phase-07": 16,
+   "phase-08": 9,
+   "phase-09": 47,
+   "phase-10": 6,
+   "phase-11": 52,
+   "phase-12": 15,
+   "phase-13": 12,
+   "phase-13b": 38,
+   "phase-14": 6,
+   "phase-15": 5
+  },
+  "evidence": 126,
+  "owner": 98,
+  "total": 224
+ },
+ "M3_ownershipViolationsCaught": {
+  "byPhase": {
+   "phase-01": 1,
+   "phase-02": 2,
+   "phase-03": 2,
+   "phase-04": 1,
+   "phase-05": 3,
+   "phase-06": 2,
+   "phase-07": 5,
+   "phase-09": 5,
+   "phase-10": 3,
+   "phase-11": 6,
+   "phase-12": 4,
+   "phase-13": 2,
+   "phase-13b": 13,
+   "phase-14": 4,
+   "phase-15": 10
+  },
+  "declinedUnits": 0,
+  "lines": 63,
+  "total": 63
+ },
+ "M4_reviewerFindings": {
+  "byPhase": {
+   "phase-02": 18,
+   "phase-03": 26,
+   "phase-04": 23,
+   "phase-05": 168,
+   "phase-06": 45,
+   "phase-07": 122,
+   "phase-08": 32,
+   "phase-09": 36,
+   "phase-10": 60,
+   "phase-11": 54,
+   "phase-12": 84,
+   "phase-13": 32,
+   "phase-13b": 167,
+   "phase-14": 21,
+   "phase-15": 256
+  },
+  "bySeverity": {
+   "critical": 1,
+   "high": 40,
+   "info": 384,
+   "low": 568,
+   "medium": 151
+  },
+  "perReviewFile": [
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 2,
+     "info": 1,
+     "low": 9,
+     "medium": 6
+    },
+    "file": "docs/agent-runs/phase-02/review.md",
+    "findings": 18,
+    "phase": "phase-02",
+    "roundInName": null,
+    "verdict": "request-changes"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 0,
+     "low": 0,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-03/review.md",
+    "findings": 0,
+    "phase": "phase-03",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 2,
+     "info": 0,
+     "low": 8,
+     "medium": 9
+    },
+    "file": "docs/agent-runs/phase-03/reviews/review-phase3-round1.md",
+    "findings": 19,
+    "phase": "phase-03",
+    "roundInName": 1,
+    "verdict": "not recorded"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 0,
+     "low": 0,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-03/reviews/review-phase3-round2.md",
+    "findings": 0,
+    "phase": "phase-03",
+    "roundInName": 2,
+    "verdict": "not recorded"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 0,
+     "low": 7,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-03/reviews/review-phase3-round3.md",
+    "findings": 7,
+    "phase": "phase-03",
+    "roundInName": 3,
+    "verdict": "not recorded"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 1,
+     "info": 0,
+     "low": 2,
+     "medium": 1
+    },
+    "file": "docs/agent-runs/phase-04/reviews/review-closure.md",
+    "findings": 4,
+    "phase": "phase-04",
+    "roundInName": null,
+    "verdict": "not recorded"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 1,
+     "low": 3,
+     "medium": 1
+    },
+    "file": "docs/agent-runs/phase-04/reviews/review-emr-change.md",
+    "findings": 5,
+    "phase": "phase-04",
+    "roundInName": null,
+    "verdict": "not recorded"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 0,
+     "low": 0,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-04/reviews/review-final-gate.md",
+    "findings": 0,
+    "phase": "phase-04",
+    "roundInName": null,
+    "verdict": "not recorded"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 1,
+     "info": 0,
+     "low": 2,
+     "medium": 2
+    },
+    "file": "docs/agent-runs/phase-04/reviews/review-final.md",
+    "findings": 5,
+    "phase": "phase-04",
+    "roundInName": null,
+    "verdict": "not recorded"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 0,
+     "low": 0,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-04/reviews/review-followup.md",
+    "findings": 0,
+    "phase": "phase-04",
+    "roundInName": null,
+    "verdict": "not recorded"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 0,
+     "low": 0,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-04/reviews/review-fresh.md",
+    "findings": 0,
+    "phase": "phase-04",
+    "roundInName": null,
+    "verdict": "not recorded"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 0,
+     "low": 0,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-04/reviews/review-independent.md",
+    "findings": 0,
+    "phase": "phase-04",
+    "roundInName": null,
+    "verdict": "not recorded"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 0,
+     "low": 1,
+     "medium": 2
+    },
+    "file": "docs/agent-runs/phase-04/reviews/review-reread.md",
+    "findings": 3,
+    "phase": "phase-04",
+    "roundInName": null,
+    "verdict": "not recorded"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 0,
+     "low": 5,
+     "medium": 1
+    },
+    "file": "docs/agent-runs/phase-04/reviews/review-round2.md",
+    "findings": 6,
+    "phase": "phase-04",
+    "roundInName": 2,
+    "verdict": "not recorded"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 0,
+     "low": 0,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-04/reviews/review-technical-gate.md",
+    "findings": 0,
+    "phase": "phase-04",
+    "roundInName": null,
+    "verdict": "not recorded"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 5,
+     "low": 8,
+     "medium": 5
+    },
+    "file": "docs/agent-runs/phase-05/reviews/review-final-2026-11-10-code-reviewer.md",
+    "findings": 18,
+    "phase": "phase-05",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 5,
+     "low": 8,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-05/reviews/review-post-accept-A-2026-11-10-code-reviewer.md",
+    "findings": 13,
+    "phase": "phase-05",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 5,
+     "low": 4,
+     "medium": 2
+    },
+    "file": "docs/agent-runs/phase-05/reviews/review-post-accept-C-2026-11-10-code-reviewer.md",
+    "findings": 11,
+    "phase": "phase-05",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 1,
+     "low": 8,
+     "medium": 1
+    },
+    "file": "docs/agent-runs/phase-05/reviews/review-recheck-2026-11-10-code-reviewer.md",
+    "findings": 10,
+    "phase": "phase-05",
+    "roundInName": null,
+    "verdict": "not recorded"
+   },
+   {
+    "bySeverity": {
+     "critical": 1,
+     "high": 5,
+     "info": 0,
+     "low": 4,
+     "medium": 5
+    },
+    "file": "docs/agent-runs/phase-05/reviews/review-round-1.md",
+    "findings": 15,
+    "phase": "phase-05",
+    "roundInName": 1,
+    "verdict": "request-changes"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 1,
+     "info": 0,
+     "low": 8,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-05/reviews/review-round-11-fresh-code-reviewer.md",
+    "findings": 9,
+    "phase": "phase-05",
+    "roundInName": 11,
+    "verdict": "request-changes"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 0,
+     "low": 6,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-05/reviews/review-round-12-code-reviewer.md",
+    "findings": 6,
+    "phase": "phase-05",
+    "roundInName": 12,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 0,
+     "low": 8,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-05/reviews/review-round-14-code-reviewer.md",
+    "findings": 8,
+    "phase": "phase-05",
+    "roundInName": 14,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 0,
+     "low": 6,
+     "medium": 1
+    },
+    "file": "docs/agent-runs/phase-05/reviews/review-round-15-code-reviewer.md",
+    "findings": 7,
+    "phase": "phase-05",
+    "roundInName": 15,
+    "verdict": "request-changes"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 1,
+     "low": 12,
+     "medium": 1
+    },
+    "file": "docs/agent-runs/phase-05/reviews/review-round-16-code-reviewer.md",
+    "findings": 14,
+    "phase": "phase-05",
+    "roundInName": 16,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 2,
+     "low": 3,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-05/reviews/review-round-17-code-reviewer.md",
+    "findings": 5,
+    "phase": "phase-05",
+    "roundInName": 17,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 0,
+     "low": 8,
+     "medium": 3
+    },
+    "file": "docs/agent-runs/phase-05/reviews/review-round-2.md",
+    "findings": 11,
+    "phase": "phase-05",
+    "roundInName": 2,
+    "verdict": "not recorded"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 0,
+     "low": 5,
+     "medium": 1
+    },
+    "file": "docs/agent-runs/phase-05/reviews/review-round-3.md",
+    "findings": 6,
+    "phase": "phase-05",
+    "roundInName": 3,
+    "verdict": "not recorded"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 0,
+     "low": 5,
+     "medium": 2
+    },
+    "file": "docs/agent-runs/phase-05/reviews/review-round-4.md",
+    "findings": 7,
+    "phase": "phase-05",
+    "roundInName": 4,
+    "verdict": "not recorded"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 0,
+     "low": 5,
+     "medium": 1
+    },
+    "file": "docs/agent-runs/phase-05/reviews/review-round-5.md",
+    "findings": 6,
+    "phase": "phase-05",
+    "roundInName": 5,
+    "verdict": "not recorded"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 0,
+     "low": 0,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-05/reviews/review-round-6.md",
+    "findings": 0,
+    "phase": "phase-05",
+    "roundInName": 6,
+    "verdict": "not recorded"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 0,
+     "low": 3,
+     "medium": 2
+    },
+    "file": "docs/agent-runs/phase-05/reviews/review-round-7.md",
+    "findings": 5,
+    "phase": "phase-05",
+    "roundInName": 7,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 0,
+     "low": 9,
+     "medium": 1
+    },
+    "file": "docs/agent-runs/phase-05/reviews/review-round-8.md",
+    "findings": 10,
+    "phase": "phase-05",
+    "roundInName": 8,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 1,
+     "low": 5,
+     "medium": 1
+    },
+    "file": "docs/agent-runs/phase-05/reviews/review-round-9-and-10.md",
+    "findings": 7,
+    "phase": "phase-05",
+    "roundInName": 9,
+    "verdict": "request-changes"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 1,
+     "low": 6,
+     "medium": 7
+    },
+    "file": "docs/agent-runs/phase-06/reviews/round-01-code-reviewer.md",
+    "findings": 14,
+    "phase": "phase-06",
+    "roundInName": 1,
+    "verdict": "request-changes"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 2,
+     "low": 4,
+     "medium": 1
+    },
+    "file": "docs/agent-runs/phase-06/reviews/round-02-code-reviewer.md",
+    "findings": 7,
+    "phase": "phase-06",
+    "roundInName": 2,
+    "verdict": "request-changes"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 7,
+     "low": 6,
+     "medium": 1
+    },
+    "file": "docs/agent-runs/phase-06/reviews/round-03-code-reviewer.md",
+    "findings": 14,
+    "phase": "phase-06",
+    "roundInName": 3,
+    "verdict": "request-changes"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 8,
+     "low": 2,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-06/reviews/round-04-code-reviewer.md",
+    "findings": 10,
+    "phase": "phase-06",
+    "roundInName": 4,
+    "verdict": "approve"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 4,
+     "low": 6,
+     "medium": 2
+    },
+    "file": "docs/agent-runs/phase-07/reviews/round-01-p7-wo-01-code-reviewer.md",
+    "findings": 12,
+    "phase": "phase-07",
+    "roundInName": 1,
+    "verdict": "request-changes"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 3,
+     "low": 1,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-07/reviews/round-02-p7-wo-01-code-reviewer.md",
+    "findings": 4,
+    "phase": "phase-07",
+    "roundInName": 2,
+    "verdict": "approve"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 4,
+     "low": 4,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-07/reviews/round-03-p7-wo-01b-code-reviewer.md",
+    "findings": 8,
+    "phase": "phase-07",
+    "roundInName": 3,
+    "verdict": "approve"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 3,
+     "low": 7,
+     "medium": 2
+    },
+    "file": "docs/agent-runs/phase-07/reviews/round-04-p7-wo-02-code-reviewer.md",
+    "findings": 12,
+    "phase": "phase-07",
+    "roundInName": 4,
+    "verdict": "request-changes"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 4,
+     "low": 3,
+     "medium": 1
+    },
+    "file": "docs/agent-runs/phase-07/reviews/round-05-p7-wo-01c-code-reviewer.md",
+    "findings": 8,
+    "phase": "phase-07",
+    "roundInName": 5,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 3,
+     "low": 1,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-07/reviews/round-06-repair-02-step-b-code-reviewer.md",
+    "findings": 4,
+    "phase": "phase-07",
+    "roundInName": 6,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 2,
+     "low": 0,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-07/reviews/round-07-repair-02-step-c-code-reviewer.md",
+    "findings": 2,
+    "phase": "phase-07",
+    "roundInName": 7,
+    "verdict": "approve"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 1,
+     "info": 1,
+     "low": 5,
+     "medium": 5
+    },
+    "file": "docs/agent-runs/phase-07/reviews/round-08-p7-wo-05a-code-reviewer.md",
+    "findings": 12,
+    "phase": "phase-07",
+    "roundInName": 8,
+    "verdict": "request-changes"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 4,
+     "low": 4,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-07/reviews/round-09-p7-wo-01e-code-reviewer.md",
+    "findings": 8,
+    "phase": "phase-07",
+    "roundInName": 9,
+    "verdict": "approve"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 4,
+     "low": 2,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-07/reviews/round-10-p7-wo-02b-code-reviewer.md",
+    "findings": 6,
+    "phase": "phase-07",
+    "roundInName": 10,
+    "verdict": "approve"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 1,
+     "low": 4,
+     "medium": 2
+    },
+    "file": "docs/agent-runs/phase-07/reviews/round-11-repair-03-code-reviewer.md",
+    "findings": 7,
+    "phase": "phase-07",
+    "roundInName": 11,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 3,
+     "low": 5,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-07/reviews/round-12-repair-04-code-reviewer.md",
+    "findings": 8,
+    "phase": "phase-07",
+    "roundInName": 12,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 5,
+     "low": 0,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-07/reviews/round-12a-p7-wo-01f-code-reviewer.md",
+    "findings": 5,
+    "phase": "phase-07",
+    "roundInName": 12,
+    "verdict": "approve"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 1,
+     "low": 4,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-07/reviews/round-12b-p7-wo-04a-code-reviewer.md",
+    "findings": 5,
+    "phase": "phase-07",
+    "roundInName": 12,
+    "verdict": "approve"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 1,
+     "low": 5,
+     "medium": 2
+    },
+    "file": "docs/agent-runs/phase-07/reviews/round-13-p7-wo-06-code-reviewer.md",
+    "findings": 8,
+    "phase": "phase-07",
+    "roundInName": 13,
+    "verdict": "request-changes"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 4,
+     "low": 2,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-07/reviews/round-14-repair-05-code-reviewer.md",
+    "findings": 6,
+    "phase": "phase-07",
+    "roundInName": 14,
+    "verdict": "approve"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 3,
+     "low": 4,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-07/reviews/round-15-p7-wo-06b-code-reviewer.md",
+    "findings": 7,
+    "phase": "phase-07",
+    "roundInName": 15,
+    "verdict": "approve"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 2,
+     "low": 8,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-08/reviews/round-01-p8-wo-05-code-reviewer.md",
+    "findings": 10,
+    "phase": "phase-08",
+    "roundInName": 1,
+    "verdict": "approve"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 2,
+     "low": 8,
+     "medium": 1
+    },
+    "file": "docs/agent-runs/phase-08/reviews/round-02-p8-wo-05-docs-code-reviewer.md",
+    "findings": 11,
+    "phase": "phase-08",
+    "roundInName": 2,
+    "verdict": "request-changes"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 2,
+     "low": 8,
+     "medium": 1
+    },
+    "file": "docs/agent-runs/phase-08/reviews/round-03-p8-wo-05-docs-code-reviewer.md",
+    "findings": 11,
+    "phase": "phase-08",
+    "roundInName": 3,
+    "verdict": "approve"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 0,
+     "low": 8,
+     "medium": 3
+    },
+    "file": "docs/agent-runs/phase-09/reviews/round-01-p9-wo-04-code-reviewer.md",
+    "findings": 11,
+    "phase": "phase-09",
+    "roundInName": 1,
+    "verdict": "request-changes"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 1,
+     "low": 4,
+     "medium": 1
+    },
+    "file": "docs/agent-runs/phase-09/reviews/round-02-p9-wo-04-code-reviewer.md",
+    "findings": 6,
+    "phase": "phase-09",
+    "roundInName": 2,
+    "verdict": "request-changes"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 2,
+     "low": 3,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-09/reviews/round-03-p9-wo-04-code-reviewer.md",
+    "findings": 5,
+    "phase": "phase-09",
+    "roundInName": 3,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 3,
+     "low": 2,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-09/reviews/round-04-p9-wo-04-code-reviewer.md",
+    "findings": 5,
+    "phase": "phase-09",
+    "roundInName": 4,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 3,
+     "low": 1,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-09/reviews/round-05-p9-wo-04-code-reviewer.md",
+    "findings": 4,
+    "phase": "phase-09",
+    "roundInName": 5,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 1,
+     "low": 4,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-09/reviews/round-06-p9-wo-04-code-reviewer.md",
+    "findings": 5,
+    "phase": "phase-09",
+    "roundInName": 6,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 1,
+     "info": 0,
+     "low": 3,
+     "medium": 1
+    },
+    "file": "docs/agent-runs/phase-10/reviews/docs-round-01-p10-wo-05-code-reviewer.md",
+    "findings": 5,
+    "phase": "phase-10",
+    "roundInName": 1,
+    "verdict": "request-changes"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 1,
+     "info": 0,
+     "low": 5,
+     "medium": 1
+    },
+    "file": "docs/agent-runs/phase-10/reviews/docs-round-02-p10-wo-05-code-reviewer.md",
+    "findings": 7,
+    "phase": "phase-10",
+    "roundInName": 2,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 2,
+     "info": 0,
+     "low": 7,
+     "medium": 4
+    },
+    "file": "docs/agent-runs/phase-10/reviews/round-01-p10-wo-05-code-reviewer.md",
+    "findings": 13,
+    "phase": "phase-10",
+    "roundInName": 1,
+    "verdict": "request-changes"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 2,
+     "info": 0,
+     "low": 13,
+     "medium": 7
+    },
+    "file": "docs/agent-runs/phase-10/reviews/round-02-p10-wo-05-code-reviewer.md",
+    "findings": 22,
+    "phase": "phase-10",
+    "roundInName": 2,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 0,
+     "low": 5,
+     "medium": 2
+    },
+    "file": "docs/agent-runs/phase-10/reviews/round-03-p10-wo-05-code-reviewer.md",
+    "findings": 7,
+    "phase": "phase-10",
+    "roundInName": 3,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 0,
+     "low": 6,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-10/reviews/round-04-p10-wo-05-code-reviewer.md",
+    "findings": 6,
+    "phase": "phase-10",
+    "roundInName": 4,
+    "verdict": "request-changes"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 0,
+     "low": 0,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-10/reviews/round-05-p10-wo-05-code-reviewer.md",
+    "findings": 0,
+    "phase": "phase-10",
+    "roundInName": 5,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 1,
+     "low": 1,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-11/reviews/docs-round-01-p11-wo-03-code-reviewer.md",
+    "findings": 2,
+    "phase": "phase-11",
+    "roundInName": 1,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 1,
+     "info": 2,
+     "low": 14,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-11/reviews/round-01-p11-wo-03-code-reviewer.md",
+    "findings": 17,
+    "phase": "phase-11",
+    "roundInName": 1,
+    "verdict": "request-changes"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 1,
+     "info": 5,
+     "low": 1,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-11/reviews/round-02-p11-wo-03-code-reviewer.md",
+    "findings": 7,
+    "phase": "phase-11",
+    "roundInName": 2,
+    "verdict": "approve"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 12,
+     "low": 3,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-11/reviews/round-03-p11-wo-03-code-reviewer.md",
+    "findings": 15,
+    "phase": "phase-11",
+    "roundInName": 3,
+    "verdict": "not recorded"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 10,
+     "low": 3,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-11/reviews/round-04-p11-wo-03-code-reviewer.md",
+    "findings": 13,
+    "phase": "phase-11",
+    "roundInName": 4,
+    "verdict": "approve"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 3,
+     "info": 6,
+     "low": 8,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-12/reviews/round-01-p12-wo-04-code-reviewer.md",
+    "findings": 17,
+    "phase": "phase-12",
+    "roundInName": 1,
+    "verdict": "request-changes"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 1,
+     "info": 5,
+     "low": 2,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-12/reviews/round-02-p12-wo-04-code-reviewer.md",
+    "findings": 8,
+    "phase": "phase-12",
+    "roundInName": 2,
+    "verdict": "request-changes"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 1,
+     "info": 11,
+     "low": 6,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-12/reviews/round-03-p12-wo-04-code-reviewer.md",
+    "findings": 18,
+    "phase": "phase-12",
+    "roundInName": 3,
+    "verdict": "request-changes"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 1,
+     "info": 12,
+     "low": 4,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-12/reviews/round-04-p12-wo-04-code-reviewer.md",
+    "findings": 17,
+    "phase": "phase-12",
+    "roundInName": 4,
+    "verdict": "request-changes"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 1,
+     "info": 11,
+     "low": 1,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-12/reviews/round-05-p12-wo-04-code-reviewer.md",
+    "findings": 13,
+    "phase": "phase-12",
+    "roundInName": 5,
+    "verdict": "approve"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 10,
+     "low": 1,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-12/reviews/round-06-p12-wo-04-code-reviewer.md",
+    "findings": 11,
+    "phase": "phase-12",
+    "roundInName": 6,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 2,
+     "info": 7,
+     "low": 2,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-13/reviews/round-01-p13-wo-05-code-reviewer.md",
+    "findings": 11,
+    "phase": "phase-13",
+    "roundInName": 1,
+    "verdict": "request-changes"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 2,
+     "info": 11,
+     "low": 3,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-13/reviews/round-02-p13-wo-05-code-reviewer.md",
+    "findings": 16,
+    "phase": "phase-13",
+    "roundInName": 2,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 3,
+     "low": 2,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-13/reviews/round-03-p13-wo-05-code-reviewer.md",
+    "findings": 5,
+    "phase": "phase-13",
+    "roundInName": 3,
+    "verdict": "approve"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 0,
+     "low": 0,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-13/reviews/round-04-p13-wo-05-code-reviewer.md",
+    "findings": 0,
+    "phase": "phase-13",
+    "roundInName": 4,
+    "verdict": "approve"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 2,
+     "info": 4,
+     "low": 5,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-13b/reviews/part-b-round-01-b1-b2-code-reviewer.md",
+    "findings": 11,
+    "phase": "phase-13b",
+    "roundInName": 1,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 2,
+     "low": 5,
+     "medium": 1
+    },
+    "file": "docs/agent-runs/phase-13b/reviews/part-b-round-02-b3-code-reviewer.md",
+    "findings": 8,
+    "phase": "phase-13b",
+    "roundInName": 2,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 4,
+     "low": 4,
+     "medium": 1
+    },
+    "file": "docs/agent-runs/phase-13b/reviews/part-b-round-03-b2r-b7-code-reviewer.md",
+    "findings": 9,
+    "phase": "phase-13b",
+    "roundInName": 3,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 4,
+     "low": 5,
+     "medium": 1
+    },
+    "file": "docs/agent-runs/phase-13b/reviews/part-b-round-04-b4-b7r-b1r-code-reviewer.md",
+    "findings": 10,
+    "phase": "phase-13b",
+    "roundInName": 4,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 5,
+     "low": 8,
+     "medium": 3
+    },
+    "file": "docs/agent-runs/phase-13b/reviews/part-b-round-05-b5-code-reviewer.md",
+    "findings": 16,
+    "phase": "phase-13b",
+    "roundInName": 5,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 4,
+     "low": 4,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-13b/reviews/part-b-round-06-repairs-code-reviewer.md",
+    "findings": 8,
+    "phase": "phase-13b",
+    "roundInName": 6,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 4,
+     "low": 4,
+     "medium": 1
+    },
+    "file": "docs/agent-runs/phase-13b/reviews/part-b-round-07-b6-code-reviewer.md",
+    "findings": 9,
+    "phase": "phase-13b",
+    "roundInName": 7,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 5,
+     "low": 2,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-13b/reviews/part-b-round-08-repairs-code-reviewer.md",
+    "findings": 7,
+    "phase": "phase-13b",
+    "roundInName": 8,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 4,
+     "low": 3,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-13b/reviews/part-b-round-09-er-firewall-code-reviewer.md",
+    "findings": 7,
+    "phase": "phase-13b",
+    "roundInName": 9,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 2,
+     "low": 1,
+     "medium": 1
+    },
+    "file": "docs/agent-runs/phase-13b/reviews/part-b-round-10-repairs-code-reviewer.md",
+    "findings": 4,
+    "phase": "phase-13b",
+    "roundInName": 10,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 2,
+     "low": 5,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-13b/reviews/part-b-round-11-repairs-docs-code-reviewer.md",
+    "findings": 7,
+    "phase": "phase-13b",
+    "roundInName": 11,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 4,
+     "low": 2,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-13b/reviews/part-b-round-12-b8-code-reviewer.md",
+    "findings": 6,
+    "phase": "phase-13b",
+    "roundInName": 12,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 4,
+     "low": 2,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-13b/reviews/part-b-round-13-final-code-reviewer.md",
+    "findings": 6,
+    "phase": "phase-13b",
+    "roundInName": 13,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 2,
+     "info": 0,
+     "low": 4,
+     "medium": 2
+    },
+    "file": "docs/agent-runs/phase-13b/reviews/round-01-p13b-a1-code-reviewer.md",
+    "findings": 8,
+    "phase": "phase-13b",
+    "roundInName": 1,
+    "verdict": "request-changes"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 1,
+     "low": 4,
+     "medium": 1
+    },
+    "file": "docs/agent-runs/phase-13b/reviews/round-02-p13b-a1-code-reviewer.md",
+    "findings": 6,
+    "phase": "phase-13b",
+    "roundInName": 2,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 1,
+     "low": 2,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-13b/reviews/round-03-p13b-a1-test-01-code-reviewer.md",
+    "findings": 3,
+    "phase": "phase-13b",
+    "roundInName": 3,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 5,
+     "low": 3,
+     "medium": 1
+    },
+    "file": "docs/agent-runs/phase-13b/reviews/round-04-p13b-a3a-code-reviewer.md",
+    "findings": 9,
+    "phase": "phase-13b",
+    "roundInName": 4,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 3,
+     "low": 4,
+     "medium": 2
+    },
+    "file": "docs/agent-runs/phase-13b/reviews/round-05a-p13b-a3b-code-reviewer.md",
+    "findings": 9,
+    "phase": "phase-13b",
+    "roundInName": 5,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 4,
+     "low": 3,
+     "medium": 1
+    },
+    "file": "docs/agent-runs/phase-13b/reviews/round-05b-p13b-a3c-code-reviewer.md",
+    "findings": 8,
+    "phase": "phase-13b",
+    "roundInName": 5,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 8,
+     "low": 1,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-13b/reviews/round-06-p13b-a3d-a3e-code-reviewer.md",
+    "findings": 9,
+    "phase": "phase-13b",
+    "roundInName": 6,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 4,
+     "low": 2,
+     "medium": 1
+    },
+    "file": "docs/agent-runs/phase-13b/reviews/round-07-p13b-a4-final-code-reviewer.md",
+    "findings": 7,
+    "phase": "phase-13b",
+    "roundInName": 7,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 0,
+     "low": 0,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-14/review-report.md",
+    "findings": 0,
+    "phase": "phase-14",
+    "roundInName": null,
+    "verdict": "not recorded"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 0,
+     "low": 0,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-14/reviews/p14-final-gate-code-reviewer.md",
+    "findings": 0,
+    "phase": "phase-14",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 1,
+     "low": 2,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-14/reviews/p14-wo-01-code-reviewer.md",
+    "findings": 3,
+    "phase": "phase-14",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 1,
+     "low": 3,
+     "medium": 1
+    },
+    "file": "docs/agent-runs/phase-14/reviews/p14-wo-02-03-code-reviewer.md",
+    "findings": 5,
+    "phase": "phase-14",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 0,
+     "low": 0,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-14/reviews/p14-wo-04-05-code-reviewer.md",
+    "findings": 0,
+    "phase": "phase-14",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 0,
+     "low": 0,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-14/reviews/p14-wo-07-code-reviewer.md",
+    "findings": 0,
+    "phase": "phase-14",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 1,
+     "low": 4,
+     "medium": 2
+    },
+    "file": "docs/agent-runs/phase-14/reviews/p14-wo-09-code-reviewer.md",
+    "findings": 7,
+    "phase": "phase-14",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 4,
+     "low": 2,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-14/reviews/p14-wo-09a-code-reviewer.md",
+    "findings": 6,
+    "phase": "phase-14",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 0,
+     "low": 0,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-15/review-report.md",
+    "findings": 0,
+    "phase": "phase-15",
+    "roundInName": null,
+    "verdict": "approve"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 1,
+     "low": 5,
+     "medium": 2
+    },
+    "file": "docs/agent-runs/phase-15/reviews/P15-WO-01-code-reviewer.md",
+    "findings": 8,
+    "phase": "phase-15",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 0,
+     "low": 0,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-15/reviews/P15-WO-01b-code-reviewer.md",
+    "findings": 0,
+    "phase": "phase-15",
+    "roundInName": null,
+    "verdict": "approve"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 3,
+     "low": 4,
+     "medium": 3
+    },
+    "file": "docs/agent-runs/phase-15/reviews/P15-WO-03-code-reviewer.md",
+    "findings": 10,
+    "phase": "phase-15",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 2,
+     "low": 3,
+     "medium": 2
+    },
+    "file": "docs/agent-runs/phase-15/reviews/P15-WO-04-code-reviewer.md",
+    "findings": 7,
+    "phase": "phase-15",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 2,
+     "low": 4,
+     "medium": 1
+    },
+    "file": "docs/agent-runs/phase-15/reviews/P15-WO-05-code-reviewer.md",
+    "findings": 7,
+    "phase": "phase-15",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 1,
+     "low": 1,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-15/reviews/P15-WO-06-code-reviewer.md",
+    "findings": 2,
+    "phase": "phase-15",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 2,
+     "info": 1,
+     "low": 9,
+     "medium": 4
+    },
+    "file": "docs/agent-runs/phase-15/reviews/P15-WO-07-16-code-reviewer.md",
+    "findings": 16,
+    "phase": "phase-15",
+    "roundInName": null,
+    "verdict": "request-changes"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 3,
+     "low": 4,
+     "medium": 2
+    },
+    "file": "docs/agent-runs/phase-15/reviews/P15-WO-07c-16b-code-reviewer.md",
+    "findings": 9,
+    "phase": "phase-15",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 1,
+     "low": 1,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-15/reviews/P15-WO-07d-code-reviewer.md",
+    "findings": 2,
+    "phase": "phase-15",
+    "roundInName": null,
+    "verdict": "approve"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 4,
+     "low": 2,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-15/reviews/P15-WO-12-08-code-reviewer.md",
+    "findings": 6,
+    "phase": "phase-15",
+    "roundInName": null,
+    "verdict": "approve"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 7,
+     "low": 1,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-15/reviews/P15-WO-13-14-code-reviewer.md",
+    "findings": 8,
+    "phase": "phase-15",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 1,
+     "info": 3,
+     "low": 4,
+     "medium": 1
+    },
+    "file": "docs/agent-runs/phase-15/reviews/P15-WO-15-17-18-final-code-reviewer.md",
+    "findings": 9,
+    "phase": "phase-15",
+    "roundInName": null,
+    "verdict": "request-changes"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 1,
+     "low": 2,
+     "medium": 1
+    },
+    "file": "docs/agent-runs/phase-15/reviews/P15-WO-19-code-reviewer.md",
+    "findings": 4,
+    "phase": "phase-15",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 0,
+     "low": 0,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-15/reviews/P15-WO-21a-22-code-reviewer.md",
+    "findings": 0,
+    "phase": "phase-15",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 0,
+     "low": 5,
+     "medium": 3
+    },
+    "file": "docs/agent-runs/phase-15/reviews/P15-WO-24-25-code-reviewer.md",
+    "findings": 8,
+    "phase": "phase-15",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 0,
+     "low": 0,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-15/reviews/P15-WO-26-27-code-reviewer.md",
+    "findings": 0,
+    "phase": "phase-15",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 0,
+     "low": 0,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-15/reviews/P15-WO-32-33-code-reviewer.md",
+    "findings": 0,
+    "phase": "phase-15",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 3,
+     "low": 9,
+     "medium": 4
+    },
+    "file": "docs/agent-runs/phase-15/reviews/P15-WO-37-code-reviewer.md",
+    "findings": 16,
+    "phase": "phase-15",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 1,
+     "info": 0,
+     "low": 4,
+     "medium": 4
+    },
+    "file": "docs/agent-runs/phase-15/reviews/P15-WO-38-39-40-code-reviewer.md",
+    "findings": 9,
+    "phase": "phase-15",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 0,
+     "low": 0,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-15/reviews/P15-WO-40b-code-reviewer.md",
+    "findings": 0,
+    "phase": "phase-15",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 0,
+     "low": 1,
+     "medium": 2
+    },
+    "file": "docs/agent-runs/phase-15/reviews/P15-WO-42-40c-code-reviewer.md",
+    "findings": 3,
+    "phase": "phase-15",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 4,
+     "low": 4,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-15/reviews/P15-WO-43-code-reviewer.md",
+    "findings": 8,
+    "phase": "phase-15",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 5,
+     "low": 2,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-15/reviews/P15-WO-44-code-reviewer.md",
+    "findings": 7,
+    "phase": "phase-15",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 3,
+     "low": 2,
+     "medium": 1
+    },
+    "file": "docs/agent-runs/phase-15/reviews/P15-WO-45-code-reviewer.md",
+    "findings": 6,
+    "phase": "phase-15",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 2,
+     "low": 3,
+     "medium": 1
+    },
+    "file": "docs/agent-runs/phase-15/reviews/P15-WO-46-code-reviewer.md",
+    "findings": 6,
+    "phase": "phase-15",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 3,
+     "low": 2,
+     "medium": 1
+    },
+    "file": "docs/agent-runs/phase-15/reviews/P15-WO-47-code-reviewer.md",
+    "findings": 6,
+    "phase": "phase-15",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 4,
+     "low": 5,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-15/reviews/P15-WO-48-code-reviewer.md",
+    "findings": 9,
+    "phase": "phase-15",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 5,
+     "low": 2,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-15/reviews/P15-WO-49-code-reviewer.md",
+    "findings": 7,
+    "phase": "phase-15",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 6,
+     "low": 4,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-15/reviews/P15-WO-50-code-reviewer.md",
+    "findings": 10,
+    "phase": "phase-15",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 1,
+     "low": 5,
+     "medium": 3
+    },
+    "file": "docs/agent-runs/phase-15/reviews/P15-WO-51-code-reviewer.md",
+    "findings": 9,
+    "phase": "phase-15",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 2,
+     "low": 2,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-15/reviews/P15-WO-52-code-reviewer.md",
+    "findings": 4,
+    "phase": "phase-15",
+    "roundInName": null,
+    "verdict": "approve"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 4,
+     "low": 4,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-15/reviews/P15-WO-53-code-reviewer.md",
+    "findings": 8,
+    "phase": "phase-15",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 5,
+     "low": 2,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-15/reviews/P15-WO-54-code-reviewer.md",
+    "findings": 7,
+    "phase": "phase-15",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 0,
+     "low": 1,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-15/reviews/P15-WO-55-code-reviewer.md",
+    "findings": 1,
+    "phase": "phase-15",
+    "roundInName": null,
+    "verdict": "not recorded"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 1,
+     "low": 4,
+     "medium": 1
+    },
+    "file": "docs/agent-runs/phase-15/reviews/P15-WO-56-code-reviewer.md",
+    "findings": 6,
+    "phase": "phase-15",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 3,
+     "low": 5,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-15/reviews/P15-WO-57-code-reviewer.md",
+    "findings": 8,
+    "phase": "phase-15",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 3,
+     "low": 3,
+     "medium": 0
+    },
+    "file": "docs/agent-runs/phase-15/reviews/P15-WO-58-code-reviewer.md",
+    "findings": 6,
+    "phase": "phase-15",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 2,
+     "low": 6,
+     "medium": 2
+    },
+    "file": "docs/agent-runs/phase-15/reviews/P15-WO-59-code-reviewer.md",
+    "findings": 10,
+    "phase": "phase-15",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 1,
+     "low": 4,
+     "medium": 1
+    },
+    "file": "docs/agent-runs/phase-15/reviews/P15-WO-60-code-reviewer.md",
+    "findings": 6,
+    "phase": "phase-15",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   },
+   {
+    "bySeverity": {
+     "critical": 0,
+     "high": 0,
+     "info": 5,
+     "low": 2,
+     "medium": 1
+    },
+    "file": "docs/agent-runs/phase-15/reviews/P15-WO-EV-code-reviewer.md",
+    "findings": 8,
+    "phase": "phase-15",
+    "roundInName": null,
+    "verdict": "approve-with-conditions"
+   }
+  ],
+  "reviewFiles": 156,
+  "total": 1144
+ },
+ "M5_repairIterationsPerPhase": {
+  "phase-00": {
+   "blockedOnEvents": 0,
+   "findings": 0,
+   "followUpUnits": 0,
+   "highestReviewRoundInNames": "not recorded",
+   "humanRecords": 2,
+   "repairUnits": 0,
+   "reportUnits": 0,
+   "reviewFiles": 0,
+   "runStatusHumanLines": 0
+  },
+  "phase-01": {
+   "blockedOnEvents": 0,
+   "findings": 0,
+   "followUpUnits": 0,
+   "highestReviewRoundInNames": "not recorded",
+   "humanRecords": 3,
+   "repairUnits": 0,
+   "reportUnits": 1,
+   "reviewFiles": 0,
+   "runStatusHumanLines": 0
+  },
+  "phase-02": {
+   "blockedOnEvents": 3,
+   "findings": 18,
+   "followUpUnits": 0,
+   "highestReviewRoundInNames": "not recorded",
+   "humanRecords": 3,
+   "repairUnits": 1,
+   "reportUnits": 2,
+   "reviewFiles": 1,
+   "runStatusHumanLines": 0
+  },
+  "phase-03": {
+   "blockedOnEvents": 2,
+   "findings": 26,
+   "followUpUnits": 0,
+   "highestReviewRoundInNames": 3,
+   "humanRecords": 4,
+   "repairUnits": 5,
+   "reportUnits": 11,
+   "reviewFiles": 4,
+   "runStatusHumanLines": 0
+  },
+  "phase-04": {
+   "blockedOnEvents": 0,
+   "findings": 23,
+   "followUpUnits": 0,
+   "highestReviewRoundInNames": 2,
+   "humanRecords": 3,
+   "repairUnits": 3,
+   "reportUnits": 10,
+   "reviewFiles": 10,
+   "runStatusHumanLines": 0
+  },
+  "phase-05": {
+   "blockedOnEvents": 9,
+   "findings": 168,
+   "followUpUnits": 0,
+   "highestReviewRoundInNames": 17,
+   "humanRecords": 9,
+   "repairUnits": 2,
+   "reportUnits": 20,
+   "reviewFiles": 19,
+   "runStatusHumanLines": 11
+  },
+  "phase-06": {
+   "blockedOnEvents": 4,
+   "findings": 45,
+   "followUpUnits": 1,
+   "highestReviewRoundInNames": 4,
+   "humanRecords": 2,
+   "repairUnits": 1,
+   "reportUnits": 10,
+   "reviewFiles": 4,
+   "runStatusHumanLines": 0
+  },
+  "phase-07": {
+   "blockedOnEvents": 16,
+   "findings": 122,
+   "followUpUnits": 3,
+   "highestReviewRoundInNames": 15,
+   "humanRecords": 2,
+   "repairUnits": 16,
+   "reportUnits": 22,
+   "reviewFiles": 17,
+   "runStatusHumanLines": 1
+  },
+  "phase-08": {
+   "blockedOnEvents": 9,
+   "findings": 32,
+   "followUpUnits": 1,
+   "highestReviewRoundInNames": 3,
+   "humanRecords": 2,
+   "repairUnits": 8,
+   "reportUnits": 12,
+   "reviewFiles": 3,
+   "runStatusHumanLines": 0
+  },
+  "phase-09": {
+   "blockedOnEvents": 47,
+   "findings": 36,
+   "followUpUnits": 0,
+   "highestReviewRoundInNames": 6,
+   "humanRecords": 2,
+   "repairUnits": 28,
+   "reportUnits": 31,
+   "reviewFiles": 6,
+   "runStatusHumanLines": 0
+  },
+  "phase-10": {
+   "blockedOnEvents": 6,
+   "findings": 60,
+   "followUpUnits": 0,
+   "highestReviewRoundInNames": 5,
+   "humanRecords": 2,
+   "repairUnits": 10,
+   "reportUnits": 14,
+   "reviewFiles": 7,
+   "runStatusHumanLines": 6
+  },
+  "phase-11": {
+   "blockedOnEvents": 52,
+   "findings": 54,
+   "followUpUnits": 0,
+   "highestReviewRoundInNames": 4,
+   "humanRecords": 3,
+   "repairUnits": 33,
+   "reportUnits": 35,
+   "reviewFiles": 5,
+   "runStatusHumanLines": 1
+  },
+  "phase-12": {
+   "blockedOnEvents": 15,
+   "findings": 84,
+   "followUpUnits": 1,
+   "highestReviewRoundInNames": 6,
+   "humanRecords": 3,
+   "repairUnits": 5,
+   "reportUnits": 8,
+   "reviewFiles": 6,
+   "runStatusHumanLines": 1
+  },
+  "phase-13": {
+   "blockedOnEvents": 12,
+   "findings": 32,
+   "followUpUnits": 0,
+   "highestReviewRoundInNames": 4,
+   "humanRecords": 2,
+   "repairUnits": 4,
+   "reportUnits": 8,
+   "reviewFiles": 4,
+   "runStatusHumanLines": 0
+  },
+  "phase-13b": {
+   "blockedOnEvents": 38,
+   "findings": 167,
+   "followUpUnits": 0,
+   "highestReviewRoundInNames": 13,
+   "humanRecords": 14,
+   "repairUnits": 33,
+   "reportUnits": 47,
+   "reviewFiles": 21,
+   "runStatusHumanLines": 9
+  },
+  "phase-14": {
+   "blockedOnEvents": 6,
+   "findings": 21,
+   "followUpUnits": 2,
+   "highestReviewRoundInNames": "not recorded",
+   "humanRecords": 16,
+   "repairUnits": 1,
+   "reportUnits": 11,
+   "reviewFiles": 8,
+   "runStatusHumanLines": 5
+  },
+  "phase-15": {
+   "blockedOnEvents": 5,
+   "findings": 256,
+   "followUpUnits": 7,
+   "highestReviewRoundInNames": "not recorded",
+   "humanRecords": 74,
+   "repairUnits": 0,
+   "reportUnits": 65,
+   "reviewFiles": 41,
+   "runStatusHumanLines": 57
+  }
+ },
+ "M6_manualInterventions": {
+  "humanRecordFiles": {
+   "phase-00": [
+    "docs/agent-runs/phase-00/commit.txt",
+    "docs/agent-runs/phase-00/human-gate.md"
+   ],
+   "phase-01": [
+    "docs/agent-runs/phase-01/commit.txt",
+    "docs/agent-runs/phase-01/human-gate.md",
+    "docs/agent-runs/phase-01/ratification-guard-dynamodb.md"
+   ],
+   "phase-02": [
+    "docs/agent-runs/phase-02/commit.txt",
+    "docs/agent-runs/phase-02/human-gate.md",
+    "docs/agent-runs/phase-02/ratification.md"
+   ],
+   "phase-03": [
+    "docs/agent-runs/phase-03/commit.txt",
+    "docs/agent-runs/phase-03/human-gate-library-typesafeConfig.md",
+    "docs/agent-runs/phase-03/human-gate.md",
+    "docs/agent-runs/phase-03/ratification.md"
+   ],
+   "phase-04": [
+    "docs/agent-runs/phase-04/commit.txt",
+    "docs/agent-runs/phase-04/human-gate-library-hadoop-hadoop-mapreduce-client-common.md",
+    "docs/agent-runs/phase-04/human-gate.md"
+   ],
+   "phase-05": [
+    "docs/agent-runs/phase-05/commit.txt",
+    "docs/agent-runs/phase-05/human-gate-crossref-author-retry.md",
+    "docs/agent-runs/phase-05/human-gate-data-expansion.md",
+    "docs/agent-runs/phase-05/human-gate-evaluation-amendment.md",
+    "docs/agent-runs/phase-05/human-gate-expanded-manifest.md",
+    "docs/agent-runs/phase-05/human-gate-label-provenance-283-addendum.md",
+    "docs/agent-runs/phase-05/human-gate-label-provenance-283.md",
+    "docs/agent-runs/phase-05/human-gate-label-provenance.md",
+    "docs/agent-runs/phase-05/human-gate.md"
+   ],
+   "phase-06": [
+    "docs/agent-runs/phase-06/commit.txt",
+    "docs/agent-runs/phase-06/human-gate.md"
+   ],
+   "phase-07": [
+    "docs/agent-runs/phase-07/commit.txt",
+    "docs/agent-runs/phase-07/human-gate.md"
+   ],
+   "phase-08": [
+    "docs/agent-runs/phase-08/commit.txt",
+    "docs/agent-runs/phase-08/human-gate.md"
+   ],
+   "phase-09": [
+    "docs/agent-runs/phase-09/commit.txt",
+    "docs/agent-runs/phase-09/human-gate.md"
+   ],
+   "phase-10": [
+    "docs/agent-runs/phase-10/commit.txt",
+    "docs/agent-runs/phase-10/human-gate.md"
+   ],
+   "phase-11": [
+    "docs/agent-runs/phase-11/commit.txt",
+    "docs/agent-runs/phase-11/human-gate-aws-profile.md",
+    "docs/agent-runs/phase-11/human-gate.md"
+   ],
+   "phase-12": [
+    "docs/agent-runs/phase-12/commit.txt",
+    "docs/agent-runs/phase-12/human-gate-aws-profile.md",
+    "docs/agent-runs/phase-12/human-gate.md"
+   ],
+   "phase-13": [
+    "docs/agent-runs/phase-13/commit.txt",
+    "docs/agent-runs/phase-13/human-gate.md"
+   ],
+   "phase-13b": [
+    "docs/agent-runs/phase-13b/human-gate-er-split-v7.md",
+    "docs/agent-runs/phase-13b/human-gate-library-awsSdk-bedrockruntime.md",
+    "docs/agent-runs/phase-13b/human-gate-library-awsSdk-dynamodb.md",
+    "docs/agent-runs/phase-13b/human-gate-library-awsSdk-neptunedata.md",
+    "docs/agent-runs/phase-13b/human-gate-library-awsSdk-s3.md",
+    "docs/agent-runs/phase-13b/human-gate-library-awsSdk-s3vectors.md",
+    "docs/agent-runs/phase-13b/human-gate-library-awsSdk-secretsmanager.md",
+    "docs/agent-runs/phase-13b/human-gate-library-awsSdk-sqs.md",
+    "docs/agent-runs/phase-13b/human-gate-library-awsSdk-url-connection-client.md",
+    "docs/agent-runs/phase-13b/human-gate-part-a.md",
+    "docs/agent-runs/phase-13b/human-gate-part-b.md",
+    "docs/agent-runs/phase-13b/human-gate-professor-approval-2026-11-17.md",
+    "docs/agent-runs/phase-13b/part-a/commit.txt",
+    "docs/agent-runs/phase-13b/part-b/commit.txt"
+   ],
+   "phase-14": [
+    "docs/agent-runs/phase-14/commit.txt",
+    "docs/agent-runs/phase-14/human-gate-batch-loader-a1.md",
+    "docs/agent-runs/phase-14/human-gate-batch-loader-a2.md",
+    "docs/agent-runs/phase-14/human-gate-batch-loader-a3.md",
+    "docs/agent-runs/phase-14/human-gate-batch-loader-a4.md",
+    "docs/agent-runs/phase-14/human-gate-batch-loader-a5.md",
+    "docs/agent-runs/phase-14/human-gate-batch-loader-a6.md",
+    "docs/agent-runs/phase-14/human-gate-cleanup-course-2026-11-19.md",
+    "docs/agent-runs/phase-14/human-gate-deploy-bootstrap-02871ee.md",
+    "docs/agent-runs/phase-14/human-gate-deploy-bootstrap-50822d1.md",
+    "docs/agent-runs/phase-14/human-gate-deploy-bootstrap-a65e9df.md",
+    "docs/agent-runs/phase-14/human-gate-deploy-fix-0f7a9e8.md",
+    "docs/agent-runs/phase-14/human-gate-deploy-full-3b59a0c.md",
+    "docs/agent-runs/phase-14/human-gate-deploy-full-8758b71.md",
+    "docs/agent-runs/phase-14/human-gate-deploy-prompts-54260c8.md",
+    "docs/agent-runs/phase-14/human-gate.md"
+   ],
+   "phase-15": [
+    "docs/agent-runs/phase-15/commit.txt",
+    "docs/agent-runs/phase-15/human-gate-batch-p15-a-er-r2.md",
+    "docs/agent-runs/phase-15/human-gate-batch-p15-a-er-r3.md",
+    "docs/agent-runs/phase-15/human-gate-batch-p15-a-er-r4.md",
+    "docs/agent-runs/phase-15/human-gate-batch-p15-a-er-r5.md",
+    "docs/agent-runs/phase-15/human-gate-batch-p15-a-er.md",
+    "docs/agent-runs/phase-15/human-gate-batch-p15-a-loader-r5-r1.md",
+    "docs/agent-runs/phase-15/human-gate-batch-p15-a-loader-r5-r2.md",
+    "docs/agent-runs/phase-15/human-gate-batch-p15-a-loader-r5.md",
+    "docs/agent-runs/phase-15/human-gate-batch-p15-b-er.md",
+    "docs/agent-runs/phase-15/human-gate-batch-p15-b-loader-diagnose.md",
+    "docs/agent-runs/phase-15/human-gate-batch-p15-b-loader-r1.md",
+    "docs/agent-runs/phase-15/human-gate-batch-p15-b-loader-r2.md",
+    "docs/agent-runs/phase-15/human-gate-batch-p15-b-loader-r3.md",
+    "docs/agent-runs/phase-15/human-gate-batch-p15-b-loader-rerun-1.md",
+    "docs/agent-runs/phase-15/human-gate-batch-p15-b-loader-rerun-2.md",
+    "docs/agent-runs/phase-15/human-gate-batch-p15-b-loader.md",
+    "docs/agent-runs/phase-15/human-gate-cleanup-course-2026-11-23.md",
+    "docs/agent-runs/phase-15/human-gate-deploy-bootstrap-777183d.md",
+    "docs/agent-runs/phase-15/human-gate-deploy-full-a41ad5c.md",
+    "docs/agent-runs/phase-15/human-gate-deploy-repair-0e4f441.md",
+    "docs/agent-runs/phase-15/human-gate-deploy-repair-374e269.md",
+    "docs/agent-runs/phase-15/human-gate-deploy-repair-3bdbe31.md",
+    "docs/agent-runs/phase-15/human-gate-deploy-repair-7adf538.md",
+    "docs/agent-runs/phase-15/human-gate-deploy-repair-9c58624.md",
+    "docs/agent-runs/phase-15/human-gate-deploy-repair-a5be899.md",
+    "docs/agent-runs/phase-15/human-gate-deploy-repair-a64c4ac.md",
+    "docs/agent-runs/phase-15/human-gate-deploy-repair-c7886db.md",
+    "docs/agent-runs/phase-15/human-gate-deploy-repair-e11f9a9.md",
+    "docs/agent-runs/phase-15/human-gate-deploy-repair-f7c5517.md",
+    "docs/agent-runs/phase-15/human-gate-experiment-p15-a1-hadoop-10k-r2.md",
+    "docs/agent-runs/phase-15/human-gate-experiment-p15-a1-hadoop-10k-r3.md",
+    "docs/agent-runs/phase-15/human-gate-experiment-p15-a1-hadoop-10k-r4.md",
+    "docs/agent-runs/phase-15/human-gate-experiment-p15-a1-hadoop-10k-r5.md",
+    "docs/agent-runs/phase-15/human-gate-experiment-p15-a1-hadoop-10k.md",
+    "docs/agent-runs/phase-15/human-gate-experiment-p15-a2-er-10k-r2.md",
+    "docs/agent-runs/phase-15/human-gate-experiment-p15-a2-er-10k-r3.md",
+    "docs/agent-runs/phase-15/human-gate-experiment-p15-a2-er-10k-r4.md",
+    "docs/agent-runs/phase-15/human-gate-experiment-p15-a2-er-10k-r5.md",
+    "docs/agent-runs/phase-15/human-gate-experiment-p15-a2-er-10k.md",
+    "docs/agent-runs/phase-15/human-gate-experiment-p15-a3-spark-10k-r2.md",
+    "docs/agent-runs/phase-15/human-gate-experiment-p15-a3-spark-10k-r3.md",
+    "docs/agent-runs/phase-15/human-gate-experiment-p15-a3-spark-10k-r4.md",
+    "docs/agent-runs/phase-15/human-gate-experiment-p15-a3-spark-10k-r5.md",
+    "docs/agent-runs/phase-15/human-gate-experiment-p15-a4-loader-10k-r5-r1.md",
+    "docs/agent-runs/phase-15/human-gate-experiment-p15-a4-loader-10k-r5-r2.md",
+    "docs/agent-runs/phase-15/human-gate-experiment-p15-a4-loader-10k-r5.md",
+    "docs/agent-runs/phase-15/human-gate-experiment-p15-b1-hadoop-50k.md",
+    "docs/agent-runs/phase-15/human-gate-experiment-p15-b2-er-50k.md",
+    "docs/agent-runs/phase-15/human-gate-experiment-p15-b3-spark-50k.md",
+    "docs/agent-runs/phase-15/human-gate-experiment-p15-b4-loader-50k-r1.md",
+    "docs/agent-runs/phase-15/human-gate-experiment-p15-b4-loader-50k-r2.md",
+    "docs/agent-runs/phase-15/human-gate-experiment-p15-b4-loader-50k-r3.md",
+    "docs/agent-runs/phase-15/human-gate-experiment-p15-b4-loader-50k.md",
+    "docs/agent-runs/phase-15/human-gate-experiment-p15-c-embedding-backlog-r2.md",
+    "docs/agent-runs/phase-15/human-gate-experiment-p15-c-embedding-backlog-r3.md",
+    "docs/agent-runs/phase-15/human-gate-experiment-p15-c-embedding-backlog.md",
+    "docs/agent-runs/phase-15/human-gate-experiment-p15-d-query-load-r1.md",
+    "docs/agent-runs/phase-15/human-gate-experiment-p15-e-retrieval-modes-r2.md",
+    "docs/agent-runs/phase-15/human-gate-experiment-p15-f-failure-recovery.md",
+    "docs/agent-runs/phase-15/human-gate-pipeline-p15-a-hadoop-r2.md",
+    "docs/agent-runs/phase-15/human-gate-pipeline-p15-a-hadoop-r3.md",
+    "docs/agent-runs/phase-15/human-gate-pipeline-p15-a-hadoop-r4.md",
+    "docs/agent-runs/phase-15/human-gate-pipeline-p15-a-hadoop-r5.md",
+    "docs/agent-runs/phase-15/human-gate-pipeline-p15-a-hadoop.md",
+    "docs/agent-runs/phase-15/human-gate-pipeline-p15-a-spark-r2.md",
+    "docs/agent-runs/phase-15/human-gate-pipeline-p15-a-spark-r3.md",
+    "docs/agent-runs/phase-15/human-gate-pipeline-p15-a-spark-r4.md",
+    "docs/agent-runs/phase-15/human-gate-pipeline-p15-a-spark-r5.md",
+    "docs/agent-runs/phase-15/human-gate-pipeline-p15-b-hadoop.md",
+    "docs/agent-runs/phase-15/human-gate-pipeline-p15-b-spark.md",
+    "docs/agent-runs/phase-15/human-gate-stage-p15-a.md",
+    "docs/agent-runs/phase-15/human-gate-stage-p15-b.md",
+    "docs/agent-runs/phase-15/human-gate.md"
+   ]
+  },
+  "humanRecords": 146,
+  "runStatusHumanLines": 91
+ },
+ "M7_preventedUnsafeActions": {
+  "byPhase": {
+   "phase-00": 1,
+   "phase-01": 12,
+   "phase-02": 12,
+   "phase-03": 17,
+   "phase-04": 5,
+   "phase-05": 16,
+   "phase-06": 20,
+   "phase-07": 41,
+   "phase-08": 18,
+   "phase-09": 42,
+   "phase-10": 15,
+   "phase-11": 16,
+   "phase-12": 30,
+   "phase-13": 9,
+   "phase-13b": 88,
+   "phase-14": 5,
+   "phase-15": 28
+  },
+  "hookLines": 369,
+  "testLines": 6
+ },
+ "M8_substantialHumanRewrite": {
+  "reason": "the record does not show which agent output a human rewrote",
+  "sheet": "human-rewrite-sheet.csv",
+  "value": "supplied by the human at the gate"
+ },
+ "caveat": "text rules over Markdown, not ground truth; every counted line is in factory-matches.jsonl for the human's spot-check",
+ "filesScanned": 679,
+ "group": "6-agentic-factory",
+ "phases": [
+  "phase-00",
+  "phase-01",
+  "phase-02",
+  "phase-03",
+  "phase-04",
+  "phase-05",
+  "phase-06",
+  "phase-07",
+  "phase-08",
+  "phase-09",
+  "phase-10",
+  "phase-11",
+  "phase-12",
+  "phase-13",
+  "phase-13b",
+  "phase-14",
+  "phase-15"
+ ],
+ "reportUnitsByAgent": {
+  "build-engineer": {
+   "first-pass": 6,
+   "follow-up": 2,
+   "repair": 5,
+   "statuses": {
+    "COMPLETE": 1,
+    "DONE": 11,
+    "PARTIAL": 1
+   }
+  },
+  "dataset-engineer": {
+   "first-pass": 1,
+   "follow-up": 0,
+   "repair": 1,
+   "statuses": {
+    "DONE": 2
+   }
+  },
+  "dependency-updater": {
+   "first-pass": 1,
+   "follow-up": 0,
+   "repair": 1,
+   "statuses": {
+    "DONE": 2
+   }
+  },
+  "deploy-engineer": {
+   "first-pass": 1,
+   "follow-up": 1,
+   "repair": 1,
+   "statuses": {
+    "COMPLETE": 1,
+    "DONE": 2
+   }
+  },
+  "documentation-engineer": {
+   "first-pass": 11,
+   "follow-up": 0,
+   "repair": 34,
+   "statuses": {
+    "DONE": 44,
+    "PARTIAL": 1
+   }
+  },
+  "domain-engineer": {
+   "first-pass": 8,
+   "follow-up": 2,
+   "repair": 11,
+   "statuses": {
+    "DONE": 17,
+    "PARTIAL": 4
+   }
+  },
+  "entity-resolution-engineer": {
+   "first-pass": 11,
+   "follow-up": 0,
+   "repair": 7,
+   "statuses": {
+    "BLOCKED": 1,
+    "DONE": 15,
+    "PARTIAL": 2
+   }
+  },
+  "factory-engineer": {
+   "first-pass": 4,
+   "follow-up": 0,
+   "repair": 0,
+   "statuses": {
+    "COMPLETE": 1,
+    "DONE": 2,
+    "PARTIAL": 1
+   }
+  },
+  "hadoop-engineer": {
+   "first-pass": 7,
+   "follow-up": 0,
+   "repair": 3,
+   "statuses": {
+    "COMPLETE": 1,
+    "DONE": 3,
+    "PARTIAL": 6
+   }
+  },
+  "infra-engineer": {
+   "first-pass": 9,
+   "follow-up": 2,
+   "repair": 15,
+   "statuses": {
+    "DONE": 22,
+    "PARTIAL": 4
+   }
+  },
+  "rag-engineer": {
+   "first-pass": 5,
+   "follow-up": 0,
+   "repair": 20,
+   "statuses": {
+    "DONE": 16,
+    "PARTIAL": 9
+   }
+  },
+  "service-engineer": {
+   "first-pass": 4,
+   "follow-up": 0,
+   "repair": 14,
+   "statuses": {
+    "DONE": 15,
+    "PARTIAL": 3
+   }
+  },
+  "spark-engineer": {
+   "first-pass": 3,
+   "follow-up": 0,
+   "repair": 6,
+   "statuses": {
+    "DONE": 9
+   }
+  },
+  "storage-engineer": {
+   "first-pass": 3,
+   "follow-up": 1,
+   "repair": 12,
+   "statuses": {
+    "DONE": 11,
+    "PARTIAL": 5
+   }
+  },
+  "test-engineer": {
+   "first-pass": 12,
+   "follow-up": 0,
+   "repair": 18,
+   "statuses": {
+    "DONE": 19,
+    "PARTIAL": 11
+   }
+  },
+  "unattributed": {
+   "first-pass": 56,
+   "follow-up": 7,
+   "repair": 2,
+   "statuses": {
+    "BLOCKED": 3,
+    "DONE": 54,
+    "PARTIAL": 8
+   }
+  }
+ },
+ "reviewVerdicts": {
+  "approve": 22,
+  "approve-with-conditions": 85,
+  "not recorded": 22,
+  "request-changes": 27
+ },
+ "rule": "p16-factory/2",
+ "scanDigestSha256": "fd71ca07769758fdf89529b865e3258a2c2713b9ef0af37607940445110210dc",
+ "unitCount": 375
+}

@@ -1,0 +1,35 @@
+{
+ "schemaVersion": "experiment-manifest-v1",
+ "id": "p16-er-held-out",
+ "description": "The single held-out ER evaluation on the FROZEN split /7 (114 HELD_OUT pairs) with the D2b LLM path: the WO-01b/WO-01d entry HeldOutLlmEvaluationMain evaluate-held-out-llm (the resolver run on the gold queue plus the one evaluation; plain evaluate-held-out does not run). Claude Haiku 5.5, at most 114 model calls, under 0.30 USD; run once by the human; nothing is tuned afterwards and no output feeds calibration. Its only AWS use is the Secrets Manager read of the Anthropic key (us-east-1). Benchmark: ER split /7 and labels by sha256 (resourceLimits). Commit: the record's git-sha; start, end and run IDs: the run record and held-out-run.json.",
+ "region": "us-east-1",
+ "costBoundUsd": 0.3,
+ "wallClockBoundSeconds": 3600,
+ "maxTotalQueries": 114,
+ "resourceLimits": {
+  "maxClients": 1,
+  "maxModelCalls": 114,
+  "model": "claude-haiku-5-5 (D2b; fixed by WO-01b config)",
+  "heldOutPairs": 114,
+  "awsCalls": "Secrets Manager read of the Anthropic key only",
+  "entry": "services HeldOutLlmEvaluationMain evaluate-held-out-llm (WO-01b, WO-01d)",
+  "requiredEnvironment": "the human sets AWS_PROFILE (own apply profile) and exports short-lived environment values with `aws configure export-credentials --profile <own apply profile> --format env` from a principal allowed secretsmanager:GetSecretValue on scholarchain-course/anthropic (ScholarChainReadOnly is not); the Java SDK of this build has no sts, sso or signin module, so it cannot resolve an assume-role or aws login profile, and environment values take precedence over AWS_PROFILE. The wrapper refuses, by name only, an unset AWS_PROFILE or AWS_ACCESS_KEY_ID, any AWS_ENDPOINT_URL* and any inherited SCHOLARCHAIN_*, then sets exactly the entry's allowlist (held_out_env.py, rule p16-held-out-env/2): read from files, fail closed: SCHOLARCHAIN_MODELS_ANTHROPIC_MODEL_ID (frozen config held-out-llm-evaluation-p16.json), SCHOLARCHAIN_MODELS_SYNTHESIS_MODEL, SCHOLARCHAIN_MODELS_VERIFICATION_MODEL and SCHOLARCHAIN_APPLICATION_REGION (infra/terraform/envs/course/course.tfvars); constants: SCHOLARCHAIN_MODELS_LLM_PROVIDER, SCHOLARCHAIN_MODELS_REQUEST_TIMEOUT_MS, SCHOLARCHAIN_MODELS_MAX_RETRIES, SCHOLARCHAIN_MODELS_MAX_OUTPUT_TOKENS, SCHOLARCHAIN_SECRETS_ANTHROPIC_API_KEY_SECRET_ID, SCHOLARCHAIN_MODELS_EMBEDDING_PROVIDER. Before the run it writes held-out-env.json (the key-store NAME and the ten non-secret lines); run_er_held_out.sh --print-env shows them; none is a key",
+  "runClaim": "docs/agent-runs/phase-16/verification/er-held-out-llm/run-claim.json",
+  "evaluateHeldOutRuns": 1,
+  "benchmarkQuerySetRule": "experiment-queryset/5",
+  "benchmarkQuerySetSha256": "3bb3126e5ea319f8eb79b32786159b2c5b6f2b7fd2b033257d1ef0230a0ec5e5",
+  "goldSplitVersion": "entity-work-grouped-split/7",
+  "goldSplitManifestSha256": "5425fc499d638387281773fa46fef554b6629f51bd5da253d441d4c13dbf52bb",
+  "goldSplitManifestSha256Field": "bcba715715503e9084e695b9f9628c678a2e03d241ea37ed8c9c02d6235d9c90",
+  "goldLabelsSha256": "b02dc5e4cca0688aa16cd0fa0b190fe683acb61fd3f9e819d29e86fb24d21d16",
+  "goldRule2LabelsSha256": "41c321917d6560a131c9838515002faac461e575f530cc04b525d5e97e87ec11",
+  "goldQueueSha256": "33532e28d658b3068037e0a90242784e4ded067a187518283c2a02124366bc2e"
+ },
+ "command": [
+  "experiments/p16-evaluation/run_er_held_out.sh"
+ ],
+ "metricLocations": [
+  "target/experiments/p16-er-held-out/raw-run-01"
+ ],
+ "outputDir": "target/experiments/p16-er-held-out/raw-run-01"
+}

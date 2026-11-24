@@ -1,0 +1,4 @@
+83c83
+<   checkpointDir = "hdfs:///user/hadoop/scholarchain/spark-checkpoints"
+---
+>   checkpointDir = "<REPO>/target/experiments/p16-replay/raw-run-01/replay-1/spark/checkpoints"

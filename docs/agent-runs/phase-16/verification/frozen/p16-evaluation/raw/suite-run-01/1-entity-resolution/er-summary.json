@@ -1,0 +1,447 @@
+{
+ "abstentionTests": [
+  {
+   "file": "modules/entity-resolution/src/test/scala/org/scholarchain/entityresolution/AdjudicationSpec.scala",
+   "line": 86,
+   "name": "reject and abstain are accepted verdicts"
+  },
+  {
+   "file": "modules/entity-resolution/src/test/scala/org/scholarchain/entityresolution/AdjudicationSpec.scala",
+   "line": 146,
+   "name": "provider unavailable and timeout fail closed"
+  },
+  {
+   "file": "modules/entity-resolution/src/test/scala/org/scholarchain/entityresolution/review/EvaluationSpec.scala",
+   "line": 317,
+   "name": "N5: abstain/conflict misses are listed apart and the report states the metric scope"
+  },
+  {
+   "file": "modules/entity-resolution/src/test/scala/org/scholarchain/entityresolution/review/RepairRound2ReviewSpec.scala",
+   "line": 428,
+   "name": "R4-3: an unparseable or non-UTF-8 label file blocks (fail closed); odd headers and ';' are seen"
+  },
+  {
+   "file": "modules/services/src/test/scala/org/scholarchain/services/ErAdjudicatorSpec.scala",
+   "line": 181,
+   "name": "R5-02: a response naming another model is refused (fail closed, not cached)"
+  },
+  {
+   "file": "modules/services/src/test/scala/org/scholarchain/services/ErAdjudicatorSpec.scala",
+   "line": 192,
+   "name": "model errors fail closed with fixed texts; no provider detail passes"
+  },
+  {
+   "file": "modules/services/src/test/scala/org/scholarchain/services/P11Repair14Spec.scala",
+   "line": 99,
+   "name": "R14-4: fail closed: an unreadable, blank or non-string version, or no provenance, is refused"
+  },
+  {
+   "file": "modules/services/src/test/scala/org/scholarchain/services/PortsSpec.scala",
+   "line": 290,
+   "name": "a tampered fixture fails the load (fail closed)"
+  }
+ ],
+ "coverage": {
+  "A2-r5": {
+   "erRunId": "run-80b09d73f99c855f28fc436be1a48500",
+   "llm": {
+    "LLM_CALL_BUDGET_EXHAUSTED": 24693,
+    "LLM_MALFORMED": 9,
+    "llmDecided": 91,
+    "llmFailedClosed": 9,
+    "llmSkipped": 24693
+   },
+   "outcome": "OK",
+   "tasks": {
+    "RESEARCHER_IDENTITY": {
+     "conflictRate": {
+      "denominator": 25756,
+      "numerator": 1,
+      "value": 3.8825904643578196e-05,
+      "wilson95": {
+       "lower": 6.853758415307549e-06,
+       "upper": 0.0002199123430000368
+      }
+     },
+     "counters": {
+      "accepted": 983,
+      "conflict": 1,
+      "input": 52882,
+      "invalid": 27126,
+      "overflow": 0,
+      "rejected": 169,
+      "unresolved": 24603
+     },
+     "coverage": {
+      "denominator": 25756,
+      "numerator": 1152,
+      "value": 0.04472744214940208,
+      "wilson95": {
+       "lower": 0.04227020232129345,
+       "upper": 0.047320467811905
+      }
+     },
+     "decidedEqualsInputMinusInvalidMinusOverflow": true,
+     "decidedPairs": 25756,
+     "invalidShare": {
+      "denominator": 52882,
+      "numerator": 27126,
+      "value": 0.5129533678756477,
+      "wilson95": {
+       "lower": 0.508692495566117,
+       "upper": 0.5172123584025345
+      }
+     },
+     "overflowShare": {
+      "denominator": 52882,
+      "numerator": 0,
+      "value": 0.0,
+      "wilson95": {
+       "lower": 0.0,
+       "upper": 7.263681005596287e-05
+      }
+     },
+     "unresolvedRate": {
+      "denominator": 25756,
+      "numerator": 24603,
+      "value": 0.9552337319459543,
+      "wilson95": {
+       "lower": 0.9526396685821136,
+       "upper": 0.9576920210552945
+      }
+     }
+    },
+    "WORK": {
+     "conflictRate": {
+      "denominator": 100000,
+      "numerator": 88806,
+      "value": 0.88806,
+      "wilson95": {
+       "lower": 0.886090906088273,
+       "upper": 0.889999280726789
+      }
+     },
+     "counters": {
+      "accepted": 0,
+      "conflict": 88806,
+      "input": 465985,
+      "invalid": 22,
+      "overflow": 365963,
+      "rejected": 11013,
+      "unresolved": 181
+     },
+     "coverage": {
+      "denominator": 100000,
+      "numerator": 11013,
+      "value": 0.11013,
+      "wilson95": {
+       "lower": 0.10820467654372232,
+       "upper": 0.11208527569668322
+      }
+     },
+     "decidedEqualsInputMinusInvalidMinusOverflow": true,
+     "decidedPairs": 100000,
+     "invalidShare": {
+      "denominator": 465985,
+      "numerator": 22,
+      "value": 4.7211820122965334e-05,
+      "wilson95": {
+       "lower": 3.1179689436406064e-05,
+       "upper": 7.148684367396213e-05
+      }
+     },
+     "overflowShare": {
+      "denominator": 465985,
+      "numerator": 365963,
+      "value": 0.7853536058027619,
+      "wilson95": {
+       "lower": 0.7841724113975842,
+       "upper": 0.7865300954853004
+      }
+     },
+     "unresolvedRate": {
+      "denominator": 100000,
+      "numerator": 181,
+      "value": 0.00181,
+      "wilson95": {
+       "lower": 0.0015650004834921508,
+       "upper": 0.002093273573623338
+      }
+     }
+    }
+   }
+  },
+  "B2": {
+   "erRunId": "run-70320120dbbc82d5f01fe64f4132241a",
+   "llm": {
+    "LLM_CALL_BUDGET_EXHAUSTED": 23440,
+    "LLM_MALFORMED": 9,
+    "llmDecided": 91,
+    "llmFailedClosed": 9,
+    "llmSkipped": 23440
+   },
+   "outcome": "OK",
+   "tasks": {
+    "RESEARCHER_IDENTITY": {
+     "conflictRate": {
+      "denominator": 100000,
+      "numerator": 7502,
+      "value": 0.07502,
+      "wilson95": {
+       "lower": 0.07340358808599257,
+       "upper": 0.07666906152317854
+      }
+     },
+     "counters": {
+      "accepted": 68587,
+      "conflict": 7502,
+      "input": 718765,
+      "invalid": 264810,
+      "overflow": 353955,
+      "rejected": 898,
+      "unresolved": 23013
+     },
+     "coverage": {
+      "denominator": 100000,
+      "numerator": 69485,
+      "value": 0.69485,
+      "wilson95": {
+       "lower": 0.6919885842554742,
+       "upper": 0.6976964461545522
+      }
+     },
+     "decidedEqualsInputMinusInvalidMinusOverflow": true,
+     "decidedPairs": 100000,
+     "invalidShare": {
+      "denominator": 718765,
+      "numerator": 264810,
+      "value": 0.36842361550715463,
+      "wilson95": {
+       "lower": 0.36730915089930893,
+       "upper": 0.3695394865345156
+      }
+     },
+     "overflowShare": {
+      "denominator": 718765,
+      "numerator": 353955,
+      "value": 0.49244885324132365,
+      "wilson95": {
+       "lower": 0.4912931168796319,
+       "upper": 0.49360467031719674
+      }
+     },
+     "unresolvedRate": {
+      "denominator": 100000,
+      "numerator": 23013,
+      "value": 0.23013,
+      "wilson95": {
+       "lower": 0.2275315803049573,
+       "upper": 0.23274915278842828
+      }
+     }
+    },
+    "WORK": {
+     "conflictRate": {
+      "denominator": 55402,
+      "numerator": 46505,
+      "value": 0.8394101295982095,
+      "wilson95": {
+       "lower": 0.8363293584874837,
+       "upper": 0.8424438359951129
+      }
+     },
+     "counters": {
+      "accepted": 113,
+      "conflict": 46505,
+      "input": 55408,
+      "invalid": 6,
+      "overflow": 0,
+      "rejected": 8329,
+      "unresolved": 455
+     },
+     "coverage": {
+      "denominator": 55402,
+      "numerator": 8442,
+      "value": 0.15237717049925995,
+      "wilson95": {
+       "lower": 0.14940869292228737,
+       "upper": 0.15539385161396435
+      }
+     },
+     "decidedEqualsInputMinusInvalidMinusOverflow": true,
+     "decidedPairs": 55402,
+     "invalidShare": {
+      "denominator": 55408,
+      "numerator": 6,
+      "value": 0.00010828761189719895,
+      "wilson95": {
+       "lower": 4.963009877954292e-05,
+       "upper": 0.00023625570475338433
+      }
+     },
+     "overflowShare": {
+      "denominator": 55408,
+      "numerator": 0,
+      "value": 0.0,
+      "wilson95": {
+       "lower": 0.0,
+       "upper": 6.932559394455255e-05
+      }
+     },
+     "unresolvedRate": {
+      "denominator": 55402,
+      "numerator": 455,
+      "value": 0.008212699902530594,
+      "wilson95": {
+       "lower": 0.007494535012440996,
+       "upper": 0.00899905907005099
+      }
+     }
+    }
+   }
+  },
+  "P0-local": {
+   "erRunId": "run-3727afd746e0bad33a0196df9d19b626",
+   "llm": "none",
+   "note": "local rule path only (no model call): differs from A2-r5 in the 9 model-adjudicated pairs",
+   "tasks": {
+    "RESEARCHER_IDENTITY": {
+     "conflictRate": {
+      "denominator": 25756,
+      "numerator": 1,
+      "value": 3.8825904643578196e-05,
+      "wilson95": {
+       "lower": 6.853758415307549e-06,
+       "upper": 0.0002199123430000368
+      }
+     },
+     "counters": {
+      "accepted": 977,
+      "conflict": 1,
+      "input": 52882,
+      "invalid": 27126,
+      "overflow": 0,
+      "rejected": 166,
+      "unresolved": 24612
+     },
+     "coverage": {
+      "denominator": 25756,
+      "numerator": 1143,
+      "value": 0.044378009007609874,
+      "wilson95": {
+       "lower": 0.041930236208270494,
+       "upper": 0.04696167186038751
+      }
+     },
+     "decidedEqualsInputMinusInvalidMinusOverflow": true,
+     "decidedPairs": 25756,
+     "invalidShare": {
+      "denominator": 52882,
+      "numerator": 27126,
+      "value": 0.5129533678756477,
+      "wilson95": {
+       "lower": 0.508692495566117,
+       "upper": 0.5172123584025345
+      }
+     },
+     "overflowShare": {
+      "denominator": 52882,
+      "numerator": 0,
+      "value": 0.0,
+      "wilson95": {
+       "lower": 0.0,
+       "upper": 7.263681005596287e-05
+      }
+     },
+     "unresolvedRate": {
+      "denominator": 25756,
+      "numerator": 24612,
+      "value": 0.9555831650877465,
+      "wilson95": {
+       "lower": 0.9529984598262826,
+       "upper": 0.9580319918756661
+      }
+     }
+    },
+    "WORK": {
+     "conflictRate": {
+      "denominator": 100000,
+      "numerator": 88806,
+      "value": 0.88806,
+      "wilson95": {
+       "lower": 0.886090906088273,
+       "upper": 0.889999280726789
+      }
+     },
+     "counters": {
+      "accepted": 0,
+      "conflict": 88806,
+      "input": 465985,
+      "invalid": 22,
+      "overflow": 365963,
+      "rejected": 11013,
+      "unresolved": 181
+     },
+     "coverage": {
+      "denominator": 100000,
+      "numerator": 11013,
+      "value": 0.11013,
+      "wilson95": {
+       "lower": 0.10820467654372232,
+       "upper": 0.11208527569668322
+      }
+     },
+     "decidedEqualsInputMinusInvalidMinusOverflow": true,
+     "decidedPairs": 100000,
+     "invalidShare": {
+      "denominator": 465985,
+      "numerator": 22,
+      "value": 4.7211820122965334e-05,
+      "wilson95": {
+       "lower": 3.1179689436406064e-05,
+       "upper": 7.148684367396213e-05
+      }
+     },
+     "overflowShare": {
+      "denominator": 465985,
+      "numerator": 365963,
+      "value": 0.7853536058027619,
+      "wilson95": {
+       "lower": 0.7841724113975842,
+       "upper": 0.7865300954853004
+      }
+     },
+     "unresolvedRate": {
+      "denominator": 100000,
+      "numerator": 181,
+      "value": 0.00181,
+      "wilson95": {
+       "lower": 0.0015650004834921508,
+       "upper": 0.002093273573623338
+      }
+     }
+    }
+   }
+  }
+ },
+ "decisionsByPathNote": "outcome counts by resolution path on the 10k production data (P0); NOT gold metrics",
+ "decisionsByPathProduction": {
+  "RESEARCHER_IDENTITY": {
+   "DETERMINISTIC_BIBLIOGRAPHIC/ACCEPTED": 575,
+   "DETERMINISTIC_BIBLIOGRAPHIC/REJECTED": 166,
+   "EXACT_IDENTIFIER/ACCEPTED": 402,
+   "EXACT_IDENTIFIER/CONFLICT": 1,
+   "PROBABILISTIC/UNRESOLVED": 24612
+  },
+  "WORK": {
+   "DETERMINISTIC_BIBLIOGRAPHIC/REJECTED": 11013,
+   "EXACT_IDENTIFIER/CONFLICT": 88806,
+   "PROBABILISTIC/UNRESOLVED": 181
+  }
+ },
+ "group": "1-entity-resolution",
+ "heldOut": {
+  "status": "NOT RUN (the experiment p16-er-held-out runs the held-out evaluation exactly once, after the human's record)"
+ },
+ "rule": "p16-er/2"
+}

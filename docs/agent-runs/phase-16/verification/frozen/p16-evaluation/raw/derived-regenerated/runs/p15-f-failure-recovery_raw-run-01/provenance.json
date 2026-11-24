@@ -1,0 +1,30 @@
+{
+  "accountIdsMasked": {
+    "timeline.csv": 0,
+    "timeline.svg": 0
+  },
+  "deriveVersion": "experiment-derive/4",
+  "derivedOutputRule": "experiment-derived-output/1",
+  "knownAccountIdCount": 1,
+  "outputs": [
+    "provenance.json",
+    "timeline.csv",
+    "timeline.svg"
+  ],
+  "rawDirectory": "target/experiments/p15-f-failure-recovery/raw-run-01",
+  "rawInputsSha256": {
+    "samples.jsonl": "7801f4a5d9cb459328ce37f9b02ba111a9ff171332ec464ec396756586122b52",
+    "summary.json": "3475cff9f51faf806c6972e3a9aa3d945b65b11e41304e1014379a95ba09a872"
+  },
+  "rawSha256Sums": "verified for every input used",
+  "runRecord": {
+    "exitCode": 0,
+    "from": "target/experiments/p15-f-failure-recovery/20261121T232616Z/run-record.json",
+    "sha256": "2dcd7939a91875a006fd9f6fce26451449267be99e95f4d3e73df43cd0d4a30d",
+    "status": "SUCCEEDED"
+  },
+  "timestampsConvertedToUtc": {
+    "timeline.csv": 0
+  },
+  "timezone": "every timestamp in these outputs is UTC (...Z); capacity.csv atRaw holds the raw value"
+}

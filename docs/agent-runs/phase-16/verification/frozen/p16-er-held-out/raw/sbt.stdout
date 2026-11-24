@@ -1,0 +1,18 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from <REPO>/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:<REPO>/)
+[info] Defining ThisBuild / bgCopyClasspath
+[info] The new value will be used by Compile / bgRun, Compile / bgRunMain and 37 others.
+[info] 	Run `last` for details.
+[info] Reapplying settings...
+[info] set current project to scholarchain (in build file:<REPO>/)
+[info] running org.scholarchain.services.er.HeldOutLlmEvaluationMain evaluate-held-out-llm --queue modules/entity-resolution/review-queue/review-queue.jsonl --labels docs/agent-runs/phase-05/verification/rule2-evaluation/combined-labels-283.csv --rule2-labels docs/agent-runs/phase-05/verification/rule2-evaluation/rule2-labels-approved.csv --split-manifest docs/agent-runs/phase-13b/verification/split-manifest-v7.json --approval-record docs/agent-runs/phase-13b/human-gate-er-split-v7.md --evaluation-approval-record docs/agent-runs/phase-16/human-gate-experiment-p16-er-held-out.md --out-dir target/experiments/p16-er-held-out/raw-run-01/held-out
+held-out evaluation written to target/experiments/p16-er-held-out/raw-run-01/held-out
+sha256 7c72a512d12a199566fb69627d80d3fbaf092bff7fbe520bb4e29d94b9bba9eb  held-out-evaluation-report.json
+sha256 991fff959278494df690ebaf5c6c67ae4f53e5ef740e05de47ae19d454d698b5  held-out-evaluation-report.md
+HELD_OUT ambiguous joins: 0 (multipleDecisions 0, wrongTaskDecision 0); never scored, listed in the report
+evaluation-only LLM run run-fc65c69d9ddb7f9b884834fb2265c152: 48 provider call(s) of at most 114; claim docs/agent-runs/phase-16/verification/er-held-out-llm/run-claim.json sha256 b760369f054617a4cc85d9bdae15a83f13aad780a0ca78d67a42234f3b663293; config sha256 e075b239239e42f22e85f3c5c5a81c920c62dce68064d44a4617132493cf7c71
+provider calls consistent with the report: true (sent + sentExcludedUnsureOrDisputed 48, providerCalls 48)
+run files under target/experiments/p16-er-held-out/raw-run-01/held-out/run/run-fc65c69d9ddb7f9b884834fb2265c152

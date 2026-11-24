@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="405" font-family="sans-serif" font-size="11">
+<rect width="900" height="405" fill="white"/>
+<text x="64" y="18" font-weight="bold">EMR EC2 CPUUtilization, hadoopCluster (x: seconds after 2026-11-22T08:40:00Z)</text>
+<line x1="64" y1="294.0" x2="600.0" y2="294.0" stroke="black"/>
+<line x1="64" y1="294.0" x2="64" y2="34.0" stroke="black"/>
+<line x1="64.0" y1="294.0" x2="64.0" y2="298.0" stroke="black"/>
+<text x="64.0" y="310.0" text-anchor="middle">0</text>
+<line x1="171.2" y1="294.0" x2="171.2" y2="298.0" stroke="black"/>
+<text x="171.2" y="310.0" text-anchor="middle">250</text>
+<line x1="278.4" y1="294.0" x2="278.4" y2="298.0" stroke="black"/>
+<text x="278.4" y="310.0" text-anchor="middle">500</text>
+<line x1="385.6" y1="294.0" x2="385.6" y2="298.0" stroke="black"/>
+<text x="385.6" y="310.0" text-anchor="middle">750</text>
+<line x1="492.8" y1="294.0" x2="492.8" y2="298.0" stroke="black"/>
+<text x="492.8" y="310.0" text-anchor="middle">1000</text>
+<line x1="600.0" y1="294.0" x2="600.0" y2="298.0" stroke="black"/>
+<text x="600.0" y="310.0" text-anchor="middle">1250</text>
+<line x1="64" y1="294.0" x2="600.0" y2="294.0" stroke="#dddddd"/>
+<text x="58" y="298.0" text-anchor="end">0</text>
+<line x1="64" y1="229.0" x2="600.0" y2="229.0" stroke="#dddddd"/>
+<text x="58" y="233.0" text-anchor="end">20</text>
+<line x1="64" y1="164.0" x2="600.0" y2="164.0" stroke="#dddddd"/>
+<text x="58" y="168.0" text-anchor="end">40</text>
+<line x1="64" y1="99.0" x2="600.0" y2="99.0" stroke="#dddddd"/>
+<text x="58" y="103.0" text-anchor="end">60</text>
+<line x1="64" y1="34.0" x2="600.0" y2="34.0" stroke="#dddddd"/>
+<text x="58" y="38.0" text-anchor="end">80</text>
+<text x="332.0" y="332.0" text-anchor="middle">seconds after the first CloudWatch point (UTC)</text>
+<text x="14" y="164.0" transform="rotate(-90 14 164.0)" text-anchor="middle">CPU utilization (percent)</text>
+<polyline fill="none" stroke="#1f77b4" stroke-width="2.4" points="64.0,242.7 192.6,231.5 321.3,261.8 449.9,245.2 578.6,234.2"/>
+<circle cx="64.0" cy="242.7" r="3" fill="#1f77b4"/>
+<circle cx="192.6" cy="231.5" r="3" fill="#1f77b4"/>
+<circle cx="321.3" cy="261.8" r="3" fill="#1f77b4"/>
+<circle cx="449.9" cy="245.2" r="3" fill="#1f77b4"/>
+<circle cx="578.6" cy="234.2" r="3" fill="#1f77b4"/>
+<text x="614" y="48" fill="#1f77b4">MASTER i-0879cbe83044daf5f Average</text>
+<polyline fill="none" stroke="#1f77b4" stroke-width="1.4" stroke-dasharray="7,4" points="64.0,191.4 192.6,137.2 321.3,229.5 449.9,191.4 578.6,192.0"/>
+<circle cx="64.0" cy="191.4" r="3" fill="#1f77b4"/>
+<circle cx="192.6" cy="137.2" r="3" fill="#1f77b4"/>
+<circle cx="321.3" cy="229.5" r="3" fill="#1f77b4"/>
+<circle cx="449.9" cy="191.4" r="3" fill="#1f77b4"/>
+<circle cx="578.6" cy="192.0" r="3" fill="#1f77b4"/>
+<text x="614" y="64" fill="#1f77b4">MASTER i-0879cbe83044daf5f Maximum</text>
+<polyline fill="none" stroke="#d62728" stroke-width="2.4" points="321.3,293.9 449.9,265.2 578.6,271.3"/>
+<circle cx="321.3" cy="293.9" r="3" fill="#d62728"/>
+<circle cx="449.9" cy="265.2" r="3" fill="#d62728"/>
+<circle cx="578.6" cy="271.3" r="3" fill="#d62728"/>
+<text x="614" y="80" fill="#d62728">CORE i-02544244e39e9417d Average</text>
+<polyline fill="none" stroke="#d62728" stroke-width="1.4" stroke-dasharray="7,4" points="321.3,293.9 449.9,224.8 578.6,255.4"/>
+<circle cx="321.3" cy="293.9" r="3" fill="#d62728"/>
+<circle cx="449.9" cy="224.8" r="3" fill="#d62728"/>
+<circle cx="578.6" cy="255.4" r="3" fill="#d62728"/>
+<text x="614" y="96" fill="#d62728">CORE i-02544244e39e9417d Maximum</text>
+<polyline fill="none" stroke="#2ca02c" stroke-width="2.4" points="64.0,257.8 192.6,212.2 321.3,136.0 449.9,254.9"/>
+<circle cx="64.0" cy="257.8" r="3" fill="#2ca02c"/>
+<circle cx="192.6" cy="212.2" r="3" fill="#2ca02c"/>
+<circle cx="321.3" cy="136.0" r="3" fill="#2ca02c"/>
+<circle cx="449.9" cy="254.9" r="3" fill="#2ca02c"/>
+<text x="614" y="112" fill="#2ca02c">CORE i-09ecff85f6cbe526b Average</text>
+<polyline fill="none" stroke="#2ca02c" stroke-width="1.4" stroke-dasharray="7,4" points="64.0,221.7 192.6,131.6 321.3,69.7 449.9,208.1"/>
+<circle cx="64.0" cy="221.7" r="3" fill="#2ca02c"/>
+<circle cx="192.6" cy="131.6" r="3" fill="#2ca02c"/>
+<circle cx="321.3" cy="69.7" r="3" fill="#2ca02c"/>
+<circle cx="449.9" cy="208.1" r="3" fill="#2ca02c"/>
+<text x="614" y="128" fill="#2ca02c">CORE i-09ecff85f6cbe526b Maximum</text>
+<text x="64" y="352" font-size="10">solid line: Average; dashed line: Maximum; one colour per instance; role from the raw list-instance-fleets.json</text>
+<text x="64" y="365" font-size="10">CloudWatch timestamps are period starts: a point or peak time covers the period that begins then (points 300 s apart here, 5-minute periods)</text>
+<text x="64" y="378" font-size="10">collected after the run: collectedAtUtc 2026-11-23T20:27:28Z (post-run collection docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu)</text>
+<text x="64" y="391" font-size="10">resolution: the instances had basic monitoring, so CloudWatch returned 5-minute data points although Period 60 was requested</text>
+</svg>

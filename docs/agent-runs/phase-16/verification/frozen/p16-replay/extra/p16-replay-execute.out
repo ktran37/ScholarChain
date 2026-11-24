@@ -1,0 +1,14 @@
+::step:: check inputs
+::ok:: manifest experiments/p16-evaluation/p16-replay.manifest.json
+::step:: check source tree
+::ok:: clean source tree at 313fc0f79303b3bfc82d16eeb63d29faaecff52e
+::step:: check that the manifest is committed at HEAD
+::ok:: manifest committed at HEAD 313fc0f79303b3bfc82d16eeb63d29faaecff52e; sha256 1b972cbc247028d28c280e6f786353ad9f66c6a5571023dfe6620c3646628417
+::step:: validate the manifest (scripts/experiment-manifest.schema.json)
+::ok:: manifest p16-replay: region us-east-1; cost bound 0.01 USD; wall clock 3600 s; max 1 queries; max 1 clients; output target/experiments/p16-replay/raw-run-01
+::step:: check approval record
+::ok:: approved source d1fe6fd312235a77a58db6e7f98c904293095ecf; HEAD 313fc0f79303b3bfc82d16eeb63d29faaecff52e differs from it only under docs/agent-runs/ (2 path(s))
+::ok:: approval record docs/agent-runs/phase-16/human-gate-experiment-p16-replay.md (sha256 ddcba93d9e147039cc6e7dff02429c616aa6063fdb06ed2ec34685b4d02c65e7; approved commit d1fe6fd312235a77a58db6e7f98c904293095ecf; cost bound 0.01 <= 0.01 USD)
+::step:: run the experiment command (once; timeout 3600 s)
+run record: <REPO>/target/experiments/p16-replay/20261124T165846Z/run-record.json
+::ok:: experiment p16-replay SUCCEEDED in 344 s; 0 of 1 queries; output target/experiments/p16-replay/raw-run-01

@@ -1,0 +1,42 @@
+{
+ "constants": [
+  "SCHOLARCHAIN_MODELS_LLM_PROVIDER",
+  "SCHOLARCHAIN_MODELS_REQUEST_TIMEOUT_MS",
+  "SCHOLARCHAIN_MODELS_MAX_RETRIES",
+  "SCHOLARCHAIN_MODELS_MAX_OUTPUT_TOKENS",
+  "SCHOLARCHAIN_SECRETS_ANTHROPIC_API_KEY_SECRET_ID",
+  "SCHOLARCHAIN_MODELS_EMBEDDING_PROVIDER"
+ ],
+ "envLines": [
+  "SCHOLARCHAIN_MODELS_LLM_PROVIDER=anthropic",
+  "SCHOLARCHAIN_MODELS_ANTHROPIC_MODEL_ID=claude-haiku-5-5",
+  "SCHOLARCHAIN_MODELS_SYNTHESIS_MODEL=claude-haiku-5-5",
+  "SCHOLARCHAIN_MODELS_VERIFICATION_MODEL=claude-haiku-5-5",
+  "SCHOLARCHAIN_MODELS_REQUEST_TIMEOUT_MS=120000",
+  "SCHOLARCHAIN_MODELS_MAX_RETRIES=2",
+  "SCHOLARCHAIN_MODELS_MAX_OUTPUT_TOKENS=16000",
+  "SCHOLARCHAIN_APPLICATION_REGION=us-east-1",
+  "SCHOLARCHAIN_SECRETS_ANTHROPIC_API_KEY_SECRET_ID=scholarchain-course/anthropic",
+  "SCHOLARCHAIN_MODELS_EMBEDDING_PROVIDER=local"
+ ],
+ "keyStoreName": "scholarchain-course/anthropic",
+ "note": "non-secret values only: model IDs, limits, the region and the key-store NAME; no key and no access value",
+ "readFromFiles": [
+  "SCHOLARCHAIN_MODELS_ANTHROPIC_MODEL_ID",
+  "SCHOLARCHAIN_MODELS_SYNTHESIS_MODEL",
+  "SCHOLARCHAIN_MODELS_VERIFICATION_MODEL",
+  "SCHOLARCHAIN_APPLICATION_REGION"
+ ],
+ "rule": "p16-held-out-env/2",
+ "sources": {
+  "courseTfvars": {
+   "path": "infra/terraform/envs/course/course.tfvars",
+   "sha256": "c843ae69abaad0a4cfb53f451da50fdb70bf28052f49f0885cf9cfa46055d731"
+  },
+  "frozenConfig": {
+   "path": "modules/entity-resolution/src/main/resources/evaluation/held-out-llm-evaluation-p16.json",
+   "sha256": "e075b239239e42f22e85f3c5c5a81c920c62dce68064d44a4617132493cf7c71"
+  }
+ },
+ "writtenAtUtc": "2026-11-24T13:09:21Z"
+}

@@ -1,0 +1,55 @@
+{
+ "awsCalls": "none",
+ "commitSha": "1020cc9d29e60c87af09ac5bb7b1c222229a1247",
+ "costUsd": 0,
+ "experimentId": "p16-evaluation",
+ "modelCalls": "none",
+ "rule": "p16-suite/1",
+ "status": "SUCCEEDED",
+ "steps": [
+  {
+   "command": "python3 -I experiments/p16-evaluation/er_summary.py --manifest experiments/p16-evaluation/suite.json --root <REPO> --out <OUT>/1-entity-resolution",
+   "exit": 0,
+   "group": "1-entity-resolution",
+   "stderr": "",
+   "stdout": "::ok:: er summary: held-out NOT RUN (the experiment p16-er-held-out runs the held-out evaluation exactly once, after the human's record); <OUT>/1-entity-resolution\n"
+  },
+  {
+   "command": "python3 -I experiments/p16-evaluation/graph_correctness.py --manifest experiments/p16-evaluation/suite.json --root <REPO> --out <OUT>/2-graph-correctness",
+   "exit": 0,
+   "group": "2-graph-correctness",
+   "stderr": "",
+   "stdout": "::ok:: graph correctness: 11096 researchers, 6893 coauthor edges, 20 audit items; <OUT>/2-graph-correctness\n"
+  },
+  {
+   "command": "python3 -I experiments/p16-evaluation/retrieval_metrics.py --manifest experiments/p16-evaluation/suite.json --root <REPO> --out <OUT>/3-retrieval",
+   "exit": 0,
+   "group": "3-retrieval",
+   "stderr": "",
+   "stdout": "::ok:: retrieval metrics: 34 scored queries, 0 relevance disagreements; <OUT>/3-retrieval\n"
+  },
+  {
+   "command": "python3 -I experiments/p16-evaluation/answer_quality.py --manifest experiments/p16-evaluation/suite.json --root <REPO> --out <OUT>/4-answer-quality",
+   "exit": 0,
+   "group": "4-answer-quality",
+   "stderr": "",
+   "stdout": "::ok:: answer quality: 42 questions, 21 answered, 21 rating rows; <OUT>/4-answer-quality\n"
+  },
+  {
+   "command": "python3 -I experiments/p16-evaluation/performance.py --manifest experiments/p16-evaluation/suite.json --root <REPO> --out <OUT>/5-performance-elasticity",
+   "exit": 0,
+   "group": "5-performance-elasticity",
+   "stderr": "",
+   "stdout": "::ok:: performance: 4 query-load levels, 5 EMR runs; <OUT>/5-performance-elasticity\n"
+  },
+  {
+   "command": "python3 -I experiments/p16-evaluation/factory_metrics.py --manifest experiments/p16-evaluation/suite.json --root <REPO> --out <OUT>/6-agentic-factory",
+   "exit": 0,
+   "group": "6-agentic-factory",
+   "stderr": "",
+   "stdout": "::ok:: factory metrics: 679 files, 375 report units, 156 review files; <OUT>/6-agentic-factory\n"
+  }
+ ],
+ "suiteDefinitions": "experiments/p16-evaluation/suite.json",
+ "suiteSha256": "3a730617400d20048bdf315ab937b696c355797d04bbb4efa05f9a89a1f9b17a"
+}

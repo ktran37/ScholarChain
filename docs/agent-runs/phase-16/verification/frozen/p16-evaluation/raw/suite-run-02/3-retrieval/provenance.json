@@ -1,0 +1,61 @@
+{
+ "code": {
+  "experiments/p16-evaluation/p16lib.py": "e5e441079d231fd027d608d9174c25c7e6fcec4f386dc646032d06cfa479f929",
+  "experiments/p16-evaluation/retrieval_metrics.py": "adb803b31b2e6491c699b99e528e52aad769f03d081405816c042fcccf544d37"
+ },
+ "inputs": {
+  "e.queries": {
+   "bytes": 550989,
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-e-retrieval-modes-r2/queries.jsonl",
+   "sha256": "7aed178d527543da8a9302943b28e41e15bd5698e1c2d462f68c47b3061aace8"
+  },
+  "e.querySet": {
+   "bytes": 27148,
+   "path": "experiments/p15-e-retrieval-modes-r2/queryset.json",
+   "sha256": "3bb3126e5ea319f8eb79b32786159b2c5b6f2b7fd2b033257d1ef0230a0ec5e5"
+  },
+  "e.retrievalLists": {
+   "bytes": 42732,
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-e-retrieval-modes-r2/retrieval-lists.jsonl",
+   "sha256": "5aebf914a8d2c93ae27f7e0e4ecb48447f13e9024951fe3c6598d07439001531"
+  },
+  "e.source.12e84274627aab7945fe089f": {
+   "bytes": 2880,
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-e-retrieval-modes-r2/sources/12e84274627aab7945fe089f.json",
+   "sha256": "c63848902b665180133a2403588d0bbaf71b32ce91b0c7d252e77a9552a2acf8"
+  },
+  "e.source.567b72ab090b02284f60cb00": {
+   "bytes": 2883,
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-e-retrieval-modes-r2/sources/567b72ab090b02284f60cb00.json",
+   "sha256": "5fa84c3596d80e0f48f3b3979a344b94a9c097f3d712720de88b71768320d3c5"
+  },
+  "e.summary": {
+   "bytes": 83450,
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-e-retrieval-modes-r2/summary.json",
+   "sha256": "fb0370f12a6aadd2a34749bc8e41b6077c311b073a706fd3e6d672c39de5a4c4"
+  }
+ },
+ "lib": "p16lib/1",
+ "rule": "p16-retrieval/2",
+ "statistics": {
+  "bootstrap": {
+   "confidence": 0.95,
+   "method": "percentile bootstrap over queries",
+   "prng": "splitmix64 (p16lib.SplitMix64), indices by rejection sampling",
+   "resamples": 10000,
+   "rule": "p16-bootstrap/1",
+   "seed": 16016
+  },
+  "percentile": {
+   "method": "nearest rank: value[ceil(p/100 n) - 1] of the sorted values",
+   "rule": "p16-percentile/1"
+  },
+  "repeatedRuns": "spread (min, max, mean, number of runs) where repeats exist: C-r2 and C-r3 (C attempt 1 has no summary), B1 attempts 7 and 8, the two extra local replays; a single run is labelled one run",
+  "wilson": {
+   "caveat": "units cluster (claims within questions, pairs within components), so the intervals are optimistic",
+   "formula": "centre = (p + z^2/2n)/(1 + z^2/n); half = z/(1 + z^2/n) sqrt(p(1-p)/n + z^2/4n^2); clamped to [0, 1]; none for n = 0 (as HeldOutReport)",
+   "rule": "p16-wilson/1",
+   "z": 1.959963984540054
+  }
+ }
+}

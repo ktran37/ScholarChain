@@ -1,0 +1,15 @@
+{
+ "code": {
+  "experiments/p16-evaluation/determinism_compare.py": "73b7a54d9324ce58acc2d9358459877207b164e06cdd1bd9b6ddeedf86d3dd6c",
+  "experiments/p16-evaluation/p16lib.py": "e5e441079d231fd027d608d9174c25c7e6fcec4f386dc646032d06cfa479f929"
+ },
+ "inputs": {
+  "p0:SHA256SUMS": {
+   "path": "target/p16-local-preflight/SHA256SUMS",
+   "sha256": "c8d65123fa05b880dc53ab46055c7087c0e6bef3d3a6a6d93079d7c33ee7d069"
+  }
+ },
+ "lib": "p16lib/1",
+ "replaySums": "8a354e1f98c8b205e1356fec369ee15cbbb9aa3d28fe5e19db2dc70068d5f87d",
+ "rule": "p16-determinism/1"
+}

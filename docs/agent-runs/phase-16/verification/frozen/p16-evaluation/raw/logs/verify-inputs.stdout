@@ -1,0 +1,63 @@
+a1r5.collected                           OK   json
+a1r5.runRecord                           OK   json
+a2r5.collected                           OK   json
+a3r5.collected                           OK   json
+a3r5.runManifest                         OK   json
+a3r5.runRecord                           OK   json
+b1r3.collected                           OK   json
+b1r3.runRecord                           OK   json
+b1r4.collected                           OK   json
+b1r4.runRecord                           OK   json
+b2.collected                             OK   json
+b3.collected                             OK   json
+b3.runManifest                           OK   json
+b3.runRecord                             OK   json
+c1.sent                                  OK   30 rows
+c2.runRecord                             OK   json
+c2.summary                               OK   json
+c3.recheck                               OK   json
+c3.runRecord                             OK   json
+c3.summary                               OK   json
+combinedA.summary                        OK   json
+combinedB.summary                        OK   json
+d.levels                                 OK   8 rows
+d.queries                                OK   154 rows
+d.runRecord                              OK   json
+d.summary                                OK   json
+dblp.extract                             OK   
+derive.committedIndex                    OK   json
+derive.committedSums                     OK   
+derive.finalRuns                         OK   json
+e.queries                                OK   42 rows
+e.querySet                               OK   json
+e.retrievalLists                         OK   42 rows
+e.runRecord                              OK   json
+e.source.12e84274627aab7945fe089f        OK   json
+e.source.567b72ab090b02284f60cb00        OK   json
+e.summary                                OK   json
+f.phases                                 OK   6 rows
+f.runRecord                              OK   json
+f.summary                                OK   json
+replay.crossrefWorks                     OK   40 rows
+replay.dblp                              OK   
+replay.dtd                               OK   
+replay.openalexAuthors                   OK   30 rows
+replay.openalexWorks                     OK   40 rows
+replay.orcid0                            OK   
+replay.orcid1                            OK   
+replay.orcid2                            OK   
+replay.sparkAnalyticsConfig              OK   
+replay.sparkAppConfig                    OK   
+p0:SHA256SUMS                            OK   1281 files listed; 3 spot files verified
+benchmark.erGoldSet.splitManifest        OK   
+benchmark.erGoldSet.labels               OK   
+benchmark.erGoldSet.rule2Labels          OK   
+benchmark.erGoldSet.queue                OK   
+benchmark.erGoldSet.approvalRecord       OK   
+splitManifest.status                     OK   
+splitManifest.splitVersion               OK   
+splitManifest.manifestSha256             OK   
+splitManifest.heldOutPairs               OK   
+splitManifest.labelledPairs              OK   
+factory.scanDigest                       OK   679 files
+::ok:: 62 checks, 0 failed

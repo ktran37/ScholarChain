@@ -1,0 +1,1009 @@
+{
+ "embeddingWorker": {
+  "C-attempt-1": {
+   "entriesSuccessful": 0,
+   "sendBatches": 30,
+   "sendExitCodes": {
+    "252": 30
+   },
+   "status": "runner cut off before it sealed the raw directory (Phase 15 README, --no-raw-sums); no summary and no run record; not in the spread",
+   "summary": "missing"
+  },
+  "C-r2": {
+   "drainSeconds": 291.866,
+   "firstSendAt": "2026-11-21T20:25:12.351Z",
+   "messagesSent": 300,
+   "peakRunningWorkers": 1,
+   "scaleInActivityStatus": "Successful",
+   "scaleInDelaySeconds": "not recorded",
+   "scaleOutActivityDurationSeconds": 33.988,
+   "scaleOutTriggerDelaySeconds": 222.282,
+   "scalingEventsSource": "summary",
+   "sendToFirstWorkerStartSeconds": "not recorded",
+   "status": {
+    "costBoundUsd": 0.3,
+    "endedAt": "2026-11-21T20:38:00Z",
+    "exitCode": 3,
+    "startedAt": "2026-11-21T20:25:09Z",
+    "status": "FAILED"
+   },
+   "summaryStatus": "DRAINED_AND_SCALED_IN",
+   "throughputMessagesPerSecond": 1.028,
+   "workerRunsRecorded": 0
+  },
+  "C-r3": {
+   "drainSeconds": 267.007,
+   "firstSendAt": "2026-11-21T23:09:51.798Z",
+   "messagesSent": 300,
+   "peakRunningWorkers": 1,
+   "scaleInActivityStatus": "InProgress",
+   "scaleInDelaySeconds": 344.416,
+   "scaleOutActivityDurationSeconds": 32.945,
+   "scaleOutTriggerDelaySeconds": 182.884,
+   "scalingEventsSource": "summary",
+   "sendToFirstWorkerStartSeconds": 211.647,
+   "status": {
+    "costBoundUsd": 0.3,
+    "endedAt": "2026-11-21T23:20:46Z",
+    "exitCode": 3,
+    "startedAt": "2026-11-21T23:09:48Z",
+    "status": "FAILED"
+   },
+   "summaryStatus": "DRAINED_AND_SCALED_IN",
+   "throughputMessagesPerSecond": 1.124,
+   "workerRunsRecorded": 5
+  },
+  "C-r3-recheckScaling": {
+   "drainSeconds": 267.007,
+   "firstSendAt": "2026-11-21T23:09:51.798Z",
+   "messagesSent": 300,
+   "peakRunningWorkers": 1,
+   "scaleInActivityStatus": "Successful",
+   "scaleInDelaySeconds": -9435.595,
+   "scaleOutActivityDurationSeconds": 33.988,
+   "scaleOutTriggerDelaySeconds": -9657.165,
+   "scalingEventsSource": "recheck",
+   "sendToFirstWorkerStartSeconds": 211.647,
+   "summaryStatus": "DRAINED_AND_SCALED_IN",
+   "throughputMessagesPerSecond": 1.124,
+   "workerRunsRecorded": 5
+  },
+  "spreadAcrossC": {
+   "drainSeconds": {
+    "label": "2 runs",
+    "max": 291.866,
+    "mean": 279.4365,
+    "min": 267.007,
+    "runs": 2
+   },
+   "scaleInDelaySeconds": {
+    "label": "one run",
+    "max": 344.416,
+    "mean": 344.416,
+    "min": 344.416,
+    "runs": 1
+   },
+   "scaleOutTriggerDelaySeconds": {
+    "label": "2 runs",
+    "max": 222.282,
+    "mean": 202.583,
+    "min": 182.884,
+    "runs": 2
+   },
+   "sendToFirstWorkerStartSeconds": {
+    "label": "one run",
+    "max": 211.647,
+    "mean": 211.647,
+    "min": 211.647,
+    "runs": 1
+   },
+   "throughputMessagesPerSecond": {
+    "label": "2 runs",
+    "max": 1.124,
+    "mean": 1.076,
+    "min": 1.028,
+    "runs": 2
+   }
+  }
+ },
+ "emr": {
+  "runs": {
+   "A1-r5": {
+    "initialCapacityReadySeconds": 226.409,
+    "instances": 2,
+    "peakInstancesRunning": 2,
+    "perInstance": [
+     {
+      "instanceType": "m6g.xlarge",
+      "market": "ON_DEMAND",
+      "provisioningDelaySeconds": 226.409
+     },
+     {
+      "instanceType": "m6g.xlarge",
+      "market": "ON_DEMAND",
+      "provisioningDelaySeconds": 152.642
+     }
+    ],
+    "scaleInReleasedEvents": 2,
+    "scaleOut": [],
+    "stageWallSeconds": 801.0,
+    "status": {
+     "costBoundUsd": 0.45,
+     "endedAt": "2026-11-21T22:58:11Z",
+     "exitCode": 0,
+     "startedAt": "2026-11-21T22:44:50Z",
+     "status": "SUCCEEDED"
+    }
+   },
+   "A3-r5": {
+    "initialCapacityReadySeconds": 227.985,
+    "instances": 2,
+    "peakInstancesRunning": 2,
+    "perInstance": [
+     {
+      "instanceType": "m6g.xlarge",
+      "market": "ON_DEMAND",
+      "provisioningDelaySeconds": 227.985
+     },
+     {
+      "instanceType": "m6g.xlarge",
+      "market": "ON_DEMAND",
+      "provisioningDelaySeconds": 157.299
+     }
+    ],
+    "scaleInReleasedEvents": 2,
+    "scaleOut": [],
+    "stageWallSeconds": 989.0,
+    "status": {
+     "costBoundUsd": 0.45,
+     "endedAt": "2026-11-21T23:27:24Z",
+     "exitCode": 0,
+     "startedAt": "2026-11-21T23:10:55Z",
+     "status": "SUCCEEDED"
+    }
+   },
+   "B1-attempt-7": {
+    "initialCapacityReadySeconds": 228.242,
+    "instances": 3,
+    "peakInstancesRunning": 3,
+    "perInstance": [
+     {
+      "instanceType": "m6g.xlarge",
+      "market": "ON_DEMAND",
+      "provisioningDelaySeconds": 228.242
+     },
+     {
+      "instanceType": "m6g.xlarge",
+      "market": "ON_DEMAND",
+      "provisioningDelaySeconds": 157.512
+     },
+     {
+      "instanceType": "m6g.xlarge",
+      "market": "ON_DEMAND",
+      "provisioningDelaySeconds": 144.458
+     }
+    ],
+    "scaleInReleasedEvents": 3,
+    "scaleOut": [
+     {
+      "provisioningDelaySeconds": 144.458
+     }
+    ],
+    "stageWallSeconds": 1350.0,
+    "status": {
+     "costBoundUsd": 0.76,
+     "endedAt": "2026-11-22T07:01:08Z",
+     "exitCode": 0,
+     "startedAt": "2026-11-22T06:38:38Z",
+     "status": "SUCCEEDED"
+    }
+   },
+   "B1-attempt-8": {
+    "initialCapacityReadySeconds": 227.525,
+    "instances": 3,
+    "peakInstancesRunning": 3,
+    "perInstance": [
+     {
+      "instanceType": "m6g.xlarge",
+      "market": "ON_DEMAND",
+      "provisioningDelaySeconds": 227.525
+     },
+     {
+      "instanceType": "m6g.xlarge",
+      "market": "ON_DEMAND",
+      "provisioningDelaySeconds": 157.751
+     },
+     {
+      "instanceType": "m6g.xlarge",
+      "market": "ON_DEMAND",
+      "provisioningDelaySeconds": 146.843
+     }
+    ],
+    "scaleInReleasedEvents": 3,
+    "scaleOut": [
+     {
+      "provisioningDelaySeconds": 146.843
+     }
+    ],
+    "stageWallSeconds": 1290.0,
+    "status": {
+     "costBoundUsd": 0.76,
+     "endedAt": "2026-11-22T09:03:09Z",
+     "exitCode": 0,
+     "startedAt": "2026-11-22T08:41:39Z",
+     "status": "SUCCEEDED"
+    }
+   },
+   "B3": {
+    "initialCapacityReadySeconds": 228.411,
+    "instances": 3,
+    "peakInstancesRunning": 3,
+    "perInstance": [
+     {
+      "instanceType": "m6g.xlarge",
+      "market": "ON_DEMAND",
+      "provisioningDelaySeconds": 228.411
+     },
+     {
+      "instanceType": "m6g.xlarge",
+      "market": "ON_DEMAND",
+      "provisioningDelaySeconds": 157.858
+     },
+     {
+      "instanceType": "m6g.xlarge",
+      "market": "ON_DEMAND",
+      "provisioningDelaySeconds": 145.893
+     }
+    ],
+    "scaleInReleasedEvents": 3,
+    "scaleOut": [
+     {
+      "provisioningDelaySeconds": 145.893
+     }
+    ],
+    "stageWallSeconds": 1685.0,
+    "status": {
+     "costBoundUsd": 0.99,
+     "endedAt": "2026-11-22T15:11:45Z",
+     "exitCode": 0,
+     "startedAt": "2026-11-22T14:43:40Z",
+     "status": "SUCCEEDED"
+    }
+   }
+  },
+  "spreadAcrossB1Attempts": {
+   "initialCapacityReadySeconds": {
+    "label": "2 runs",
+    "max": 228.242,
+    "mean": 227.8835,
+    "min": 227.525,
+    "runs": 2
+   },
+   "scaleOutProvisioningDelaySeconds": {
+    "label": "2 runs",
+    "max": 146.843,
+    "mean": 145.6505,
+    "min": 144.458,
+    "runs": 2
+   },
+   "stageWallSeconds": {
+    "label": "2 runs",
+    "max": 1350.0,
+    "mean": 1320.0,
+    "min": 1290.0,
+    "runs": 2
+   }
+  }
+ },
+ "estimatedCost": {
+  "C-r2": {
+   "costBoundUsd": 0.3,
+   "estimate": "not recorded"
+  },
+  "C-r3": {
+   "costBoundUsd": 0.3,
+   "estimate": "not recorded"
+  },
+  "D-r1": {
+   "modelCostUsdEstimate": 0.381681,
+   "modelCostUsdFromCallLog": 0.381754
+  },
+  "E-r2": {
+   "modelCostUsdEstimate": 0.064095,
+   "modelCostUsdFromCallLog": 0.064107
+  },
+  "F": {
+   "costBoundUsd": 0.1,
+   "estimate": "not recorded"
+  },
+  "combinedA": {
+   "components": [
+    {
+     "component": "hadoop EMR instance-hours",
+     "note": "hadoop EMR instance-hours 0.358 x 0.193 USD",
+     "quantity": 0.358,
+     "usd": 0.069094,
+     "usdPerUnit": 0.193
+    },
+    {
+     "component": "spark EMR instance-hours",
+     "note": "spark EMR instance-hours 0.471 x 0.193 USD",
+     "quantity": 0.471,
+     "usd": 0.090903,
+     "usdPerUnit": 0.193
+    },
+    {
+     "component": "er task window",
+     "note": "er task window 0.130 h x 0.06586 USD (upper bound: the window includes polling)",
+     "quantity": 0.13,
+     "usd": 0.008562,
+     "usdPerUnit": 0.06586
+    },
+    {
+     "component": "loader task window",
+     "note": "loader task window 0.027 h x 0.02830 USD (upper bound: the window includes polling)",
+     "quantity": 0.027,
+     "usd": 0.000764,
+     "usdPerUnit": 0.0283
+    }
+   ],
+   "costEstimateUsd": 0.1695,
+   "notEstimated": [
+    "not estimated here: Anthropic (ER adjudication), Voyage, Neptune I/O, S3, DynamoDB, CloudWatch; see the provider consoles and the model-call logs"
+   ]
+  },
+  "combinedB": {
+   "components": [
+    {
+     "component": "hadoop EMR instance-hours",
+     "note": "hadoop EMR instance-hours 0.718 x 0.193 USD",
+     "quantity": 0.718,
+     "usd": 0.138574,
+     "usdPerUnit": 0.193
+    },
+    {
+     "component": "spark EMR instance-hours",
+     "note": "spark EMR instance-hours 1.143 x 0.193 USD",
+     "quantity": 1.143,
+     "usd": 0.220599,
+     "usdPerUnit": 0.193
+    },
+    {
+     "component": "er task window",
+     "note": "er task window 0.181 h x 0.24132 USD (upper bound: the window includes polling)",
+     "quantity": 0.181,
+     "usd": 0.043679,
+     "usdPerUnit": 0.24132
+    },
+    {
+     "component": "loader task window",
+     "note": "loader task window 0.044 h x 0.12672 USD (upper bound: the window includes polling)",
+     "quantity": 0.044,
+     "usd": 0.005576,
+     "usdPerUnit": 0.12672
+    }
+   ],
+   "costEstimateUsd": 0.4083,
+   "notEstimated": [
+    "not estimated here: Anthropic (ER adjudication), Voyage, Neptune I/O, S3, DynamoDB, CloudWatch; see the provider consoles and the model-call logs"
+   ]
+  },
+  "largestCostDrivers": [
+   {
+    "component": "model calls (list-price estimate from the call log)",
+    "experiment": "D-r1",
+    "usd": 0.381754
+   },
+   {
+    "component": "spark EMR instance-hours",
+    "experiment": "combinedB",
+    "usd": 0.220599
+   },
+   {
+    "component": "hadoop EMR instance-hours",
+    "experiment": "combinedB",
+    "usd": 0.138574
+   },
+   {
+    "component": "spark EMR instance-hours",
+    "experiment": "combinedA",
+    "usd": 0.090903
+   },
+   {
+    "component": "hadoop EMR instance-hours",
+    "experiment": "combinedA",
+    "usd": 0.069094
+   },
+   {
+    "component": "model calls (list-price estimate from the call log)",
+    "experiment": "E-r2",
+    "usd": 0.064107
+   },
+   {
+    "component": "er task window",
+    "experiment": "combinedB",
+    "usd": 0.043679
+   },
+   {
+    "component": "er task window",
+    "experiment": "combinedA",
+    "usd": 0.008562
+   },
+   {
+    "component": "loader task window",
+    "experiment": "combinedB",
+    "usd": 0.005576
+   },
+   {
+    "component": "loader task window",
+    "experiment": "combinedA",
+    "usd": 0.000764
+   }
+  ],
+  "phase15Billed": {
+   "source": "the human's statement of 2026-11-23 quoted in docs/agent-runs/phase-16/prompt.md; not raw data of this suite",
+   "value": "about $6 billed (a lower bound because of billing lag), estimated $8-10 in total"
+  }
+ },
+ "group": "5-performance-elasticity",
+ "queryLoad": {
+  "apiScaling": {
+   "afterLastLevel": {
+    "desired": 1,
+    "running": 1
+   },
+   "baseline": {
+    "at": "2026-11-22T02:44:48.106Z",
+    "desired": 1,
+    "running": 1
+   },
+   "events": 0,
+   "limitation": "the API service's autoscaling never triggered in D-r1 (one task throughout); reported, not retested (human, 2026-11-23)",
+   "scaleIn": 0,
+   "scaleOut": 0,
+   "window": {
+    "end": "2026-11-22T03:09:27Z",
+    "start": "2026-11-22T02:39:45Z"
+   }
+  },
+  "levels": {
+   "1": {
+    "answered": 10,
+    "answeredHandedOff": 2,
+    "answeredSynchronous": 8,
+    "cap": 10,
+    "clients": 1,
+    "endToEndMs": {
+     "count": 10,
+     "max": 18632,
+     "mean": 12905.7,
+     "p50": 12162,
+     "p50Bootstrap95": {
+      "lower": 10457,
+      "upper": 13912
+     },
+     "p95": 18632,
+     "p95Bootstrap95": {
+      "lower": 12764,
+      "upper": 18632
+     },
+     "p99": 18632,
+     "p99Bootstrap95": {
+      "lower": 12764,
+      "upper": 18632
+     },
+     "p99IsMax": true
+    },
+    "errorRate": {
+     "denominator": 10,
+     "numerator": 0,
+     "value": 0.0,
+     "wilson95": {
+      "lower": 0.0,
+      "upper": 0.2775327998628892
+     }
+    },
+    "errors": 0,
+    "levelWallSeconds": 133.539,
+    "postStatusCounts": {
+     "200": 8,
+     "202": 2
+    },
+    "queries": 10,
+    "stageLatencyMs": {
+     "activeRun": {
+      "count": 10,
+      "p50": 8,
+      "p95": 15
+     },
+     "audit": {
+      "count": 10,
+      "p50": 38,
+      "p95": 95
+     },
+     "coauthors": {
+      "count": 9,
+      "p50": 62,
+      "p95": 97
+     },
+     "coverage": {
+      "count": 10,
+      "p50": 0,
+      "p95": 0
+     },
+     "evidence": {
+      "count": 10,
+      "p50": 0,
+      "p95": 1
+     },
+     "graphCallsElapsedMsSum": {
+      "count": 10,
+      "p50": 249,
+      "p95": 478
+     },
+     "metrics": {
+      "count": 10,
+      "p50": 9,
+      "p95": 16
+     },
+     "paths": {
+      "count": 1,
+      "p50": 84,
+      "p95": 84
+     },
+     "planner": {
+      "count": 10,
+      "p50": 720,
+      "p95": 1766
+     },
+     "request": {
+      "count": 10,
+      "p50": 0,
+      "p95": 0
+     },
+     "resolver": {
+      "count": 10,
+      "p50": 219,
+      "p95": 446
+     },
+     "semantic": {
+      "count": 10,
+      "p50": 206,
+      "p95": 371
+     },
+     "synthesis": {
+      "count": 10,
+      "p50": 10273,
+      "p95": 14688
+     },
+     "verification": {
+      "count": 10,
+      "p50": 1,
+      "p95": 2
+     }
+    },
+    "throughputAnsweredPerSecond": 0.074884,
+    "throughputRecordedByCollector": 0.07578168811288441
+   },
+   "10": {
+    "answered": 80,
+    "answeredHandedOff": 76,
+    "answeredSynchronous": 4,
+    "cap": 80,
+    "clients": 10,
+    "endToEndMs": {
+     "count": 80,
+     "max": 49654,
+     "mean": 30252.25,
+     "p50": 31018,
+     "p50Bootstrap95": {
+      "lower": 28055,
+      "upper": 31285
+     },
+     "p95": 37467,
+     "p95Bootstrap95": {
+      "lower": 34495,
+      "upper": 40392
+     },
+     "p99": 49654,
+     "p99Bootstrap95": {
+      "lower": 40322,
+      "upper": 49654
+     },
+     "p99IsMax": true
+    },
+    "errorRate": {
+     "denominator": 80,
+     "numerator": 0,
+     "value": 0.0,
+     "wilson95": {
+      "lower": 0.0,
+      "upper": 0.0458181295355271
+     }
+    },
+    "errors": 0,
+    "levelWallSeconds": 258.773,
+    "postStatusCounts": {
+     "200": 4,
+     "202": 76
+    },
+    "queries": 80,
+    "stageLatencyMs": {
+     "activeRun": {
+      "count": 80,
+      "p50": 4,
+      "p95": 38
+     },
+     "audit": {
+      "count": 80,
+      "p50": 7,
+      "p95": 39
+     },
+     "coauthors": {
+      "count": 53,
+      "p50": 49,
+      "p95": 138
+     },
+     "coverage": {
+      "count": 80,
+      "p50": 0,
+      "p95": 0
+     },
+     "evidence": {
+      "count": 80,
+      "p50": 0,
+      "p95": 1
+     },
+     "graphCallsElapsedMsSum": {
+      "count": 80,
+      "p50": 268,
+      "p95": 611
+     },
+     "metrics": {
+      "count": 80,
+      "p50": 7,
+      "p95": 17
+     },
+     "paths": {
+      "count": 27,
+      "p50": 60,
+      "p95": 197
+     },
+     "planner": {
+      "count": 80,
+      "p50": 779,
+      "p95": 1281
+     },
+     "request": {
+      "count": 80,
+      "p50": 0,
+      "p95": 0
+     },
+     "resolver": {
+      "count": 80,
+      "p50": 222,
+      "p95": 550
+     },
+     "semantic": {
+      "count": 80,
+      "p50": 209,
+      "p95": 342
+     },
+     "synthesis": {
+      "count": 80,
+      "p50": 10229,
+      "p95": 16036
+     },
+     "verification": {
+      "count": 80,
+      "p50": 1,
+      "p95": 2
+     }
+    },
+    "throughputAnsweredPerSecond": 0.309151,
+    "throughputRecordedByCollector": 0.31125740209009345
+   },
+   "3": {
+    "answered": 24,
+    "answeredHandedOff": 4,
+    "answeredSynchronous": 20,
+    "cap": 24,
+    "clients": 3,
+    "endToEndMs": {
+     "count": 24,
+     "max": 24623,
+     "mean": 13181.208333,
+     "p50": 12081,
+     "p50Bootstrap95": {
+      "lower": 11364,
+      "upper": 14021
+     },
+     "p95": 21530,
+     "p95Bootstrap95": {
+      "lower": 15017,
+      "upper": 24623
+     },
+     "p99": 24623,
+     "p99Bootstrap95": {
+      "lower": 18451,
+      "upper": 24623
+     },
+     "p99IsMax": true
+    },
+    "errorRate": {
+     "denominator": 24,
+     "numerator": 0,
+     "value": 0.0,
+     "wilson95": {
+      "lower": 1.3877787807814457e-17,
+      "upper": 0.13797620467498017
+     }
+    },
+    "errors": 0,
+    "levelWallSeconds": 115.114,
+    "postStatusCounts": {
+     "200": 20,
+     "202": 4
+    },
+    "queries": 24,
+    "stageLatencyMs": {
+     "activeRun": {
+      "count": 24,
+      "p50": 4,
+      "p95": 83
+     },
+     "audit": {
+      "count": 24,
+      "p50": 7,
+      "p95": 56
+     },
+     "coauthors": {
+      "count": 15,
+      "p50": 71,
+      "p95": 104
+     },
+     "coverage": {
+      "count": 24,
+      "p50": 0,
+      "p95": 0
+     },
+     "evidence": {
+      "count": 24,
+      "p50": 1,
+      "p95": 1
+     },
+     "graphCallsElapsedMsSum": {
+      "count": 24,
+      "p50": 377,
+      "p95": 705
+     },
+     "metrics": {
+      "count": 24,
+      "p50": 8,
+      "p95": 15
+     },
+     "paths": {
+      "count": 9,
+      "p50": 80,
+      "p95": 184
+     },
+     "planner": {
+      "count": 24,
+      "p50": 737,
+      "p95": 1164
+     },
+     "request": {
+      "count": 24,
+      "p50": 0,
+      "p95": 0
+     },
+     "resolver": {
+      "count": 24,
+      "p50": 313,
+      "p95": 626
+     },
+     "semantic": {
+      "count": 24,
+      "p50": 225,
+      "p95": 394
+     },
+     "synthesis": {
+      "count": 24,
+      "p50": 10285,
+      "p95": 16427
+     },
+     "verification": {
+      "count": 24,
+      "p50": 1,
+      "p95": 5
+     }
+    },
+    "throughputAnsweredPerSecond": 0.208489,
+    "throughputRecordedByCollector": 0.2109074292141941
+   },
+   "5": {
+    "answered": 40,
+    "answeredHandedOff": 14,
+    "answeredSynchronous": 26,
+    "cap": 40,
+    "clients": 5,
+    "endToEndMs": {
+     "count": 40,
+     "max": 28128,
+     "mean": 15285.675,
+     "p50": 13835,
+     "p50Bootstrap95": {
+      "lower": 12664,
+      "upper": 15180
+     },
+     "p95": 21538,
+     "p95Bootstrap95": {
+      "lower": 18520,
+      "upper": 28128
+     },
+     "p99": 28128,
+     "p99Bootstrap95": {
+      "lower": 21533,
+      "upper": 28128
+     },
+     "p99IsMax": true
+    },
+    "errorRate": {
+     "denominator": 40,
+     "numerator": 0,
+     "value": 0.0,
+     "wilson95": {
+      "lower": 0.0,
+      "upper": 0.08762160119728665
+     }
+    },
+    "errors": 0,
+    "levelWallSeconds": 131.805,
+    "postStatusCounts": {
+     "200": 26,
+     "202": 14
+    },
+    "queries": 40,
+    "stageLatencyMs": {
+     "activeRun": {
+      "count": 40,
+      "p50": 6,
+      "p95": 90
+     },
+     "audit": {
+      "count": 40,
+      "p50": 7,
+      "p95": 30
+     },
+     "coauthors": {
+      "count": 22,
+      "p50": 61,
+      "p95": 287
+     },
+     "coverage": {
+      "count": 40,
+      "p50": 0,
+      "p95": 0
+     },
+     "evidence": {
+      "count": 40,
+      "p50": 1,
+      "p95": 1
+     },
+     "graphCallsElapsedMsSum": {
+      "count": 40,
+      "p50": 404,
+      "p95": 659
+     },
+     "metrics": {
+      "count": 40,
+      "p50": 10,
+      "p95": 96
+     },
+     "paths": {
+      "count": 18,
+      "p50": 71,
+      "p95": 200
+     },
+     "planner": {
+      "count": 40,
+      "p50": 773,
+      "p95": 1200
+     },
+     "request": {
+      "count": 40,
+      "p50": 0,
+      "p95": 0
+     },
+     "resolver": {
+      "count": 40,
+      "p50": 376,
+      "p95": 650
+     },
+     "semantic": {
+      "count": 40,
+      "p50": 256,
+      "p95": 400
+     },
+     "synthesis": {
+      "count": 40,
+      "p50": 10130,
+      "p95": 14372
+     },
+     "verification": {
+      "count": 40,
+      "p50": 1,
+      "p95": 3
+     }
+    },
+    "throughputAnsweredPerSecond": 0.303479,
+    "throughputRecordedByCollector": 0.3067790500586715
+   }
+  },
+  "modelCostUsdEstimate": 0.381681,
+  "modelCostUsdFromCallLog": 0.381754,
+  "status": {
+   "costBoundUsd": 2.5,
+   "endedAt": "2026-11-22T03:05:33Z",
+   "exitCode": 0,
+   "startedAt": "2026-11-22T02:44:45Z",
+   "status": "SUCCEEDED"
+  }
+ },
+ "recovery": {
+  "dlqDelta": 1,
+  "drainSeconds": "not recorded",
+  "expectedFromContract": {
+   "alreadyStoredAtLeast": 1,
+   "dlqDelta": 1,
+   "invalid": 3,
+   "written": 3
+  },
+  "firstSendAt": "not recorded",
+  "messagesSent": 5,
+  "observedWorkerTotals": {
+   "alreadyStored": 1,
+   "conflicts": 0,
+   "deleteFailed": 0,
+   "embedFailed": 0,
+   "embedRefused": 0,
+   "embedRequests": 2,
+   "invalid": 3,
+   "receiveErrors": 0,
+   "received": 7,
+   "receives": 24,
+   "workerErrors": 0,
+   "writeFailed": 0,
+   "written": 3
+  },
+  "peakRunningWorkers": "not recorded",
+  "poisonToDeadLetterSeconds": 1358.151,
+  "recoveryTimeSeconds": 473.324,
+  "scaleInActivityStatus": "Successful",
+  "scaleInDelaySeconds": 352.888,
+  "scaleOutActivityDurationSeconds": 35.853,
+  "scaleOutTriggerDelaySeconds": "not recorded",
+  "scalingEventsSource": "summary",
+  "sendToFirstWorkerStartSeconds": "not recorded",
+  "status": {
+   "costBoundUsd": 0.1,
+   "endedAt": "2026-11-21T23:56:59Z",
+   "exitCode": 0,
+   "startedAt": "2026-11-21T23:26:16Z",
+   "status": "SUCCEEDED"
+  },
+  "summaryStatus": "POISON_DEAD_LETTERED_AND_RECOVERED",
+  "throughputMessagesPerSecond": "not recorded",
+  "validProcessedAfterSendSeconds": 283.998,
+  "workerRunsRecorded": 18
+ },
+ "rule": "p16-performance/2",
+ "statistics": {
+  "confidence": 0.95,
+  "method": "percentile bootstrap over queries",
+  "prng": "splitmix64 (p16lib.SplitMix64), indices by rejection sampling",
+  "resamples": 10000,
+  "rule": "p16-bootstrap/1",
+  "seed": 16016
+ }
+}

@@ -1,0 +1,2093 @@
+{
+ "code": {
+  "experiments/p16-evaluation/er_field_compare.py": "5dbecc50f4f38e5d4a16c51a01fe4c2634b2350b0327564c393aa8b52e8783db",
+  "experiments/p16-evaluation/p16lib.py": "e5e441079d231fd027d608d9174c25c7e6fcec4f386dc646032d06cfa479f929"
+ },
+ "command": "python3 -I -B experiments/p16-evaluation/er_field_compare.py --p0 target/p16-local-preflight --p0-sums-sha256 c8d65123fa05b880dc53ab46055c7087c0e6bef3d3a6a6d93079d7c33ee7d069 --replay-run target/experiments/p16-replay/raw-run-01 --replay-sums-sha256 1b7ca55932637515f49b7c9696572c68ee616ea00803da8931c35929ad010a07 --out target/p16-er-fields",
+ "fieldList": [
+  "runId",
+  "provenance.runId",
+  "provenance.sourceVersion",
+  "provenance.inputPath"
+ ],
+ "gitHead": "313fc0f79303b3bfc82d16eeb63d29faaecff52e",
+ "inputs": {
+  "sides": {
+   "P0": {
+    "files": {
+     "adjudication/adjudications.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "decisions/task=RESEARCHER_IDENTITY/outcome=ACCEPTED/decisions.jsonl": "9a9db981d829e9b0c5f80f645fbb6683c279f878378ea660a319ee342f598779",
+     "decisions/task=RESEARCHER_IDENTITY/outcome=CONFLICT/decisions.jsonl": "bfe2fbbd9fd650350bd6ba4deb3b3a9d832af9a4eb8e1e18bf5feb25c50793e6",
+     "decisions/task=RESEARCHER_IDENTITY/outcome=REJECTED/decisions.jsonl": "0ca2ce0f360ad599777729d81349a959a256dcb855fccc4a410ae28c4710f501",
+     "decisions/task=RESEARCHER_IDENTITY/outcome=UNRESOLVED/decisions.jsonl": "760ca81194b3084e254b18c220b788adee6bfacfa7deef656c933899a704ef62",
+     "decisions/task=WORK/outcome=ACCEPTED/decisions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "decisions/task=WORK/outcome=CONFLICT/decisions.jsonl": "a98274758867c018788e9728f4e3f195ac7a70d9feeb5972daa864ab3549370b",
+     "decisions/task=WORK/outcome=REJECTED/decisions.jsonl": "7e8de74930e195917215b1c0136845ee9b0760a74a4fe624c6d84b49ac7c69d5",
+     "decisions/task=WORK/outcome=UNRESOLVED/decisions.jsonl": "b06b0fdcb3ed93d6faabf52684c93dada5b98823890ed0e96fb434c3b0f77bde",
+     "invalid/invalid-input.jsonl": "dba1fab20ed6f65051a9b98b8dbebebbe5b6b860d4fbe6965e66647100baa410",
+     "links/task=RESEARCHER_IDENTITY/canonical-links.jsonl": "29fcc07f37df3f5bef6a3fc4f961f70cc5f544fddea9d655d549bfc3d385c33f",
+     "links/task=WORK/canonical-links.jsonl": "b54eecebd452ba4ce668af8511166403b1ae1c5a0a6ff822130f9761ab87a4de",
+     "manifest.json": "aabc25a70dcd0e0ba228d4e828751089189cb805dca0570300a646fd8ac2e0ae",
+     "overflow/overflow-input.jsonl": "7f1ab7bfdb30b5f56bc40db9c08efdf3a3a343c65b48d96be63870863d00cd41",
+     "review/resolution-review-queue.jsonl": "fa74224bd4a1a242d749a9e89ff48a5654a2a8f84762fbd84c689f0097119543"
+    },
+    "root": "target/p16-local-preflight/er/raw/run-3727afd746e0bad33a0196df9d19b626"
+   },
+   "replay-1": {
+    "files": {
+     "adjudication/adjudications.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "decisions/task=RESEARCHER_IDENTITY/outcome=ACCEPTED/decisions.jsonl": "6fe3b157fa569044fb7e48016aed908baf27597115582a461b15aa3dabe13f18",
+     "decisions/task=RESEARCHER_IDENTITY/outcome=CONFLICT/decisions.jsonl": "2b2647437f88ab3c0de2e491a17af70f6089971c49031abbed0a5f229b0d763b",
+     "decisions/task=RESEARCHER_IDENTITY/outcome=REJECTED/decisions.jsonl": "6341586c84d207b01b1b49ca83431ffdac579fd66dcf35892e408eaee76a60c7",
+     "decisions/task=RESEARCHER_IDENTITY/outcome=UNRESOLVED/decisions.jsonl": "8276a410677c28c8c530e97fb9b435dd3948bab2e861cf58376a5885f5d064dd",
+     "decisions/task=WORK/outcome=ACCEPTED/decisions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "decisions/task=WORK/outcome=CONFLICT/decisions.jsonl": "2ed9cad0b4010f30076e011b09973e08ae663012437a1fa61ac51d0477b5bc88",
+     "decisions/task=WORK/outcome=REJECTED/decisions.jsonl": "dd958f0a71f4c32e1cfdb7fa6e86dc087f8a50f67d983ec630b3d55e42489d1d",
+     "decisions/task=WORK/outcome=UNRESOLVED/decisions.jsonl": "8348be6d8118b2916bcf08a1130882e4a5e19080d6814af7701fb6802f4a9e28",
+     "invalid/invalid-input.jsonl": "dba1fab20ed6f65051a9b98b8dbebebbe5b6b860d4fbe6965e66647100baa410",
+     "links/task=RESEARCHER_IDENTITY/canonical-links.jsonl": "46fd389a309b065e3dc745eae0fbf711157a67cce3637bac159788f9dcf77b04",
+     "links/task=WORK/canonical-links.jsonl": "c3127d8b0e04d8f1423c0875a569925e3dc3f2d9f8ed3030d17979b3386131f7",
+     "manifest.json": "0a2915ecfcfdd2dd3f205f945233731fef74e3a3b7f4f82f5d4eae68e095beff",
+     "overflow/overflow-input.jsonl": "7f1ab7bfdb30b5f56bc40db9c08efdf3a3a343c65b48d96be63870863d00cd41",
+     "review/resolution-review-queue.jsonl": "fa74224bd4a1a242d749a9e89ff48a5654a2a8f84762fbd84c689f0097119543"
+    },
+    "root": "target/experiments/p16-replay/raw-run-01/replay-1/er/raw/run-233ff3c6e497233b7f33570817a75b0f"
+   },
+   "replay-2": {
+    "files": {
+     "adjudication/adjudications.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "decisions/task=RESEARCHER_IDENTITY/outcome=ACCEPTED/decisions.jsonl": "7db5e424e6af40acf688d5d5c5b176d0b3ed4702ee945ed9c000ba48f32f96e1",
+     "decisions/task=RESEARCHER_IDENTITY/outcome=CONFLICT/decisions.jsonl": "2002716ae9b82d868a582f47b4ad329b1c6df2b8208245298912ce9a26fa535e",
+     "decisions/task=RESEARCHER_IDENTITY/outcome=REJECTED/decisions.jsonl": "a86ee441fddde2e213edaedc3569fb5fc98659534a93f7e7f02a7d2ec9c1ff00",
+     "decisions/task=RESEARCHER_IDENTITY/outcome=UNRESOLVED/decisions.jsonl": "e6966b8f96f292cf1f2bac837ba898475d5fa0074a8f477141754bb7fbe8fae4",
+     "decisions/task=WORK/outcome=ACCEPTED/decisions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "decisions/task=WORK/outcome=CONFLICT/decisions.jsonl": "f7be4ccb27be4c91550f949ffc58380f8776a1a57325f26786a3e841aa6581e2",
+     "decisions/task=WORK/outcome=REJECTED/decisions.jsonl": "99588aaf704b1de1fd1d52512c216beb3dbb9f81276a2d0901dfce02c0cdf183",
+     "decisions/task=WORK/outcome=UNRESOLVED/decisions.jsonl": "0993402ab266344ca0b5d220875baf3bdbbfd20124b3ac2ea6635942ce092fd5",
+     "invalid/invalid-input.jsonl": "dba1fab20ed6f65051a9b98b8dbebebbe5b6b860d4fbe6965e66647100baa410",
+     "links/task=RESEARCHER_IDENTITY/canonical-links.jsonl": "36765f87b7aa2aa124a899bb989780508bfcc23ed455f80906f43d3aa14cd24b",
+     "links/task=WORK/canonical-links.jsonl": "8872df77d00506679244a8afdf0bb776704a1bf33ff3ceb32fabe52dc6e87071",
+     "manifest.json": "cdf8c5ef2d40bee900e094863297f67c77e6b7eb4f236a6bb36d5fb968e76943",
+     "overflow/overflow-input.jsonl": "7f1ab7bfdb30b5f56bc40db9c08efdf3a3a343c65b48d96be63870863d00cd41",
+     "review/resolution-review-queue.jsonl": "fa74224bd4a1a242d749a9e89ff48a5654a2a8f84762fbd84c689f0097119543"
+    },
+    "root": "target/experiments/p16-replay/raw-run-01/replay-2/er/raw/run-a95211a53440e05770bbee5167a52834"
+   }
+  },
+  "sums": {
+   "target/experiments/p16-replay/raw-run-01/SHA256SUMS": {
+    "filesVerified": 2519,
+    "sha256": "1b7ca55932637515f49b7c9696572c68ee616ea00803da8931c35929ad010a07"
+   },
+   "target/p16-local-preflight/SHA256SUMS": {
+    "filesVerified": 1281,
+    "sha256": "c8d65123fa05b880dc53ab46055c7087c0e6bef3d3a6a6d93079d7c33ee7d069"
+   }
+  }
+ },
+ "note": "defined after the p16-replay comparison was seen; not part of suite.json; it changes no definition of the suite",
+ "orderKeys": {
+  "decisions": [
+   "decisionId"
+  ],
+  "invalid": [
+   "file",
+   "line",
+   "pairId"
+  ],
+  "links": [
+   "linkId"
+  ],
+  "overflow": [
+   "task",
+   "pairId"
+  ],
+  "review": [
+   "reviewItemId"
+  ]
+ },
+ "owner": "experiment-engineer",
+ "pairs": {
+  "P0/replay-1": {
+   "files": {
+    "adjudication/adjudications.jsonl": {
+     "distinctValues": {
+      "provenance.inputPath": {
+       "a": 0,
+       "b": 0
+      },
+      "provenance.runId": {
+       "a": 0,
+       "b": 0
+      },
+      "provenance.sourceVersion": {
+       "a": 0,
+       "b": 0
+      },
+      "runId": {
+       "a": 0,
+       "b": 0
+      }
+     },
+     "equalRaw": true,
+     "fieldDifferences": {},
+     "fieldDifferencesOutsideFieldList": {},
+     "linesA": 0,
+     "linesB": 0,
+     "linesDifferOutsideFieldList": 0,
+     "linesDifferentRaw": 0,
+     "linesDifferentRawEqualParsed": 0,
+     "linesEqualRaw": 0,
+     "linesOnlyInA": 0,
+     "linesOnlyInB": 0,
+     "orderKey": [
+      "the line without the listed fields"
+     ],
+     "orderSame": true,
+     "runIdNotOwnRunDirectory": {
+      "a": 0,
+      "b": 0
+     },
+     "sameKeysIgnoringOrder": true,
+     "sameLinesIgnoringOrderAndFieldList": true
+    },
+    "decisions/task=RESEARCHER_IDENTITY/outcome=ACCEPTED/decisions.jsonl": {
+     "distinctValues": {
+      "provenance.inputPath": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.runId": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.sourceVersion": {
+       "a": 1,
+       "b": 1
+      },
+      "runId": {
+       "a": 1,
+       "b": 1
+      }
+     },
+     "equalRaw": false,
+     "fieldDifferences": {
+      "provenance.inputPath": 977,
+      "provenance.runId": 977,
+      "provenance.sourceVersion": 977,
+      "runId": 977
+     },
+     "fieldDifferencesOutsideFieldList": {},
+     "linesA": 977,
+     "linesB": 977,
+     "linesDifferOutsideFieldList": 0,
+     "linesDifferentRaw": 977,
+     "linesDifferentRawEqualParsed": 0,
+     "linesEqualRaw": 0,
+     "linesOnlyInA": 0,
+     "linesOnlyInB": 0,
+     "orderKey": [
+      "decisionId"
+     ],
+     "orderSame": true,
+     "runIdNotOwnRunDirectory": {
+      "a": 0,
+      "b": 0
+     },
+     "sameKeysIgnoringOrder": true,
+     "sameLinesIgnoringOrderAndFieldList": true
+    },
+    "decisions/task=RESEARCHER_IDENTITY/outcome=CONFLICT/decisions.jsonl": {
+     "distinctValues": {
+      "provenance.inputPath": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.runId": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.sourceVersion": {
+       "a": 1,
+       "b": 1
+      },
+      "runId": {
+       "a": 1,
+       "b": 1
+      }
+     },
+     "equalRaw": false,
+     "fieldDifferences": {
+      "provenance.inputPath": 1,
+      "provenance.runId": 1,
+      "provenance.sourceVersion": 1,
+      "runId": 1
+     },
+     "fieldDifferencesOutsideFieldList": {},
+     "linesA": 1,
+     "linesB": 1,
+     "linesDifferOutsideFieldList": 0,
+     "linesDifferentRaw": 1,
+     "linesDifferentRawEqualParsed": 0,
+     "linesEqualRaw": 0,
+     "linesOnlyInA": 0,
+     "linesOnlyInB": 0,
+     "orderKey": [
+      "decisionId"
+     ],
+     "orderSame": true,
+     "runIdNotOwnRunDirectory": {
+      "a": 0,
+      "b": 0
+     },
+     "sameKeysIgnoringOrder": true,
+     "sameLinesIgnoringOrderAndFieldList": true
+    },
+    "decisions/task=RESEARCHER_IDENTITY/outcome=REJECTED/decisions.jsonl": {
+     "distinctValues": {
+      "provenance.inputPath": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.runId": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.sourceVersion": {
+       "a": 1,
+       "b": 1
+      },
+      "runId": {
+       "a": 1,
+       "b": 1
+      }
+     },
+     "equalRaw": false,
+     "fieldDifferences": {
+      "provenance.inputPath": 166,
+      "provenance.runId": 166,
+      "provenance.sourceVersion": 166,
+      "runId": 166
+     },
+     "fieldDifferencesOutsideFieldList": {},
+     "linesA": 166,
+     "linesB": 166,
+     "linesDifferOutsideFieldList": 0,
+     "linesDifferentRaw": 166,
+     "linesDifferentRawEqualParsed": 0,
+     "linesEqualRaw": 0,
+     "linesOnlyInA": 0,
+     "linesOnlyInB": 0,
+     "orderKey": [
+      "decisionId"
+     ],
+     "orderSame": true,
+     "runIdNotOwnRunDirectory": {
+      "a": 0,
+      "b": 0
+     },
+     "sameKeysIgnoringOrder": true,
+     "sameLinesIgnoringOrderAndFieldList": true
+    },
+    "decisions/task=RESEARCHER_IDENTITY/outcome=UNRESOLVED/decisions.jsonl": {
+     "distinctValues": {
+      "provenance.inputPath": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.runId": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.sourceVersion": {
+       "a": 1,
+       "b": 1
+      },
+      "runId": {
+       "a": 1,
+       "b": 1
+      }
+     },
+     "equalRaw": false,
+     "fieldDifferences": {
+      "provenance.inputPath": 24612,
+      "provenance.runId": 24612,
+      "provenance.sourceVersion": 24612,
+      "runId": 24612
+     },
+     "fieldDifferencesOutsideFieldList": {},
+     "linesA": 24612,
+     "linesB": 24612,
+     "linesDifferOutsideFieldList": 0,
+     "linesDifferentRaw": 24612,
+     "linesDifferentRawEqualParsed": 0,
+     "linesEqualRaw": 0,
+     "linesOnlyInA": 0,
+     "linesOnlyInB": 0,
+     "orderKey": [
+      "decisionId"
+     ],
+     "orderSame": true,
+     "runIdNotOwnRunDirectory": {
+      "a": 0,
+      "b": 0
+     },
+     "sameKeysIgnoringOrder": true,
+     "sameLinesIgnoringOrderAndFieldList": true
+    },
+    "decisions/task=WORK/outcome=ACCEPTED/decisions.jsonl": {
+     "distinctValues": {
+      "provenance.inputPath": {
+       "a": 0,
+       "b": 0
+      },
+      "provenance.runId": {
+       "a": 0,
+       "b": 0
+      },
+      "provenance.sourceVersion": {
+       "a": 0,
+       "b": 0
+      },
+      "runId": {
+       "a": 0,
+       "b": 0
+      }
+     },
+     "equalRaw": true,
+     "fieldDifferences": {},
+     "fieldDifferencesOutsideFieldList": {},
+     "linesA": 0,
+     "linesB": 0,
+     "linesDifferOutsideFieldList": 0,
+     "linesDifferentRaw": 0,
+     "linesDifferentRawEqualParsed": 0,
+     "linesEqualRaw": 0,
+     "linesOnlyInA": 0,
+     "linesOnlyInB": 0,
+     "orderKey": [
+      "decisionId"
+     ],
+     "orderSame": true,
+     "runIdNotOwnRunDirectory": {
+      "a": 0,
+      "b": 0
+     },
+     "sameKeysIgnoringOrder": true,
+     "sameLinesIgnoringOrderAndFieldList": true
+    },
+    "decisions/task=WORK/outcome=CONFLICT/decisions.jsonl": {
+     "distinctValues": {
+      "provenance.inputPath": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.runId": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.sourceVersion": {
+       "a": 1,
+       "b": 1
+      },
+      "runId": {
+       "a": 1,
+       "b": 1
+      }
+     },
+     "equalRaw": false,
+     "fieldDifferences": {
+      "provenance.inputPath": 88806,
+      "provenance.runId": 88806,
+      "provenance.sourceVersion": 88806,
+      "runId": 88806
+     },
+     "fieldDifferencesOutsideFieldList": {},
+     "linesA": 88806,
+     "linesB": 88806,
+     "linesDifferOutsideFieldList": 0,
+     "linesDifferentRaw": 88806,
+     "linesDifferentRawEqualParsed": 0,
+     "linesEqualRaw": 0,
+     "linesOnlyInA": 0,
+     "linesOnlyInB": 0,
+     "orderKey": [
+      "decisionId"
+     ],
+     "orderSame": true,
+     "runIdNotOwnRunDirectory": {
+      "a": 0,
+      "b": 0
+     },
+     "sameKeysIgnoringOrder": true,
+     "sameLinesIgnoringOrderAndFieldList": true
+    },
+    "decisions/task=WORK/outcome=REJECTED/decisions.jsonl": {
+     "distinctValues": {
+      "provenance.inputPath": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.runId": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.sourceVersion": {
+       "a": 1,
+       "b": 1
+      },
+      "runId": {
+       "a": 1,
+       "b": 1
+      }
+     },
+     "equalRaw": false,
+     "fieldDifferences": {
+      "provenance.inputPath": 11013,
+      "provenance.runId": 11013,
+      "provenance.sourceVersion": 11013,
+      "runId": 11013
+     },
+     "fieldDifferencesOutsideFieldList": {},
+     "linesA": 11013,
+     "linesB": 11013,
+     "linesDifferOutsideFieldList": 0,
+     "linesDifferentRaw": 11013,
+     "linesDifferentRawEqualParsed": 0,
+     "linesEqualRaw": 0,
+     "linesOnlyInA": 0,
+     "linesOnlyInB": 0,
+     "orderKey": [
+      "decisionId"
+     ],
+     "orderSame": true,
+     "runIdNotOwnRunDirectory": {
+      "a": 0,
+      "b": 0
+     },
+     "sameKeysIgnoringOrder": true,
+     "sameLinesIgnoringOrderAndFieldList": true
+    },
+    "decisions/task=WORK/outcome=UNRESOLVED/decisions.jsonl": {
+     "distinctValues": {
+      "provenance.inputPath": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.runId": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.sourceVersion": {
+       "a": 1,
+       "b": 1
+      },
+      "runId": {
+       "a": 1,
+       "b": 1
+      }
+     },
+     "equalRaw": false,
+     "fieldDifferences": {
+      "provenance.inputPath": 181,
+      "provenance.runId": 181,
+      "provenance.sourceVersion": 181,
+      "runId": 181
+     },
+     "fieldDifferencesOutsideFieldList": {},
+     "linesA": 181,
+     "linesB": 181,
+     "linesDifferOutsideFieldList": 0,
+     "linesDifferentRaw": 181,
+     "linesDifferentRawEqualParsed": 0,
+     "linesEqualRaw": 0,
+     "linesOnlyInA": 0,
+     "linesOnlyInB": 0,
+     "orderKey": [
+      "decisionId"
+     ],
+     "orderSame": true,
+     "runIdNotOwnRunDirectory": {
+      "a": 0,
+      "b": 0
+     },
+     "sameKeysIgnoringOrder": true,
+     "sameLinesIgnoringOrderAndFieldList": true
+    },
+    "invalid/invalid-input.jsonl": {
+     "distinctValues": {
+      "provenance.inputPath": {
+       "a": 0,
+       "b": 0
+      },
+      "provenance.runId": {
+       "a": 0,
+       "b": 0
+      },
+      "provenance.sourceVersion": {
+       "a": 0,
+       "b": 0
+      },
+      "runId": {
+       "a": 0,
+       "b": 0
+      }
+     },
+     "equalRaw": true,
+     "fieldDifferences": {},
+     "fieldDifferencesOutsideFieldList": {},
+     "linesA": 27148,
+     "linesB": 27148,
+     "linesDifferOutsideFieldList": 0,
+     "linesDifferentRaw": 0,
+     "linesDifferentRawEqualParsed": 0,
+     "linesEqualRaw": 27148,
+     "linesOnlyInA": 0,
+     "linesOnlyInB": 0,
+     "orderKey": [
+      "file",
+      "line",
+      "pairId"
+     ],
+     "orderSame": true,
+     "runIdNotOwnRunDirectory": {
+      "a": 0,
+      "b": 0
+     },
+     "sameKeysIgnoringOrder": true,
+     "sameLinesIgnoringOrderAndFieldList": true
+    },
+    "links/task=RESEARCHER_IDENTITY/canonical-links.jsonl": {
+     "distinctValues": {
+      "provenance.inputPath": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.runId": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.sourceVersion": {
+       "a": 1,
+       "b": 1
+      },
+      "runId": {
+       "a": 0,
+       "b": 0
+      }
+     },
+     "equalRaw": false,
+     "fieldDifferences": {
+      "provenance.inputPath": 7386,
+      "provenance.runId": 7386,
+      "provenance.sourceVersion": 7386
+     },
+     "fieldDifferencesOutsideFieldList": {},
+     "linesA": 7386,
+     "linesB": 7386,
+     "linesDifferOutsideFieldList": 0,
+     "linesDifferentRaw": 7386,
+     "linesDifferentRawEqualParsed": 0,
+     "linesEqualRaw": 0,
+     "linesOnlyInA": 0,
+     "linesOnlyInB": 0,
+     "orderKey": [
+      "linkId"
+     ],
+     "orderSame": true,
+     "runIdNotOwnRunDirectory": {
+      "a": 0,
+      "b": 0
+     },
+     "sameKeysIgnoringOrder": true,
+     "sameLinesIgnoringOrderAndFieldList": true
+    },
+    "links/task=WORK/canonical-links.jsonl": {
+     "distinctValues": {
+      "provenance.inputPath": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.runId": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.sourceVersion": {
+       "a": 1,
+       "b": 1
+      },
+      "runId": {
+       "a": 0,
+       "b": 0
+      }
+     },
+     "equalRaw": false,
+     "fieldDifferences": {
+      "provenance.inputPath": 1778,
+      "provenance.runId": 1778,
+      "provenance.sourceVersion": 1778
+     },
+     "fieldDifferencesOutsideFieldList": {},
+     "linesA": 1778,
+     "linesB": 1778,
+     "linesDifferOutsideFieldList": 0,
+     "linesDifferentRaw": 1778,
+     "linesDifferentRawEqualParsed": 0,
+     "linesEqualRaw": 0,
+     "linesOnlyInA": 0,
+     "linesOnlyInB": 0,
+     "orderKey": [
+      "linkId"
+     ],
+     "orderSame": true,
+     "runIdNotOwnRunDirectory": {
+      "a": 0,
+      "b": 0
+     },
+     "sameKeysIgnoringOrder": true,
+     "sameLinesIgnoringOrderAndFieldList": true
+    },
+    "overflow/overflow-input.jsonl": {
+     "distinctValues": {
+      "provenance.inputPath": {
+       "a": 0,
+       "b": 0
+      },
+      "provenance.runId": {
+       "a": 0,
+       "b": 0
+      },
+      "provenance.sourceVersion": {
+       "a": 0,
+       "b": 0
+      },
+      "runId": {
+       "a": 0,
+       "b": 0
+      }
+     },
+     "equalRaw": true,
+     "fieldDifferences": {},
+     "fieldDifferencesOutsideFieldList": {},
+     "linesA": 365963,
+     "linesB": 365963,
+     "linesDifferOutsideFieldList": 0,
+     "linesDifferentRaw": 0,
+     "linesDifferentRawEqualParsed": 0,
+     "linesEqualRaw": 365963,
+     "linesOnlyInA": 0,
+     "linesOnlyInB": 0,
+     "orderKey": [
+      "task",
+      "pairId"
+     ],
+     "orderSame": true,
+     "runIdNotOwnRunDirectory": {
+      "a": 0,
+      "b": 0
+     },
+     "sameKeysIgnoringOrder": true,
+     "sameLinesIgnoringOrderAndFieldList": true
+    },
+    "review/resolution-review-queue.jsonl": {
+     "distinctValues": {
+      "provenance.inputPath": {
+       "a": 0,
+       "b": 0
+      },
+      "provenance.runId": {
+       "a": 0,
+       "b": 0
+      },
+      "provenance.sourceVersion": {
+       "a": 0,
+       "b": 0
+      },
+      "runId": {
+       "a": 0,
+       "b": 0
+      }
+     },
+     "equalRaw": true,
+     "fieldDifferences": {},
+     "fieldDifferencesOutsideFieldList": {},
+     "linesA": 113600,
+     "linesB": 113600,
+     "linesDifferOutsideFieldList": 0,
+     "linesDifferentRaw": 0,
+     "linesDifferentRawEqualParsed": 0,
+     "linesEqualRaw": 113600,
+     "linesOnlyInA": 0,
+     "linesOnlyInB": 0,
+     "orderKey": [
+      "reviewItemId"
+     ],
+     "orderSame": true,
+     "runIdNotOwnRunDirectory": {
+      "a": 0,
+      "b": 0
+     },
+     "sameKeysIgnoringOrder": true,
+     "sameLinesIgnoringOrderAndFieldList": true
+    }
+   },
+   "manifest": {
+    "equalRaw": false,
+    "fieldsDiffer": {
+     "input.path": 1,
+     "input.sha256": 1,
+     "outputs[].sha256": 9,
+     "runId": 1
+    }
+   },
+   "missingInA": [],
+   "missingInB": [],
+   "otherFilesEqualRaw": {},
+   "totals": {
+    "fieldDifferences": {
+     "provenance.inputPath": 134920,
+     "provenance.runId": 134920,
+     "provenance.sourceVersion": 134920,
+     "runId": 125756
+    },
+    "filesCompared": 14,
+    "filesDifferentRaw": 9,
+    "filesEqualRaw": 5,
+    "filesMissing": 0,
+    "filesOrderSame": 14,
+    "linesA": 641631,
+    "linesB": 641631,
+    "linesDifferOutsideFieldList": 0,
+    "linesDifferentRaw": 134920,
+    "linesDifferentRawEqualParsed": 0,
+    "linesEqualRaw": 506711,
+    "runIdNotOwnRunDirectory": {
+     "a": 0,
+     "b": 0
+    }
+   }
+  },
+  "P0/replay-2": {
+   "files": {
+    "adjudication/adjudications.jsonl": {
+     "distinctValues": {
+      "provenance.inputPath": {
+       "a": 0,
+       "b": 0
+      },
+      "provenance.runId": {
+       "a": 0,
+       "b": 0
+      },
+      "provenance.sourceVersion": {
+       "a": 0,
+       "b": 0
+      },
+      "runId": {
+       "a": 0,
+       "b": 0
+      }
+     },
+     "equalRaw": true,
+     "fieldDifferences": {},
+     "fieldDifferencesOutsideFieldList": {},
+     "linesA": 0,
+     "linesB": 0,
+     "linesDifferOutsideFieldList": 0,
+     "linesDifferentRaw": 0,
+     "linesDifferentRawEqualParsed": 0,
+     "linesEqualRaw": 0,
+     "linesOnlyInA": 0,
+     "linesOnlyInB": 0,
+     "orderKey": [
+      "the line without the listed fields"
+     ],
+     "orderSame": true,
+     "runIdNotOwnRunDirectory": {
+      "a": 0,
+      "b": 0
+     },
+     "sameKeysIgnoringOrder": true,
+     "sameLinesIgnoringOrderAndFieldList": true
+    },
+    "decisions/task=RESEARCHER_IDENTITY/outcome=ACCEPTED/decisions.jsonl": {
+     "distinctValues": {
+      "provenance.inputPath": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.runId": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.sourceVersion": {
+       "a": 1,
+       "b": 1
+      },
+      "runId": {
+       "a": 1,
+       "b": 1
+      }
+     },
+     "equalRaw": false,
+     "fieldDifferences": {
+      "provenance.inputPath": 977,
+      "provenance.runId": 977,
+      "provenance.sourceVersion": 977,
+      "runId": 977
+     },
+     "fieldDifferencesOutsideFieldList": {},
+     "linesA": 977,
+     "linesB": 977,
+     "linesDifferOutsideFieldList": 0,
+     "linesDifferentRaw": 977,
+     "linesDifferentRawEqualParsed": 0,
+     "linesEqualRaw": 0,
+     "linesOnlyInA": 0,
+     "linesOnlyInB": 0,
+     "orderKey": [
+      "decisionId"
+     ],
+     "orderSame": true,
+     "runIdNotOwnRunDirectory": {
+      "a": 0,
+      "b": 0
+     },
+     "sameKeysIgnoringOrder": true,
+     "sameLinesIgnoringOrderAndFieldList": true
+    },
+    "decisions/task=RESEARCHER_IDENTITY/outcome=CONFLICT/decisions.jsonl": {
+     "distinctValues": {
+      "provenance.inputPath": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.runId": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.sourceVersion": {
+       "a": 1,
+       "b": 1
+      },
+      "runId": {
+       "a": 1,
+       "b": 1
+      }
+     },
+     "equalRaw": false,
+     "fieldDifferences": {
+      "provenance.inputPath": 1,
+      "provenance.runId": 1,
+      "provenance.sourceVersion": 1,
+      "runId": 1
+     },
+     "fieldDifferencesOutsideFieldList": {},
+     "linesA": 1,
+     "linesB": 1,
+     "linesDifferOutsideFieldList": 0,
+     "linesDifferentRaw": 1,
+     "linesDifferentRawEqualParsed": 0,
+     "linesEqualRaw": 0,
+     "linesOnlyInA": 0,
+     "linesOnlyInB": 0,
+     "orderKey": [
+      "decisionId"
+     ],
+     "orderSame": true,
+     "runIdNotOwnRunDirectory": {
+      "a": 0,
+      "b": 0
+     },
+     "sameKeysIgnoringOrder": true,
+     "sameLinesIgnoringOrderAndFieldList": true
+    },
+    "decisions/task=RESEARCHER_IDENTITY/outcome=REJECTED/decisions.jsonl": {
+     "distinctValues": {
+      "provenance.inputPath": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.runId": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.sourceVersion": {
+       "a": 1,
+       "b": 1
+      },
+      "runId": {
+       "a": 1,
+       "b": 1
+      }
+     },
+     "equalRaw": false,
+     "fieldDifferences": {
+      "provenance.inputPath": 166,
+      "provenance.runId": 166,
+      "provenance.sourceVersion": 166,
+      "runId": 166
+     },
+     "fieldDifferencesOutsideFieldList": {},
+     "linesA": 166,
+     "linesB": 166,
+     "linesDifferOutsideFieldList": 0,
+     "linesDifferentRaw": 166,
+     "linesDifferentRawEqualParsed": 0,
+     "linesEqualRaw": 0,
+     "linesOnlyInA": 0,
+     "linesOnlyInB": 0,
+     "orderKey": [
+      "decisionId"
+     ],
+     "orderSame": true,
+     "runIdNotOwnRunDirectory": {
+      "a": 0,
+      "b": 0
+     },
+     "sameKeysIgnoringOrder": true,
+     "sameLinesIgnoringOrderAndFieldList": true
+    },
+    "decisions/task=RESEARCHER_IDENTITY/outcome=UNRESOLVED/decisions.jsonl": {
+     "distinctValues": {
+      "provenance.inputPath": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.runId": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.sourceVersion": {
+       "a": 1,
+       "b": 1
+      },
+      "runId": {
+       "a": 1,
+       "b": 1
+      }
+     },
+     "equalRaw": false,
+     "fieldDifferences": {
+      "provenance.inputPath": 24612,
+      "provenance.runId": 24612,
+      "provenance.sourceVersion": 24612,
+      "runId": 24612
+     },
+     "fieldDifferencesOutsideFieldList": {},
+     "linesA": 24612,
+     "linesB": 24612,
+     "linesDifferOutsideFieldList": 0,
+     "linesDifferentRaw": 24612,
+     "linesDifferentRawEqualParsed": 0,
+     "linesEqualRaw": 0,
+     "linesOnlyInA": 0,
+     "linesOnlyInB": 0,
+     "orderKey": [
+      "decisionId"
+     ],
+     "orderSame": true,
+     "runIdNotOwnRunDirectory": {
+      "a": 0,
+      "b": 0
+     },
+     "sameKeysIgnoringOrder": true,
+     "sameLinesIgnoringOrderAndFieldList": true
+    },
+    "decisions/task=WORK/outcome=ACCEPTED/decisions.jsonl": {
+     "distinctValues": {
+      "provenance.inputPath": {
+       "a": 0,
+       "b": 0
+      },
+      "provenance.runId": {
+       "a": 0,
+       "b": 0
+      },
+      "provenance.sourceVersion": {
+       "a": 0,
+       "b": 0
+      },
+      "runId": {
+       "a": 0,
+       "b": 0
+      }
+     },
+     "equalRaw": true,
+     "fieldDifferences": {},
+     "fieldDifferencesOutsideFieldList": {},
+     "linesA": 0,
+     "linesB": 0,
+     "linesDifferOutsideFieldList": 0,
+     "linesDifferentRaw": 0,
+     "linesDifferentRawEqualParsed": 0,
+     "linesEqualRaw": 0,
+     "linesOnlyInA": 0,
+     "linesOnlyInB": 0,
+     "orderKey": [
+      "decisionId"
+     ],
+     "orderSame": true,
+     "runIdNotOwnRunDirectory": {
+      "a": 0,
+      "b": 0
+     },
+     "sameKeysIgnoringOrder": true,
+     "sameLinesIgnoringOrderAndFieldList": true
+    },
+    "decisions/task=WORK/outcome=CONFLICT/decisions.jsonl": {
+     "distinctValues": {
+      "provenance.inputPath": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.runId": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.sourceVersion": {
+       "a": 1,
+       "b": 1
+      },
+      "runId": {
+       "a": 1,
+       "b": 1
+      }
+     },
+     "equalRaw": false,
+     "fieldDifferences": {
+      "provenance.inputPath": 88806,
+      "provenance.runId": 88806,
+      "provenance.sourceVersion": 88806,
+      "runId": 88806
+     },
+     "fieldDifferencesOutsideFieldList": {},
+     "linesA": 88806,
+     "linesB": 88806,
+     "linesDifferOutsideFieldList": 0,
+     "linesDifferentRaw": 88806,
+     "linesDifferentRawEqualParsed": 0,
+     "linesEqualRaw": 0,
+     "linesOnlyInA": 0,
+     "linesOnlyInB": 0,
+     "orderKey": [
+      "decisionId"
+     ],
+     "orderSame": true,
+     "runIdNotOwnRunDirectory": {
+      "a": 0,
+      "b": 0
+     },
+     "sameKeysIgnoringOrder": true,
+     "sameLinesIgnoringOrderAndFieldList": true
+    },
+    "decisions/task=WORK/outcome=REJECTED/decisions.jsonl": {
+     "distinctValues": {
+      "provenance.inputPath": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.runId": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.sourceVersion": {
+       "a": 1,
+       "b": 1
+      },
+      "runId": {
+       "a": 1,
+       "b": 1
+      }
+     },
+     "equalRaw": false,
+     "fieldDifferences": {
+      "provenance.inputPath": 11013,
+      "provenance.runId": 11013,
+      "provenance.sourceVersion": 11013,
+      "runId": 11013
+     },
+     "fieldDifferencesOutsideFieldList": {},
+     "linesA": 11013,
+     "linesB": 11013,
+     "linesDifferOutsideFieldList": 0,
+     "linesDifferentRaw": 11013,
+     "linesDifferentRawEqualParsed": 0,
+     "linesEqualRaw": 0,
+     "linesOnlyInA": 0,
+     "linesOnlyInB": 0,
+     "orderKey": [
+      "decisionId"
+     ],
+     "orderSame": true,
+     "runIdNotOwnRunDirectory": {
+      "a": 0,
+      "b": 0
+     },
+     "sameKeysIgnoringOrder": true,
+     "sameLinesIgnoringOrderAndFieldList": true
+    },
+    "decisions/task=WORK/outcome=UNRESOLVED/decisions.jsonl": {
+     "distinctValues": {
+      "provenance.inputPath": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.runId": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.sourceVersion": {
+       "a": 1,
+       "b": 1
+      },
+      "runId": {
+       "a": 1,
+       "b": 1
+      }
+     },
+     "equalRaw": false,
+     "fieldDifferences": {
+      "provenance.inputPath": 181,
+      "provenance.runId": 181,
+      "provenance.sourceVersion": 181,
+      "runId": 181
+     },
+     "fieldDifferencesOutsideFieldList": {},
+     "linesA": 181,
+     "linesB": 181,
+     "linesDifferOutsideFieldList": 0,
+     "linesDifferentRaw": 181,
+     "linesDifferentRawEqualParsed": 0,
+     "linesEqualRaw": 0,
+     "linesOnlyInA": 0,
+     "linesOnlyInB": 0,
+     "orderKey": [
+      "decisionId"
+     ],
+     "orderSame": true,
+     "runIdNotOwnRunDirectory": {
+      "a": 0,
+      "b": 0
+     },
+     "sameKeysIgnoringOrder": true,
+     "sameLinesIgnoringOrderAndFieldList": true
+    },
+    "invalid/invalid-input.jsonl": {
+     "distinctValues": {
+      "provenance.inputPath": {
+       "a": 0,
+       "b": 0
+      },
+      "provenance.runId": {
+       "a": 0,
+       "b": 0
+      },
+      "provenance.sourceVersion": {
+       "a": 0,
+       "b": 0
+      },
+      "runId": {
+       "a": 0,
+       "b": 0
+      }
+     },
+     "equalRaw": true,
+     "fieldDifferences": {},
+     "fieldDifferencesOutsideFieldList": {},
+     "linesA": 27148,
+     "linesB": 27148,
+     "linesDifferOutsideFieldList": 0,
+     "linesDifferentRaw": 0,
+     "linesDifferentRawEqualParsed": 0,
+     "linesEqualRaw": 27148,
+     "linesOnlyInA": 0,
+     "linesOnlyInB": 0,
+     "orderKey": [
+      "file",
+      "line",
+      "pairId"
+     ],
+     "orderSame": true,
+     "runIdNotOwnRunDirectory": {
+      "a": 0,
+      "b": 0
+     },
+     "sameKeysIgnoringOrder": true,
+     "sameLinesIgnoringOrderAndFieldList": true
+    },
+    "links/task=RESEARCHER_IDENTITY/canonical-links.jsonl": {
+     "distinctValues": {
+      "provenance.inputPath": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.runId": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.sourceVersion": {
+       "a": 1,
+       "b": 1
+      },
+      "runId": {
+       "a": 0,
+       "b": 0
+      }
+     },
+     "equalRaw": false,
+     "fieldDifferences": {
+      "provenance.inputPath": 7386,
+      "provenance.runId": 7386,
+      "provenance.sourceVersion": 7386
+     },
+     "fieldDifferencesOutsideFieldList": {},
+     "linesA": 7386,
+     "linesB": 7386,
+     "linesDifferOutsideFieldList": 0,
+     "linesDifferentRaw": 7386,
+     "linesDifferentRawEqualParsed": 0,
+     "linesEqualRaw": 0,
+     "linesOnlyInA": 0,
+     "linesOnlyInB": 0,
+     "orderKey": [
+      "linkId"
+     ],
+     "orderSame": true,
+     "runIdNotOwnRunDirectory": {
+      "a": 0,
+      "b": 0
+     },
+     "sameKeysIgnoringOrder": true,
+     "sameLinesIgnoringOrderAndFieldList": true
+    },
+    "links/task=WORK/canonical-links.jsonl": {
+     "distinctValues": {
+      "provenance.inputPath": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.runId": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.sourceVersion": {
+       "a": 1,
+       "b": 1
+      },
+      "runId": {
+       "a": 0,
+       "b": 0
+      }
+     },
+     "equalRaw": false,
+     "fieldDifferences": {
+      "provenance.inputPath": 1778,
+      "provenance.runId": 1778,
+      "provenance.sourceVersion": 1778
+     },
+     "fieldDifferencesOutsideFieldList": {},
+     "linesA": 1778,
+     "linesB": 1778,
+     "linesDifferOutsideFieldList": 0,
+     "linesDifferentRaw": 1778,
+     "linesDifferentRawEqualParsed": 0,
+     "linesEqualRaw": 0,
+     "linesOnlyInA": 0,
+     "linesOnlyInB": 0,
+     "orderKey": [
+      "linkId"
+     ],
+     "orderSame": true,
+     "runIdNotOwnRunDirectory": {
+      "a": 0,
+      "b": 0
+     },
+     "sameKeysIgnoringOrder": true,
+     "sameLinesIgnoringOrderAndFieldList": true
+    },
+    "overflow/overflow-input.jsonl": {
+     "distinctValues": {
+      "provenance.inputPath": {
+       "a": 0,
+       "b": 0
+      },
+      "provenance.runId": {
+       "a": 0,
+       "b": 0
+      },
+      "provenance.sourceVersion": {
+       "a": 0,
+       "b": 0
+      },
+      "runId": {
+       "a": 0,
+       "b": 0
+      }
+     },
+     "equalRaw": true,
+     "fieldDifferences": {},
+     "fieldDifferencesOutsideFieldList": {},
+     "linesA": 365963,
+     "linesB": 365963,
+     "linesDifferOutsideFieldList": 0,
+     "linesDifferentRaw": 0,
+     "linesDifferentRawEqualParsed": 0,
+     "linesEqualRaw": 365963,
+     "linesOnlyInA": 0,
+     "linesOnlyInB": 0,
+     "orderKey": [
+      "task",
+      "pairId"
+     ],
+     "orderSame": true,
+     "runIdNotOwnRunDirectory": {
+      "a": 0,
+      "b": 0
+     },
+     "sameKeysIgnoringOrder": true,
+     "sameLinesIgnoringOrderAndFieldList": true
+    },
+    "review/resolution-review-queue.jsonl": {
+     "distinctValues": {
+      "provenance.inputPath": {
+       "a": 0,
+       "b": 0
+      },
+      "provenance.runId": {
+       "a": 0,
+       "b": 0
+      },
+      "provenance.sourceVersion": {
+       "a": 0,
+       "b": 0
+      },
+      "runId": {
+       "a": 0,
+       "b": 0
+      }
+     },
+     "equalRaw": true,
+     "fieldDifferences": {},
+     "fieldDifferencesOutsideFieldList": {},
+     "linesA": 113600,
+     "linesB": 113600,
+     "linesDifferOutsideFieldList": 0,
+     "linesDifferentRaw": 0,
+     "linesDifferentRawEqualParsed": 0,
+     "linesEqualRaw": 113600,
+     "linesOnlyInA": 0,
+     "linesOnlyInB": 0,
+     "orderKey": [
+      "reviewItemId"
+     ],
+     "orderSame": true,
+     "runIdNotOwnRunDirectory": {
+      "a": 0,
+      "b": 0
+     },
+     "sameKeysIgnoringOrder": true,
+     "sameLinesIgnoringOrderAndFieldList": true
+    }
+   },
+   "manifest": {
+    "equalRaw": false,
+    "fieldsDiffer": {
+     "input.path": 1,
+     "input.sha256": 1,
+     "outputs[].sha256": 9,
+     "runId": 1
+    }
+   },
+   "missingInA": [],
+   "missingInB": [],
+   "otherFilesEqualRaw": {},
+   "totals": {
+    "fieldDifferences": {
+     "provenance.inputPath": 134920,
+     "provenance.runId": 134920,
+     "provenance.sourceVersion": 134920,
+     "runId": 125756
+    },
+    "filesCompared": 14,
+    "filesDifferentRaw": 9,
+    "filesEqualRaw": 5,
+    "filesMissing": 0,
+    "filesOrderSame": 14,
+    "linesA": 641631,
+    "linesB": 641631,
+    "linesDifferOutsideFieldList": 0,
+    "linesDifferentRaw": 134920,
+    "linesDifferentRawEqualParsed": 0,
+    "linesEqualRaw": 506711,
+    "runIdNotOwnRunDirectory": {
+     "a": 0,
+     "b": 0
+    }
+   }
+  },
+  "replay-1/replay-2": {
+   "files": {
+    "adjudication/adjudications.jsonl": {
+     "distinctValues": {
+      "provenance.inputPath": {
+       "a": 0,
+       "b": 0
+      },
+      "provenance.runId": {
+       "a": 0,
+       "b": 0
+      },
+      "provenance.sourceVersion": {
+       "a": 0,
+       "b": 0
+      },
+      "runId": {
+       "a": 0,
+       "b": 0
+      }
+     },
+     "equalRaw": true,
+     "fieldDifferences": {},
+     "fieldDifferencesOutsideFieldList": {},
+     "linesA": 0,
+     "linesB": 0,
+     "linesDifferOutsideFieldList": 0,
+     "linesDifferentRaw": 0,
+     "linesDifferentRawEqualParsed": 0,
+     "linesEqualRaw": 0,
+     "linesOnlyInA": 0,
+     "linesOnlyInB": 0,
+     "orderKey": [
+      "the line without the listed fields"
+     ],
+     "orderSame": true,
+     "runIdNotOwnRunDirectory": {
+      "a": 0,
+      "b": 0
+     },
+     "sameKeysIgnoringOrder": true,
+     "sameLinesIgnoringOrderAndFieldList": true
+    },
+    "decisions/task=RESEARCHER_IDENTITY/outcome=ACCEPTED/decisions.jsonl": {
+     "distinctValues": {
+      "provenance.inputPath": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.runId": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.sourceVersion": {
+       "a": 1,
+       "b": 1
+      },
+      "runId": {
+       "a": 1,
+       "b": 1
+      }
+     },
+     "equalRaw": false,
+     "fieldDifferences": {
+      "provenance.inputPath": 977,
+      "provenance.runId": 977,
+      "provenance.sourceVersion": 977,
+      "runId": 977
+     },
+     "fieldDifferencesOutsideFieldList": {},
+     "linesA": 977,
+     "linesB": 977,
+     "linesDifferOutsideFieldList": 0,
+     "linesDifferentRaw": 977,
+     "linesDifferentRawEqualParsed": 0,
+     "linesEqualRaw": 0,
+     "linesOnlyInA": 0,
+     "linesOnlyInB": 0,
+     "orderKey": [
+      "decisionId"
+     ],
+     "orderSame": true,
+     "runIdNotOwnRunDirectory": {
+      "a": 0,
+      "b": 0
+     },
+     "sameKeysIgnoringOrder": true,
+     "sameLinesIgnoringOrderAndFieldList": true
+    },
+    "decisions/task=RESEARCHER_IDENTITY/outcome=CONFLICT/decisions.jsonl": {
+     "distinctValues": {
+      "provenance.inputPath": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.runId": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.sourceVersion": {
+       "a": 1,
+       "b": 1
+      },
+      "runId": {
+       "a": 1,
+       "b": 1
+      }
+     },
+     "equalRaw": false,
+     "fieldDifferences": {
+      "provenance.inputPath": 1,
+      "provenance.runId": 1,
+      "provenance.sourceVersion": 1,
+      "runId": 1
+     },
+     "fieldDifferencesOutsideFieldList": {},
+     "linesA": 1,
+     "linesB": 1,
+     "linesDifferOutsideFieldList": 0,
+     "linesDifferentRaw": 1,
+     "linesDifferentRawEqualParsed": 0,
+     "linesEqualRaw": 0,
+     "linesOnlyInA": 0,
+     "linesOnlyInB": 0,
+     "orderKey": [
+      "decisionId"
+     ],
+     "orderSame": true,
+     "runIdNotOwnRunDirectory": {
+      "a": 0,
+      "b": 0
+     },
+     "sameKeysIgnoringOrder": true,
+     "sameLinesIgnoringOrderAndFieldList": true
+    },
+    "decisions/task=RESEARCHER_IDENTITY/outcome=REJECTED/decisions.jsonl": {
+     "distinctValues": {
+      "provenance.inputPath": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.runId": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.sourceVersion": {
+       "a": 1,
+       "b": 1
+      },
+      "runId": {
+       "a": 1,
+       "b": 1
+      }
+     },
+     "equalRaw": false,
+     "fieldDifferences": {
+      "provenance.inputPath": 166,
+      "provenance.runId": 166,
+      "provenance.sourceVersion": 166,
+      "runId": 166
+     },
+     "fieldDifferencesOutsideFieldList": {},
+     "linesA": 166,
+     "linesB": 166,
+     "linesDifferOutsideFieldList": 0,
+     "linesDifferentRaw": 166,
+     "linesDifferentRawEqualParsed": 0,
+     "linesEqualRaw": 0,
+     "linesOnlyInA": 0,
+     "linesOnlyInB": 0,
+     "orderKey": [
+      "decisionId"
+     ],
+     "orderSame": true,
+     "runIdNotOwnRunDirectory": {
+      "a": 0,
+      "b": 0
+     },
+     "sameKeysIgnoringOrder": true,
+     "sameLinesIgnoringOrderAndFieldList": true
+    },
+    "decisions/task=RESEARCHER_IDENTITY/outcome=UNRESOLVED/decisions.jsonl": {
+     "distinctValues": {
+      "provenance.inputPath": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.runId": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.sourceVersion": {
+       "a": 1,
+       "b": 1
+      },
+      "runId": {
+       "a": 1,
+       "b": 1
+      }
+     },
+     "equalRaw": false,
+     "fieldDifferences": {
+      "provenance.inputPath": 24612,
+      "provenance.runId": 24612,
+      "provenance.sourceVersion": 24612,
+      "runId": 24612
+     },
+     "fieldDifferencesOutsideFieldList": {},
+     "linesA": 24612,
+     "linesB": 24612,
+     "linesDifferOutsideFieldList": 0,
+     "linesDifferentRaw": 24612,
+     "linesDifferentRawEqualParsed": 0,
+     "linesEqualRaw": 0,
+     "linesOnlyInA": 0,
+     "linesOnlyInB": 0,
+     "orderKey": [
+      "decisionId"
+     ],
+     "orderSame": true,
+     "runIdNotOwnRunDirectory": {
+      "a": 0,
+      "b": 0
+     },
+     "sameKeysIgnoringOrder": true,
+     "sameLinesIgnoringOrderAndFieldList": true
+    },
+    "decisions/task=WORK/outcome=ACCEPTED/decisions.jsonl": {
+     "distinctValues": {
+      "provenance.inputPath": {
+       "a": 0,
+       "b": 0
+      },
+      "provenance.runId": {
+       "a": 0,
+       "b": 0
+      },
+      "provenance.sourceVersion": {
+       "a": 0,
+       "b": 0
+      },
+      "runId": {
+       "a": 0,
+       "b": 0
+      }
+     },
+     "equalRaw": true,
+     "fieldDifferences": {},
+     "fieldDifferencesOutsideFieldList": {},
+     "linesA": 0,
+     "linesB": 0,
+     "linesDifferOutsideFieldList": 0,
+     "linesDifferentRaw": 0,
+     "linesDifferentRawEqualParsed": 0,
+     "linesEqualRaw": 0,
+     "linesOnlyInA": 0,
+     "linesOnlyInB": 0,
+     "orderKey": [
+      "decisionId"
+     ],
+     "orderSame": true,
+     "runIdNotOwnRunDirectory": {
+      "a": 0,
+      "b": 0
+     },
+     "sameKeysIgnoringOrder": true,
+     "sameLinesIgnoringOrderAndFieldList": true
+    },
+    "decisions/task=WORK/outcome=CONFLICT/decisions.jsonl": {
+     "distinctValues": {
+      "provenance.inputPath": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.runId": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.sourceVersion": {
+       "a": 1,
+       "b": 1
+      },
+      "runId": {
+       "a": 1,
+       "b": 1
+      }
+     },
+     "equalRaw": false,
+     "fieldDifferences": {
+      "provenance.inputPath": 88806,
+      "provenance.runId": 88806,
+      "provenance.sourceVersion": 88806,
+      "runId": 88806
+     },
+     "fieldDifferencesOutsideFieldList": {},
+     "linesA": 88806,
+     "linesB": 88806,
+     "linesDifferOutsideFieldList": 0,
+     "linesDifferentRaw": 88806,
+     "linesDifferentRawEqualParsed": 0,
+     "linesEqualRaw": 0,
+     "linesOnlyInA": 0,
+     "linesOnlyInB": 0,
+     "orderKey": [
+      "decisionId"
+     ],
+     "orderSame": true,
+     "runIdNotOwnRunDirectory": {
+      "a": 0,
+      "b": 0
+     },
+     "sameKeysIgnoringOrder": true,
+     "sameLinesIgnoringOrderAndFieldList": true
+    },
+    "decisions/task=WORK/outcome=REJECTED/decisions.jsonl": {
+     "distinctValues": {
+      "provenance.inputPath": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.runId": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.sourceVersion": {
+       "a": 1,
+       "b": 1
+      },
+      "runId": {
+       "a": 1,
+       "b": 1
+      }
+     },
+     "equalRaw": false,
+     "fieldDifferences": {
+      "provenance.inputPath": 11013,
+      "provenance.runId": 11013,
+      "provenance.sourceVersion": 11013,
+      "runId": 11013
+     },
+     "fieldDifferencesOutsideFieldList": {},
+     "linesA": 11013,
+     "linesB": 11013,
+     "linesDifferOutsideFieldList": 0,
+     "linesDifferentRaw": 11013,
+     "linesDifferentRawEqualParsed": 0,
+     "linesEqualRaw": 0,
+     "linesOnlyInA": 0,
+     "linesOnlyInB": 0,
+     "orderKey": [
+      "decisionId"
+     ],
+     "orderSame": true,
+     "runIdNotOwnRunDirectory": {
+      "a": 0,
+      "b": 0
+     },
+     "sameKeysIgnoringOrder": true,
+     "sameLinesIgnoringOrderAndFieldList": true
+    },
+    "decisions/task=WORK/outcome=UNRESOLVED/decisions.jsonl": {
+     "distinctValues": {
+      "provenance.inputPath": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.runId": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.sourceVersion": {
+       "a": 1,
+       "b": 1
+      },
+      "runId": {
+       "a": 1,
+       "b": 1
+      }
+     },
+     "equalRaw": false,
+     "fieldDifferences": {
+      "provenance.inputPath": 181,
+      "provenance.runId": 181,
+      "provenance.sourceVersion": 181,
+      "runId": 181
+     },
+     "fieldDifferencesOutsideFieldList": {},
+     "linesA": 181,
+     "linesB": 181,
+     "linesDifferOutsideFieldList": 0,
+     "linesDifferentRaw": 181,
+     "linesDifferentRawEqualParsed": 0,
+     "linesEqualRaw": 0,
+     "linesOnlyInA": 0,
+     "linesOnlyInB": 0,
+     "orderKey": [
+      "decisionId"
+     ],
+     "orderSame": true,
+     "runIdNotOwnRunDirectory": {
+      "a": 0,
+      "b": 0
+     },
+     "sameKeysIgnoringOrder": true,
+     "sameLinesIgnoringOrderAndFieldList": true
+    },
+    "invalid/invalid-input.jsonl": {
+     "distinctValues": {
+      "provenance.inputPath": {
+       "a": 0,
+       "b": 0
+      },
+      "provenance.runId": {
+       "a": 0,
+       "b": 0
+      },
+      "provenance.sourceVersion": {
+       "a": 0,
+       "b": 0
+      },
+      "runId": {
+       "a": 0,
+       "b": 0
+      }
+     },
+     "equalRaw": true,
+     "fieldDifferences": {},
+     "fieldDifferencesOutsideFieldList": {},
+     "linesA": 27148,
+     "linesB": 27148,
+     "linesDifferOutsideFieldList": 0,
+     "linesDifferentRaw": 0,
+     "linesDifferentRawEqualParsed": 0,
+     "linesEqualRaw": 27148,
+     "linesOnlyInA": 0,
+     "linesOnlyInB": 0,
+     "orderKey": [
+      "file",
+      "line",
+      "pairId"
+     ],
+     "orderSame": true,
+     "runIdNotOwnRunDirectory": {
+      "a": 0,
+      "b": 0
+     },
+     "sameKeysIgnoringOrder": true,
+     "sameLinesIgnoringOrderAndFieldList": true
+    },
+    "links/task=RESEARCHER_IDENTITY/canonical-links.jsonl": {
+     "distinctValues": {
+      "provenance.inputPath": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.runId": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.sourceVersion": {
+       "a": 1,
+       "b": 1
+      },
+      "runId": {
+       "a": 0,
+       "b": 0
+      }
+     },
+     "equalRaw": false,
+     "fieldDifferences": {
+      "provenance.inputPath": 7386,
+      "provenance.runId": 7386,
+      "provenance.sourceVersion": 7386
+     },
+     "fieldDifferencesOutsideFieldList": {},
+     "linesA": 7386,
+     "linesB": 7386,
+     "linesDifferOutsideFieldList": 0,
+     "linesDifferentRaw": 7386,
+     "linesDifferentRawEqualParsed": 0,
+     "linesEqualRaw": 0,
+     "linesOnlyInA": 0,
+     "linesOnlyInB": 0,
+     "orderKey": [
+      "linkId"
+     ],
+     "orderSame": true,
+     "runIdNotOwnRunDirectory": {
+      "a": 0,
+      "b": 0
+     },
+     "sameKeysIgnoringOrder": true,
+     "sameLinesIgnoringOrderAndFieldList": true
+    },
+    "links/task=WORK/canonical-links.jsonl": {
+     "distinctValues": {
+      "provenance.inputPath": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.runId": {
+       "a": 1,
+       "b": 1
+      },
+      "provenance.sourceVersion": {
+       "a": 1,
+       "b": 1
+      },
+      "runId": {
+       "a": 0,
+       "b": 0
+      }
+     },
+     "equalRaw": false,
+     "fieldDifferences": {
+      "provenance.inputPath": 1778,
+      "provenance.runId": 1778,
+      "provenance.sourceVersion": 1778
+     },
+     "fieldDifferencesOutsideFieldList": {},
+     "linesA": 1778,
+     "linesB": 1778,
+     "linesDifferOutsideFieldList": 0,
+     "linesDifferentRaw": 1778,
+     "linesDifferentRawEqualParsed": 0,
+     "linesEqualRaw": 0,
+     "linesOnlyInA": 0,
+     "linesOnlyInB": 0,
+     "orderKey": [
+      "linkId"
+     ],
+     "orderSame": true,
+     "runIdNotOwnRunDirectory": {
+      "a": 0,
+      "b": 0
+     },
+     "sameKeysIgnoringOrder": true,
+     "sameLinesIgnoringOrderAndFieldList": true
+    },
+    "overflow/overflow-input.jsonl": {
+     "distinctValues": {
+      "provenance.inputPath": {
+       "a": 0,
+       "b": 0
+      },
+      "provenance.runId": {
+       "a": 0,
+       "b": 0
+      },
+      "provenance.sourceVersion": {
+       "a": 0,
+       "b": 0
+      },
+      "runId": {
+       "a": 0,
+       "b": 0
+      }
+     },
+     "equalRaw": true,
+     "fieldDifferences": {},
+     "fieldDifferencesOutsideFieldList": {},
+     "linesA": 365963,
+     "linesB": 365963,
+     "linesDifferOutsideFieldList": 0,
+     "linesDifferentRaw": 0,
+     "linesDifferentRawEqualParsed": 0,
+     "linesEqualRaw": 365963,
+     "linesOnlyInA": 0,
+     "linesOnlyInB": 0,
+     "orderKey": [
+      "task",
+      "pairId"
+     ],
+     "orderSame": true,
+     "runIdNotOwnRunDirectory": {
+      "a": 0,
+      "b": 0
+     },
+     "sameKeysIgnoringOrder": true,
+     "sameLinesIgnoringOrderAndFieldList": true
+    },
+    "review/resolution-review-queue.jsonl": {
+     "distinctValues": {
+      "provenance.inputPath": {
+       "a": 0,
+       "b": 0
+      },
+      "provenance.runId": {
+       "a": 0,
+       "b": 0
+      },
+      "provenance.sourceVersion": {
+       "a": 0,
+       "b": 0
+      },
+      "runId": {
+       "a": 0,
+       "b": 0
+      }
+     },
+     "equalRaw": true,
+     "fieldDifferences": {},
+     "fieldDifferencesOutsideFieldList": {},
+     "linesA": 113600,
+     "linesB": 113600,
+     "linesDifferOutsideFieldList": 0,
+     "linesDifferentRaw": 0,
+     "linesDifferentRawEqualParsed": 0,
+     "linesEqualRaw": 113600,
+     "linesOnlyInA": 0,
+     "linesOnlyInB": 0,
+     "orderKey": [
+      "reviewItemId"
+     ],
+     "orderSame": true,
+     "runIdNotOwnRunDirectory": {
+      "a": 0,
+      "b": 0
+     },
+     "sameKeysIgnoringOrder": true,
+     "sameLinesIgnoringOrderAndFieldList": true
+    }
+   },
+   "manifest": {
+    "equalRaw": false,
+    "fieldsDiffer": {
+     "input.path": 1,
+     "input.sha256": 1,
+     "outputs[].sha256": 9,
+     "runId": 1
+    }
+   },
+   "missingInA": [],
+   "missingInB": [],
+   "otherFilesEqualRaw": {},
+   "totals": {
+    "fieldDifferences": {
+     "provenance.inputPath": 134920,
+     "provenance.runId": 134920,
+     "provenance.sourceVersion": 134920,
+     "runId": 125756
+    },
+    "filesCompared": 14,
+    "filesDifferentRaw": 9,
+    "filesEqualRaw": 5,
+    "filesMissing": 0,
+    "filesOrderSame": 14,
+    "linesA": 641631,
+    "linesB": 641631,
+    "linesDifferOutsideFieldList": 0,
+    "linesDifferentRaw": 134920,
+    "linesDifferentRawEqualParsed": 0,
+    "linesEqualRaw": 506711,
+    "runIdNotOwnRunDirectory": {
+     "a": 0,
+     "b": 0
+    }
+   }
+  }
+ },
+ "postHoc": true,
+ "rule": "p16-er-fields/1",
+ "values": "field names and counts only; no field value is written",
+ "workOrder": "P16-WO-03c"
+}

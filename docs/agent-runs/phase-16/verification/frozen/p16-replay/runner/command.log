@@ -1,0 +1,9 @@
+::step:: replay-1 (2026-11-24T16:58:46Z)
+::ok:: replay-1
+::step:: determinism-replay-1 (2026-11-24T17:01:12Z)
+::ok:: determinism-replay-1
+::step:: replay-2 (2026-11-24T17:01:20Z)
+::ok:: replay-2
+::step:: determinism-replay-2 (2026-11-24T17:03:53Z)
+::ok:: determinism-replay-2
+::done:: p16-replay SUCCEEDED; target/experiments/p16-replay/raw-run-01

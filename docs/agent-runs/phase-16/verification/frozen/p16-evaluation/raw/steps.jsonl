@@ -1,0 +1,14 @@
+{"step":"verify-inputs","startedAtUtc":"2026-11-24T15:02:59Z","endedAtUtc":"2026-11-24T15:02:59Z","exit":0}
+{"step":"suite-run-01","startedAtUtc":"2026-11-24T15:02:59Z","endedAtUtc":"2026-11-24T15:03:28Z","exit":0}
+{"step":"suite-run-02","startedAtUtc":"2026-11-24T15:03:28Z","endedAtUtc":"2026-11-24T15:03:58Z","exit":0}
+{"step":"suite-rerun-compare","startedAtUtc":"2026-11-24T15:03:58Z","endedAtUtc":"2026-11-24T15:03:58Z","exit":0}
+{"step":"replay-1","startedAtUtc":"2026-11-24T15:03:58Z","endedAtUtc":"2026-11-24T15:05:19Z","exit":1}
+{"step":"determinism-replay-1","startedAtUtc":"2026-11-24T15:05:19Z","endedAtUtc":"2026-11-24T15:05:24Z","exit":0}
+{"step":"replay-2","startedAtUtc":"2026-11-24T15:05:24Z","endedAtUtc":"2026-11-24T15:06:41Z","exit":1}
+{"step":"determinism-replay-2","startedAtUtc":"2026-11-24T15:06:41Z","endedAtUtc":"2026-11-24T15:06:46Z","exit":0}
+{"step":"derive-regenerate","startedAtUtc":"2026-11-24T15:06:46Z","endedAtUtc":"2026-11-24T15:06:49Z","exit":0}
+{"step":"derive-regenerated-compare","startedAtUtc":"2026-11-24T15:06:49Z","endedAtUtc":"2026-11-24T15:06:49Z","exit":0}
+{"step":"fresh-clone","startedAtUtc":"2026-11-24T15:06:49Z","endedAtUtc":"2026-11-24T15:06:52Z","exit":0}
+{"step":"fresh-clone-checkout","startedAtUtc":"2026-11-24T15:06:52Z","endedAtUtc":"2026-11-24T15:06:52Z","exit":0}
+{"step":"fresh-clone-sbt-clean-check","startedAtUtc":"2026-11-24T15:06:52Z","endedAtUtc":"2026-11-24T15:35:34Z","exit":0}
+{"step":"fresh-clone-check-sh","startedAtUtc":"2026-11-24T15:35:34Z","endedAtUtc":"2026-11-24T16:07:07Z","exit":0}

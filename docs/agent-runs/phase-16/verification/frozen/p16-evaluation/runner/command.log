@@ -1,0 +1,29 @@
+::step:: verify-inputs (2026-11-24T15:02:59Z)
+::ok:: verify-inputs
+::step:: suite-run-01 (2026-11-24T15:02:59Z)
+::ok:: suite-run-01
+::step:: suite-run-02 (2026-11-24T15:03:28Z)
+::ok:: suite-run-02
+::step:: suite-rerun-compare (2026-11-24T15:03:58Z)
+::ok:: suite-rerun-compare
+::step:: replay-1 (2026-11-24T15:03:58Z)
+::fail:: replay-1 exit 1
+::step:: determinism-replay-1 (2026-11-24T15:05:19Z)
+::ok:: determinism-replay-1
+::step:: replay-2 (2026-11-24T15:05:24Z)
+::fail:: replay-2 exit 1
+::step:: determinism-replay-2 (2026-11-24T15:06:41Z)
+::ok:: determinism-replay-2
+::step:: derive-regenerate (2026-11-24T15:06:46Z)
+::ok:: derive-regenerate
+::step:: derive-regenerated-compare (2026-11-24T15:06:49Z)
+::ok:: derive-regenerated-compare
+::step:: fresh-clone (2026-11-24T15:06:49Z)
+::ok:: fresh-clone
+::step:: fresh-clone-checkout (2026-11-24T15:06:52Z)
+::ok:: fresh-clone-checkout
+::step:: fresh-clone-sbt-clean-check (2026-11-24T15:06:52Z)
+::ok:: fresh-clone-sbt-clean-check
+::step:: fresh-clone-check-sh (2026-11-24T15:35:34Z)
+::ok:: fresh-clone-check-sh
+::done:: p16-evaluation FAILED; target/experiments/p16-evaluation/raw-run-01

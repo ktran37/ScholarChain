@@ -1,0 +1,2613 @@
+{
+ "abstained": 21,
+ "abstention": {
+  "allLabelledIncludingExpectedAbstain": {
+   "denominator": 34,
+   "numerator": 13,
+   "value": 0.38235294117647056,
+   "wilson95": {
+    "lower": 0.239001833245089,
+    "upper": 0.5495898265556929
+   }
+  },
+  "byKind": {
+   "graph-style": {
+    "abstained": 3,
+    "questions": 24
+   },
+   "text-style": {
+    "abstained": 10,
+    "questions": 10
+   }
+  },
+  "correctAbstentions": {
+   "denominator": 8,
+   "numerator": 8,
+   "value": 1.0,
+   "wilson95": {
+    "lower": 0.6755924351161198,
+    "upper": 1.0
+   }
+  },
+  "expectedAbstainQuestions": {
+   "abstained": 10,
+   "ids": [
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "v01",
+    "v02",
+    "v03",
+    "v04",
+    "v05",
+    "v06"
+   ],
+   "questions": 10
+  },
+  "falseAbstentions": {
+   "denominator": 24,
+   "numerator": 3,
+   "value": 0.125,
+   "wilson95": {
+    "lower": 0.04344334080123444,
+    "upper": 0.31003881270500067
+   }
+  },
+  "falseAbstentionsRule": "headline: labelled graph-style questions whose expectedBehaviour does not say abstain (review B finding 4); the designed 'likely abstain' title questions are reported apart",
+  "labelledQuestions": 34,
+  "unsupportedDetail": [
+   {
+    "abstained": true,
+    "abstentionReason": "identity: 'Wolfgang Brusilovsky' is NOT_FOUND (no researcher in the graph matches the name)",
+    "correctAbstention": true,
+    "id": "u01",
+    "returnedVerified": 0,
+    "unsupportedType": "absent-person"
+   },
+   {
+    "abstained": true,
+    "abstentionReason": "insufficient evidence: no stored graph fact answers the question",
+    "correctAbstention": true,
+    "id": "u02",
+    "returnedVerified": 0,
+    "unsupportedType": "empty-window"
+   },
+   {
+    "abstained": true,
+    "abstentionReason": "planner: no allowlisted operation matches the question",
+    "correctAbstention": true,
+    "id": "u03",
+    "returnedVerified": 0,
+    "unsupportedType": "unsupported-attribute"
+   },
+   {
+    "abstained": true,
+    "abstentionReason": "identity: the planner did not read 'stop', and no researcher in the graph matches it; the question is not a who/which question over all researchers, so it is not answered as if the word named nobody (no researcher in the graph matches the name)",
+    "correctAbstention": true,
+    "id": "u04",
+    "returnedVerified": 0,
+    "unsupportedType": "false-premise"
+   },
+   {
+    "abstained": true,
+    "abstentionReason": "identity: 'Longin Shidahara' is NOT_FOUND (no researcher in the graph matches the name)",
+    "correctAbstention": true,
+    "id": "u05",
+    "returnedVerified": 0,
+    "unsupportedType": "absent-person"
+   },
+   {
+    "abstained": true,
+    "abstentionReason": "insufficient evidence: no stored graph fact answers the question",
+    "correctAbstention": true,
+    "id": "u06",
+    "returnedVerified": 0,
+    "unsupportedType": "empty-window"
+   },
+   {
+    "abstained": true,
+    "abstentionReason": "planner: no allowlisted operation matches the question",
+    "correctAbstention": true,
+    "id": "u07",
+    "returnedVerified": 0,
+    "unsupportedType": "unsupported-attribute"
+   },
+   {
+    "abstained": true,
+    "abstentionReason": "identity: the planner did not read 'stop', and no researcher in the graph matches it; the question is not a who/which question over all researchers, so it is not answered as if the word named nobody (no researcher in the graph matches the name)",
+    "correctAbstention": true,
+    "id": "u08",
+    "returnedVerified": 0,
+    "unsupportedType": "false-premise"
+   }
+  ],
+  "unsupportedQuestions": 8
+ },
+ "answered": 21,
+ "claimSupportReturned": {
+  "denominator": 53,
+  "numerator": 41,
+  "value": 0.7735849056603774,
+  "wilson95": {
+   "lower": 0.6447372974853895,
+   "upper": 0.8654536898972573
+  }
+ },
+ "claimSupportVerifier": {
+  "denominator": 60,
+  "numerator": 41,
+  "value": 0.6833333333333333,
+  "wilson95": {
+   "lower": 0.5576623297382323,
+   "upper": 0.7869413244763347
+  }
+ },
+ "coauthorEdgeValidity": {
+  "allInAnsweredBundles": {
+   "invalidEvidenceIds": [],
+   "items": 20,
+   "notInLocalGraph": 0,
+   "valid": {
+    "denominator": 20,
+    "numerator": 20,
+    "value": 1.0,
+    "wilson95": {
+     "lower": 0.8388748419471806,
+     "upper": 1.0
+    }
+   },
+   "withVerdict": 20
+  },
+  "citedByVerifiedClaims": {
+   "invalidEvidenceIds": [],
+   "items": 20,
+   "notInLocalGraph": 0,
+   "valid": {
+    "denominator": 20,
+    "numerator": 20,
+    "value": 1.0,
+    "wilson95": {
+     "lower": 0.8388748419471806,
+     "upper": 1.0
+    }
+   },
+   "withVerdict": 20
+  }
+ },
+ "contradictionRate": {
+  "denominator": 60,
+  "numerator": 0,
+  "value": 0.0,
+  "wilson95": {
+   "lower": 0.0,
+   "upper": 0.06017185214208986
+  }
+ },
+ "evidenceCheckRule": "p16-evidence-check/2",
+ "graphPathValidity": {
+  "allInAnsweredBundles": {
+   "invalidEvidenceIds": [],
+   "items": 8,
+   "notInLocalGraph": 0,
+   "valid": {
+    "denominator": 8,
+    "numerator": 8,
+    "value": 1.0,
+    "wilson95": {
+     "lower": 0.6755924351161198,
+     "upper": 1.0
+    }
+   },
+   "withVerdict": 8
+  },
+  "citedByVerifiedClaims": {
+   "invalidEvidenceIds": [],
+   "items": 5,
+   "notInLocalGraph": 0,
+   "valid": {
+    "denominator": 5,
+    "numerator": 5,
+    "value": 1.0,
+    "wilson95": {
+     "lower": 0.5655175352168251,
+     "upper": 1.0
+    }
+   },
+   "withVerdict": 5
+  }
+ },
+ "group": "4-answer-quality",
+ "humanRatingSheet": {
+  "file": "human-rating-sheet.csv",
+  "rows": 21,
+  "scale": "usefulness 1-5 and clarity 1-5, filled by the human; left empty by the suite"
+ },
+ "identifierAccuracy": {
+  "existInLocalGraph": {
+   "absentIds": [],
+   "absentLocally": 0,
+   "checked": 66,
+   "found": 66,
+   "foundOfCheckedExcludingAbsent": {
+    "denominator": 66,
+    "numerator": 66,
+    "value": 1.0,
+    "wilson95": {
+     "lower": 0.9449974429864586,
+     "upper": 0.9999999999999999
+    }
+   },
+   "rule": "researcher and coauthor-edge IDs absent from the local graph are counted apart (the 9 model-adjudicated pairs change researcher IDs locally), not as errors; a work ID not found is a miss (the local work table equals A3-r5's); review B finding 8",
+   "workIdsNotFound": []
+  },
+  "inCitedEvidence": {
+   "denominator": 69,
+   "numerator": 69,
+   "value": 1.0,
+   "wilson95": {
+    "lower": 0.9472627418109483,
+    "upper": 1.0
+   }
+  }
+ },
+ "llmJudge": "none (D5)",
+ "numericalAccuracy": {
+  "denominator": 144,
+  "numerator": 144,
+  "value": 1.0,
+  "wilson95": {
+   "lower": 0.9740163628569635,
+   "upper": 1.0
+  }
+ },
+ "perQuestion": [
+  {
+   "abstained": false,
+   "abstentionReason": null,
+   "claims": [
+    {
+     "claimId": "claim-2",
+     "identifiers": 2,
+     "identifiersInCitedEvidence": 2,
+     "identifiersNotFound": [],
+     "numbers": 5,
+     "numbersMatched": 5,
+     "numbersNotMatched": []
+    },
+    {
+     "claimId": "claim-3",
+     "identifiers": 1,
+     "identifiersInCitedEvidence": 1,
+     "identifiersNotFound": [],
+     "numbers": 5,
+     "numbersMatched": 5,
+     "numbersNotMatched": []
+    }
+   ],
+   "evidenceChecks": [
+    {
+     "checks": {
+      "edgeInLocalGraph": true,
+      "endpointsMatch": true,
+      "jointPublicationCountMatch": true,
+      "supportSetMatch": true,
+      "supportingWorkYearsInWindow": true,
+      "supportingWorksAuthoredByBoth": true,
+      "supportingWorksExist": true,
+      "windowMatch": true
+     },
+     "evidenceId": "ev-coauthor-edge-9888ff096966ea5d88acead4f45d5332",
+     "evidenceType": "COAUTHOR_EDGE",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "displayNameMatches": true,
+      "researcherInLocalGraph": true,
+      "topCoauthorsAdjacent": true
+     },
+     "evidenceId": "ev-identity-resolution-dc54b493963fbd6e5f201cf508850bfc",
+     "evidenceType": "IDENTITY_RESOLUTION",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "maximumTeamWorksAuthored": true,
+      "maximumTeamWorksExist": true,
+      "metricRecordMatchesLocal": true,
+      "researcherInLocalGraph": true
+     },
+     "evidenceId": "ev-metric-record-03f0e0cf22e28c2d5ac91a80d0b0c48f",
+     "evidenceType": "METRIC_RECORD",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    }
+   ],
+   "evidenceItems": 3,
+   "expectedAbstain": false,
+   "form": "coauthors",
+   "id": "c01",
+   "kind": "graph-style",
+   "returnedClaims": 3,
+   "returnedVerified": 2,
+   "verifierClaims": 3,
+   "verifierStatuses": [
+    "UNSUPPORTED",
+    "VERIFIED"
+   ]
+  },
+  {
+   "abstained": false,
+   "abstentionReason": null,
+   "claims": [
+    {
+     "claimId": "claim-1",
+     "identifiers": 2,
+     "identifiersInCitedEvidence": 2,
+     "identifiersNotFound": [],
+     "numbers": 6,
+     "numbersMatched": 6,
+     "numbersNotMatched": []
+    },
+    {
+     "claimId": "claim-2",
+     "identifiers": 2,
+     "identifiersInCitedEvidence": 2,
+     "identifiersNotFound": [],
+     "numbers": 3,
+     "numbersMatched": 3,
+     "numbersNotMatched": []
+    },
+    {
+     "claimId": "claim-3",
+     "identifiers": 2,
+     "identifiersInCitedEvidence": 2,
+     "identifiersNotFound": [],
+     "numbers": 3,
+     "numbersMatched": 3,
+     "numbersNotMatched": []
+    }
+   ],
+   "evidenceChecks": [
+    {
+     "checks": {
+      "distanceEqualsHops": true,
+      "hopChainContinuous": true,
+      "hopEndpointsMatch": true,
+      "hopSupportingWorksValid": true,
+      "hopWindowsMatch": true,
+      "hopsInLocalGraph": true
+     },
+     "evidenceId": "ev-graph-path-c3be2a28aaae922852ad255d03c2b44e",
+     "evidenceType": "GRAPH_PATH",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "displayNameMatches": true,
+      "researcherInLocalGraph": true,
+      "topCoauthorsAdjacent": true
+     },
+     "evidenceId": "ev-identity-resolution-7e78708c47c6b8e80917aefe880c77d0",
+     "evidenceType": "IDENTITY_RESOLUTION",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "displayNameMatches": true,
+      "researcherInLocalGraph": true,
+      "topCoauthorsAdjacent": true
+     },
+     "evidenceId": "ev-identity-resolution-dc54b493963fbd6e5f201cf508850bfc",
+     "evidenceType": "IDENTITY_RESOLUTION",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "maximumTeamWorksAuthored": true,
+      "maximumTeamWorksExist": true,
+      "metricRecordMatchesLocal": true,
+      "researcherInLocalGraph": true
+     },
+     "evidenceId": "ev-metric-record-03f0e0cf22e28c2d5ac91a80d0b0c48f",
+     "evidenceType": "METRIC_RECORD",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "maximumTeamWorksAuthored": true,
+      "maximumTeamWorksExist": true,
+      "metricRecordMatchesLocal": true,
+      "researcherInLocalGraph": true
+     },
+     "evidenceId": "ev-metric-record-4a17afb8368cdae1b53f25ed62d72ff6",
+     "evidenceType": "METRIC_RECORD",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    }
+   ],
+   "evidenceItems": 5,
+   "expectedAbstain": false,
+   "form": "connection",
+   "id": "c02",
+   "kind": "graph-style",
+   "returnedClaims": 3,
+   "returnedVerified": 3,
+   "verifierClaims": 3,
+   "verifierStatuses": [
+    "VERIFIED"
+   ]
+  },
+  {
+   "abstained": false,
+   "abstentionReason": null,
+   "claims": [
+    {
+     "claimId": "claim-1",
+     "identifiers": 1,
+     "identifiersInCitedEvidence": 1,
+     "identifiersNotFound": [],
+     "numbers": 0,
+     "numbersMatched": 0,
+     "numbersNotMatched": []
+    },
+    {
+     "claimId": "claim-2",
+     "identifiers": 2,
+     "identifiersInCitedEvidence": 2,
+     "identifiersNotFound": [],
+     "numbers": 5,
+     "numbersMatched": 5,
+     "numbersNotMatched": []
+    }
+   ],
+   "evidenceChecks": [
+    {
+     "checks": {
+      "edgeInLocalGraph": true,
+      "endpointsMatch": true,
+      "jointPublicationCountMatch": true,
+      "supportSetMatch": true,
+      "supportingWorkYearsInWindow": true,
+      "supportingWorksAuthoredByBoth": true,
+      "supportingWorksExist": true,
+      "windowMatch": true
+     },
+     "evidenceId": "ev-coauthor-edge-119491171b54d3ff4ea76a3e338c8382",
+     "evidenceType": "COAUTHOR_EDGE",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "displayNameMatches": true,
+      "researcherInLocalGraph": true,
+      "topCoauthorsAdjacent": true
+     },
+     "evidenceId": "ev-identity-resolution-758b004617568aa266d0236966228f9a",
+     "evidenceType": "IDENTITY_RESOLUTION",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "maximumTeamWorksAuthored": true,
+      "maximumTeamWorksExist": true,
+      "metricRecordMatchesLocal": true,
+      "researcherInLocalGraph": true
+     },
+     "evidenceId": "ev-metric-record-bb57ff63d7e96e2513511e0f7201d64e",
+     "evidenceType": "METRIC_RECORD",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    }
+   ],
+   "evidenceItems": 3,
+   "expectedAbstain": false,
+   "form": "coauthors",
+   "id": "g01",
+   "kind": "graph-style",
+   "returnedClaims": 2,
+   "returnedVerified": 2,
+   "verifierClaims": 2,
+   "verifierStatuses": [
+    "VERIFIED"
+   ]
+  },
+  {
+   "abstained": false,
+   "abstentionReason": null,
+   "claims": [
+    {
+     "claimId": "claim-2",
+     "identifiers": 2,
+     "identifiersInCitedEvidence": 2,
+     "identifiersNotFound": [],
+     "numbers": 5,
+     "numbersMatched": 5,
+     "numbersNotMatched": []
+    }
+   ],
+   "evidenceChecks": [
+    {
+     "checks": {
+      "edgeInLocalGraph": true,
+      "endpointsMatch": true,
+      "jointPublicationCountMatch": true,
+      "supportSetMatch": true,
+      "supportingWorkYearsInWindow": true,
+      "supportingWorksAuthoredByBoth": true,
+      "supportingWorksExist": true,
+      "windowMatch": true
+     },
+     "evidenceId": "ev-coauthor-edge-b83cef11d79632de8dc5114ec238a2e5",
+     "evidenceType": "COAUTHOR_EDGE",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "displayNameMatches": true,
+      "researcherInLocalGraph": true,
+      "topCoauthorsAdjacent": true
+     },
+     "evidenceId": "ev-identity-resolution-d3ae87fe0d7f32951b9613d8103ea4b7",
+     "evidenceType": "IDENTITY_RESOLUTION",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "maximumTeamWorksAuthored": true,
+      "maximumTeamWorksExist": true,
+      "metricRecordMatchesLocal": true,
+      "researcherInLocalGraph": true
+     },
+     "evidenceId": "ev-metric-record-55bf5066e5ca6699645bb334488707ac",
+     "evidenceType": "METRIC_RECORD",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    }
+   ],
+   "evidenceItems": 3,
+   "expectedAbstain": false,
+   "form": "coauthors",
+   "id": "g02",
+   "kind": "graph-style",
+   "returnedClaims": 2,
+   "returnedVerified": 1,
+   "verifierClaims": 2,
+   "verifierStatuses": [
+    "UNSUPPORTED",
+    "VERIFIED"
+   ]
+  },
+  {
+   "abstained": true,
+   "abstentionReason": "no claim of the answer is supported by the evidence bundle",
+   "claims": [],
+   "evidenceChecks": [],
+   "evidenceItems": 3,
+   "expectedAbstain": false,
+   "form": "coauthors",
+   "id": "g03",
+   "kind": "graph-style",
+   "returnedClaims": 0,
+   "returnedVerified": 0,
+   "verifierClaims": 2,
+   "verifierStatuses": [
+    "UNSUPPORTED"
+   ]
+  },
+  {
+   "abstained": false,
+   "abstentionReason": null,
+   "claims": [
+    {
+     "claimId": "claim-2",
+     "identifiers": 2,
+     "identifiersInCitedEvidence": 2,
+     "identifiersNotFound": [],
+     "numbers": 5,
+     "numbersMatched": 5,
+     "numbersNotMatched": []
+    }
+   ],
+   "evidenceChecks": [
+    {
+     "checks": {
+      "edgeInLocalGraph": true,
+      "endpointsMatch": true,
+      "jointPublicationCountMatch": true,
+      "supportSetMatch": true,
+      "supportingWorkYearsInWindow": true,
+      "supportingWorksAuthoredByBoth": true,
+      "supportingWorksExist": true,
+      "windowMatch": true
+     },
+     "evidenceId": "ev-coauthor-edge-845e47fe6b3881c6b77ca111165b1eae",
+     "evidenceType": "COAUTHOR_EDGE",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "displayNameMatches": true,
+      "researcherInLocalGraph": true,
+      "topCoauthorsAdjacent": true
+     },
+     "evidenceId": "ev-identity-resolution-303d61bdeac174273c242786ae8188ab",
+     "evidenceType": "IDENTITY_RESOLUTION",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "maximumTeamWorksAuthored": true,
+      "maximumTeamWorksExist": true,
+      "metricRecordMatchesLocal": true,
+      "researcherInLocalGraph": true
+     },
+     "evidenceId": "ev-metric-record-395ab3b60a492ff9fcc602cd8c715daf",
+     "evidenceType": "METRIC_RECORD",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "summaryInLocalRun": true
+     },
+     "evidenceId": "ev-profile-summary-0ffd97ffd92fd4ce07ab1cd6db80ff69",
+     "evidenceType": "PROFILE_SUMMARY",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    }
+   ],
+   "evidenceItems": 4,
+   "expectedAbstain": false,
+   "form": "coauthors",
+   "id": "g04",
+   "kind": "graph-style",
+   "returnedClaims": 2,
+   "returnedVerified": 1,
+   "verifierClaims": 2,
+   "verifierStatuses": [
+    "UNSUPPORTED",
+    "VERIFIED"
+   ]
+  },
+  {
+   "abstained": false,
+   "abstentionReason": null,
+   "claims": [
+    {
+     "claimId": "claim-2",
+     "identifiers": 2,
+     "identifiersInCitedEvidence": 2,
+     "identifiersNotFound": [],
+     "numbers": 5,
+     "numbersMatched": 5,
+     "numbersNotMatched": []
+    }
+   ],
+   "evidenceChecks": [
+    {
+     "checks": {
+      "edgeInLocalGraph": true,
+      "endpointsMatch": true,
+      "jointPublicationCountMatch": true,
+      "supportSetMatch": true,
+      "supportingWorkYearsInWindow": true,
+      "supportingWorksAuthoredByBoth": true,
+      "supportingWorksExist": true,
+      "windowMatch": true
+     },
+     "evidenceId": "ev-coauthor-edge-881a93c531c4ecd301211a0aa9fa248e",
+     "evidenceType": "COAUTHOR_EDGE",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "displayNameMatches": true,
+      "researcherInLocalGraph": true,
+      "topCoauthorsAdjacent": true
+     },
+     "evidenceId": "ev-identity-resolution-43dcf1ae275da811ce24a12946086204",
+     "evidenceType": "IDENTITY_RESOLUTION",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "maximumTeamWorksAuthored": true,
+      "maximumTeamWorksExist": true,
+      "metricRecordMatchesLocal": true,
+      "researcherInLocalGraph": true
+     },
+     "evidenceId": "ev-metric-record-2c2ce8b4a24224b9fb22c80a540d93a7",
+     "evidenceType": "METRIC_RECORD",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    }
+   ],
+   "evidenceItems": 3,
+   "expectedAbstain": false,
+   "form": "coauthors",
+   "id": "g05",
+   "kind": "graph-style",
+   "returnedClaims": 2,
+   "returnedVerified": 1,
+   "verifierClaims": 2,
+   "verifierStatuses": [
+    "UNSUPPORTED",
+    "VERIFIED"
+   ]
+  },
+  {
+   "abstained": false,
+   "abstentionReason": null,
+   "claims": [
+    {
+     "claimId": "claim-2",
+     "identifiers": 2,
+     "identifiersInCitedEvidence": 2,
+     "identifiersNotFound": [],
+     "numbers": 5,
+     "numbersMatched": 5,
+     "numbersNotMatched": []
+    }
+   ],
+   "evidenceChecks": [
+    {
+     "checks": {
+      "edgeInLocalGraph": true,
+      "endpointsMatch": true,
+      "jointPublicationCountMatch": true,
+      "supportSetMatch": true,
+      "supportingWorkYearsInWindow": true,
+      "supportingWorksAuthoredByBoth": true,
+      "supportingWorksExist": true,
+      "windowMatch": true
+     },
+     "evidenceId": "ev-coauthor-edge-b711b4ce8e78bdba222cd52f097de9eb",
+     "evidenceType": "COAUTHOR_EDGE",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "displayNameMatches": true,
+      "researcherInLocalGraph": true,
+      "topCoauthorsAdjacent": true
+     },
+     "evidenceId": "ev-identity-resolution-64b1c3af318a1c35a8dd9244c02c4c6a",
+     "evidenceType": "IDENTITY_RESOLUTION",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "maximumTeamWorksAuthored": true,
+      "maximumTeamWorksExist": true,
+      "metricRecordMatchesLocal": true,
+      "researcherInLocalGraph": true
+     },
+     "evidenceId": "ev-metric-record-82f79077546512664ea294df542b9502",
+     "evidenceType": "METRIC_RECORD",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    }
+   ],
+   "evidenceItems": 3,
+   "expectedAbstain": false,
+   "form": "coauthors",
+   "id": "g06",
+   "kind": "graph-style",
+   "returnedClaims": 2,
+   "returnedVerified": 1,
+   "verifierClaims": 2,
+   "verifierStatuses": [
+    "UNSUPPORTED",
+    "VERIFIED"
+   ]
+  },
+  {
+   "abstained": true,
+   "abstentionReason": "no claim of the answer is supported by the evidence bundle",
+   "claims": [],
+   "evidenceChecks": [],
+   "evidenceItems": 3,
+   "expectedAbstain": false,
+   "form": "coauthors",
+   "id": "g07",
+   "kind": "graph-style",
+   "returnedClaims": 0,
+   "returnedVerified": 0,
+   "verifierClaims": 2,
+   "verifierStatuses": [
+    "UNSUPPORTED"
+   ]
+  },
+  {
+   "abstained": false,
+   "abstentionReason": null,
+   "claims": [
+    {
+     "claimId": "claim-2",
+     "identifiers": 2,
+     "identifiersInCitedEvidence": 2,
+     "identifiersNotFound": [],
+     "numbers": 5,
+     "numbersMatched": 5,
+     "numbersNotMatched": []
+    },
+    {
+     "claimId": "claim-3",
+     "identifiers": 2,
+     "identifiersInCitedEvidence": 2,
+     "identifiersNotFound": [],
+     "numbers": 5,
+     "numbersMatched": 5,
+     "numbersNotMatched": []
+    }
+   ],
+   "evidenceChecks": [
+    {
+     "checks": {
+      "edgeInLocalGraph": true,
+      "endpointsMatch": true,
+      "jointPublicationCountMatch": true,
+      "supportSetMatch": true,
+      "supportingWorkYearsInWindow": true,
+      "supportingWorksAuthoredByBoth": true,
+      "supportingWorksExist": true,
+      "windowMatch": true
+     },
+     "evidenceId": "ev-coauthor-edge-e37accb21f985d734102b51600039124",
+     "evidenceType": "COAUTHOR_EDGE",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "edgeInLocalGraph": true,
+      "endpointsMatch": true,
+      "jointPublicationCountMatch": true,
+      "supportSetMatch": true,
+      "supportingWorkYearsInWindow": true,
+      "supportingWorksAuthoredByBoth": true,
+      "supportingWorksExist": true,
+      "windowMatch": true
+     },
+     "evidenceId": "ev-coauthor-edge-f23025637f8f6c0396b1349661895108",
+     "evidenceType": "COAUTHOR_EDGE",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "displayNameMatches": true,
+      "researcherInLocalGraph": true,
+      "topCoauthorsAdjacent": true
+     },
+     "evidenceId": "ev-identity-resolution-e6443a94e296603aa1261bd0fe85ac24",
+     "evidenceType": "IDENTITY_RESOLUTION",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "maximumTeamWorksAuthored": true,
+      "maximumTeamWorksExist": true,
+      "metricRecordMatchesLocal": true,
+      "researcherInLocalGraph": true
+     },
+     "evidenceId": "ev-metric-record-6f7c0058ee76bb46812d21c88f59afcd",
+     "evidenceType": "METRIC_RECORD",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    }
+   ],
+   "evidenceItems": 4,
+   "expectedAbstain": false,
+   "form": "coauthors",
+   "id": "g08",
+   "kind": "graph-style",
+   "returnedClaims": 3,
+   "returnedVerified": 2,
+   "verifierClaims": 3,
+   "verifierStatuses": [
+    "UNSUPPORTED",
+    "VERIFIED"
+   ]
+  },
+  {
+   "abstained": false,
+   "abstentionReason": null,
+   "claims": [
+    {
+     "claimId": "claim-2",
+     "identifiers": 2,
+     "identifiersInCitedEvidence": 2,
+     "identifiersNotFound": [],
+     "numbers": 5,
+     "numbersMatched": 5,
+     "numbersNotMatched": []
+    }
+   ],
+   "evidenceChecks": [
+    {
+     "checks": {
+      "edgeInLocalGraph": true,
+      "endpointsMatch": true,
+      "jointPublicationCountMatch": true,
+      "supportSetMatch": true,
+      "supportingWorkYearsInWindow": true,
+      "supportingWorksAuthoredByBoth": true,
+      "supportingWorksExist": true,
+      "windowMatch": true
+     },
+     "evidenceId": "ev-coauthor-edge-ed5d50f69e01ee2880e62e2b1211de8f",
+     "evidenceType": "COAUTHOR_EDGE",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "displayNameMatches": true,
+      "researcherInLocalGraph": true,
+      "topCoauthorsAdjacent": true
+     },
+     "evidenceId": "ev-identity-resolution-e93339fc77d970d0fa38cbfc86a8b712",
+     "evidenceType": "IDENTITY_RESOLUTION",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "maximumTeamWorksAuthored": true,
+      "maximumTeamWorksExist": true,
+      "metricRecordMatchesLocal": true,
+      "researcherInLocalGraph": true
+     },
+     "evidenceId": "ev-metric-record-4bbcc9cbdd9f7e8af77d946b0b932d25",
+     "evidenceType": "METRIC_RECORD",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    }
+   ],
+   "evidenceItems": 3,
+   "expectedAbstain": false,
+   "form": "coauthors",
+   "id": "g09",
+   "kind": "graph-style",
+   "returnedClaims": 2,
+   "returnedVerified": 1,
+   "verifierClaims": 2,
+   "verifierStatuses": [
+    "UNSUPPORTED",
+    "VERIFIED"
+   ]
+  },
+  {
+   "abstained": false,
+   "abstentionReason": null,
+   "claims": [
+    {
+     "claimId": "claim-2",
+     "identifiers": 2,
+     "identifiersInCitedEvidence": 2,
+     "identifiersNotFound": [],
+     "numbers": 5,
+     "numbersMatched": 5,
+     "numbersNotMatched": []
+    },
+    {
+     "claimId": "claim-3",
+     "identifiers": 2,
+     "identifiersInCitedEvidence": 2,
+     "identifiersNotFound": [],
+     "numbers": 5,
+     "numbersMatched": 5,
+     "numbersNotMatched": []
+    }
+   ],
+   "evidenceChecks": [
+    {
+     "checks": {
+      "edgeInLocalGraph": true,
+      "endpointsMatch": true,
+      "jointPublicationCountMatch": true,
+      "supportSetMatch": true,
+      "supportingWorkYearsInWindow": true,
+      "supportingWorksAuthoredByBoth": true,
+      "supportingWorksExist": true,
+      "windowMatch": true
+     },
+     "evidenceId": "ev-coauthor-edge-3cf63736bdeca714e09c3bb0ccc5f136",
+     "evidenceType": "COAUTHOR_EDGE",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "edgeInLocalGraph": true,
+      "endpointsMatch": true,
+      "jointPublicationCountMatch": true,
+      "supportSetMatch": true,
+      "supportingWorkYearsInWindow": true,
+      "supportingWorksAuthoredByBoth": true,
+      "supportingWorksExist": true,
+      "windowMatch": true
+     },
+     "evidenceId": "ev-coauthor-edge-41b271719f8c6f9bb61eecb1bf6e8915",
+     "evidenceType": "COAUTHOR_EDGE",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "displayNameMatches": true,
+      "researcherInLocalGraph": true,
+      "topCoauthorsAdjacent": true
+     },
+     "evidenceId": "ev-identity-resolution-153d70b570aee2b4f48bf8057c2a4b71",
+     "evidenceType": "IDENTITY_RESOLUTION",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "maximumTeamWorksAuthored": true,
+      "maximumTeamWorksExist": true,
+      "metricRecordMatchesLocal": true,
+      "researcherInLocalGraph": true
+     },
+     "evidenceId": "ev-metric-record-5a6629eef8fd1a1781d85617925ab428",
+     "evidenceType": "METRIC_RECORD",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    }
+   ],
+   "evidenceItems": 4,
+   "expectedAbstain": false,
+   "form": "coauthors",
+   "id": "g10",
+   "kind": "graph-style",
+   "returnedClaims": 3,
+   "returnedVerified": 2,
+   "verifierClaims": 3,
+   "verifierStatuses": [
+    "UNSUPPORTED",
+    "VERIFIED"
+   ]
+  },
+  {
+   "abstained": false,
+   "abstentionReason": null,
+   "claims": [
+    {
+     "claimId": "claim-1",
+     "identifiers": 1,
+     "identifiersInCitedEvidence": 1,
+     "identifiersNotFound": [],
+     "numbers": 0,
+     "numbersMatched": 0,
+     "numbersNotMatched": []
+    },
+    {
+     "claimId": "claim-2",
+     "identifiers": 2,
+     "identifiersInCitedEvidence": 2,
+     "identifiersNotFound": [],
+     "numbers": 5,
+     "numbersMatched": 5,
+     "numbersNotMatched": []
+    },
+    {
+     "claimId": "claim-3",
+     "identifiers": 2,
+     "identifiersInCitedEvidence": 2,
+     "identifiersNotFound": [],
+     "numbers": 5,
+     "numbersMatched": 5,
+     "numbersNotMatched": []
+    },
+    {
+     "claimId": "claim-4",
+     "identifiers": 2,
+     "identifiersInCitedEvidence": 2,
+     "identifiersNotFound": [],
+     "numbers": 5,
+     "numbersMatched": 5,
+     "numbersNotMatched": []
+    }
+   ],
+   "evidenceChecks": [
+    {
+     "checks": {
+      "edgeInLocalGraph": true,
+      "endpointsMatch": true,
+      "jointPublicationCountMatch": true,
+      "supportSetMatch": true,
+      "supportingWorkYearsInWindow": true,
+      "supportingWorksAuthoredByBoth": true,
+      "supportingWorksExist": true,
+      "windowMatch": true
+     },
+     "evidenceId": "ev-coauthor-edge-2b6f50f365e6f4ada24b8c981c935a7f",
+     "evidenceType": "COAUTHOR_EDGE",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "edgeInLocalGraph": true,
+      "endpointsMatch": true,
+      "jointPublicationCountMatch": true,
+      "supportSetMatch": true,
+      "supportingWorkYearsInWindow": true,
+      "supportingWorksAuthoredByBoth": true,
+      "supportingWorksExist": true,
+      "windowMatch": true
+     },
+     "evidenceId": "ev-coauthor-edge-5a01bb3728b06bb0ab5bc317464c36d9",
+     "evidenceType": "COAUTHOR_EDGE",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "edgeInLocalGraph": true,
+      "endpointsMatch": true,
+      "jointPublicationCountMatch": true,
+      "supportSetMatch": true,
+      "supportingWorkYearsInWindow": true,
+      "supportingWorksAuthoredByBoth": true,
+      "supportingWorksExist": true,
+      "windowMatch": true
+     },
+     "evidenceId": "ev-coauthor-edge-bc859b589761b2dc9017366f2b0fefb4",
+     "evidenceType": "COAUTHOR_EDGE",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "displayNameMatches": true,
+      "researcherInLocalGraph": true,
+      "topCoauthorsAdjacent": true
+     },
+     "evidenceId": "ev-identity-resolution-fe898acecec07296c2a0e46c4355a8f8",
+     "evidenceType": "IDENTITY_RESOLUTION",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "maximumTeamWorksAuthored": true,
+      "maximumTeamWorksExist": true,
+      "metricRecordMatchesLocal": true,
+      "researcherInLocalGraph": true
+     },
+     "evidenceId": "ev-metric-record-7c5d9b7883f3f1c0b8df84bbe1096975",
+     "evidenceType": "METRIC_RECORD",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    }
+   ],
+   "evidenceItems": 5,
+   "expectedAbstain": false,
+   "form": "coauthors",
+   "id": "g11",
+   "kind": "graph-style",
+   "returnedClaims": 4,
+   "returnedVerified": 4,
+   "verifierClaims": 4,
+   "verifierStatuses": [
+    "VERIFIED"
+   ]
+  },
+  {
+   "abstained": false,
+   "abstentionReason": null,
+   "claims": [
+    {
+     "claimId": "claim-2",
+     "identifiers": 2,
+     "identifiersInCitedEvidence": 2,
+     "identifiersNotFound": [],
+     "numbers": 5,
+     "numbersMatched": 5,
+     "numbersNotMatched": []
+    }
+   ],
+   "evidenceChecks": [
+    {
+     "checks": {
+      "edgeInLocalGraph": true,
+      "endpointsMatch": true,
+      "jointPublicationCountMatch": true,
+      "supportSetMatch": true,
+      "supportingWorkYearsInWindow": true,
+      "supportingWorksAuthoredByBoth": true,
+      "supportingWorksExist": true,
+      "windowMatch": true
+     },
+     "evidenceId": "ev-coauthor-edge-8903ec111be2e21e0463544840e9ecf7",
+     "evidenceType": "COAUTHOR_EDGE",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "displayNameMatches": true,
+      "researcherInLocalGraph": true,
+      "topCoauthorsAdjacent": true
+     },
+     "evidenceId": "ev-identity-resolution-4c86e875afd817d1b4de5a4aad09d622",
+     "evidenceType": "IDENTITY_RESOLUTION",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "maximumTeamWorksAuthored": true,
+      "maximumTeamWorksExist": true,
+      "metricRecordMatchesLocal": true,
+      "researcherInLocalGraph": true
+     },
+     "evidenceId": "ev-metric-record-11d39077b22620b28cfda69f492af49e",
+     "evidenceType": "METRIC_RECORD",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    }
+   ],
+   "evidenceItems": 3,
+   "expectedAbstain": false,
+   "form": "coauthors",
+   "id": "g12",
+   "kind": "graph-style",
+   "returnedClaims": 2,
+   "returnedVerified": 1,
+   "verifierClaims": 2,
+   "verifierStatuses": [
+    "UNSUPPORTED",
+    "VERIFIED"
+   ]
+  },
+  {
+   "abstained": false,
+   "abstentionReason": null,
+   "claims": [
+    {
+     "claimId": "claim-1",
+     "identifiers": 1,
+     "identifiersInCitedEvidence": 1,
+     "identifiersNotFound": [],
+     "numbers": 0,
+     "numbersMatched": 0,
+     "numbersNotMatched": []
+    },
+    {
+     "claimId": "claim-2",
+     "identifiers": 2,
+     "identifiersInCitedEvidence": 2,
+     "identifiersNotFound": [],
+     "numbers": 5,
+     "numbersMatched": 5,
+     "numbersNotMatched": []
+    },
+    {
+     "claimId": "claim-3",
+     "identifiers": 2,
+     "identifiersInCitedEvidence": 2,
+     "identifiersNotFound": [],
+     "numbers": 5,
+     "numbersMatched": 5,
+     "numbersNotMatched": []
+    },
+    {
+     "claimId": "claim-4",
+     "identifiers": 2,
+     "identifiersInCitedEvidence": 2,
+     "identifiersNotFound": [],
+     "numbers": 5,
+     "numbersMatched": 5,
+     "numbersNotMatched": []
+    }
+   ],
+   "evidenceChecks": [
+    {
+     "checks": {
+      "edgeInLocalGraph": true,
+      "endpointsMatch": true,
+      "jointPublicationCountMatch": true,
+      "supportSetMatch": true,
+      "supportingWorkYearsInWindow": true,
+      "supportingWorksAuthoredByBoth": true,
+      "supportingWorksExist": true,
+      "windowMatch": true
+     },
+     "evidenceId": "ev-coauthor-edge-585b8085fda8cdd6a6fd365a512e57aa",
+     "evidenceType": "COAUTHOR_EDGE",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "edgeInLocalGraph": true,
+      "endpointsMatch": true,
+      "jointPublicationCountMatch": true,
+      "supportSetMatch": true,
+      "supportingWorkYearsInWindow": true,
+      "supportingWorksAuthoredByBoth": true,
+      "supportingWorksExist": true,
+      "windowMatch": true
+     },
+     "evidenceId": "ev-coauthor-edge-59c5371fbb06663283a41d4496e1a898",
+     "evidenceType": "COAUTHOR_EDGE",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "edgeInLocalGraph": true,
+      "endpointsMatch": true,
+      "jointPublicationCountMatch": true,
+      "supportSetMatch": true,
+      "supportingWorkYearsInWindow": true,
+      "supportingWorksAuthoredByBoth": true,
+      "supportingWorksExist": true,
+      "windowMatch": true
+     },
+     "evidenceId": "ev-coauthor-edge-d870295dba2034466de40af721416440",
+     "evidenceType": "COAUTHOR_EDGE",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "displayNameMatches": true,
+      "researcherInLocalGraph": true,
+      "topCoauthorsAdjacent": true
+     },
+     "evidenceId": "ev-identity-resolution-a4c09bd469e1a49cfefa6da86b0c8c59",
+     "evidenceType": "IDENTITY_RESOLUTION",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "maximumTeamWorksAuthored": true,
+      "maximumTeamWorksExist": true,
+      "metricRecordMatchesLocal": true,
+      "researcherInLocalGraph": true
+     },
+     "evidenceId": "ev-metric-record-0c094ccce61c6bfcc314e8bed89dfe02",
+     "evidenceType": "METRIC_RECORD",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    }
+   ],
+   "evidenceItems": 5,
+   "expectedAbstain": false,
+   "form": "coauthors",
+   "id": "g13",
+   "kind": "graph-style",
+   "returnedClaims": 4,
+   "returnedVerified": 4,
+   "verifierClaims": 4,
+   "verifierStatuses": [
+    "VERIFIED"
+   ]
+  },
+  {
+   "abstained": false,
+   "abstentionReason": null,
+   "claims": [
+    {
+     "claimId": "claim-1",
+     "identifiers": 1,
+     "identifiersInCitedEvidence": 1,
+     "identifiersNotFound": [],
+     "numbers": 0,
+     "numbersMatched": 0,
+     "numbersNotMatched": []
+    },
+    {
+     "claimId": "claim-2",
+     "identifiers": 2,
+     "identifiersInCitedEvidence": 2,
+     "identifiersNotFound": [],
+     "numbers": 5,
+     "numbersMatched": 5,
+     "numbersNotMatched": []
+    },
+    {
+     "claimId": "claim-3",
+     "identifiers": 2,
+     "identifiersInCitedEvidence": 2,
+     "identifiersNotFound": [],
+     "numbers": 5,
+     "numbersMatched": 5,
+     "numbersNotMatched": []
+    }
+   ],
+   "evidenceChecks": [
+    {
+     "checks": {
+      "edgeInLocalGraph": true,
+      "endpointsMatch": true,
+      "jointPublicationCountMatch": true,
+      "supportSetMatch": true,
+      "supportingWorkYearsInWindow": true,
+      "supportingWorksAuthoredByBoth": true,
+      "supportingWorksExist": true,
+      "windowMatch": true
+     },
+     "evidenceId": "ev-coauthor-edge-349dec4d7af4b87c14212a35a39b064b",
+     "evidenceType": "COAUTHOR_EDGE",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "edgeInLocalGraph": true,
+      "endpointsMatch": true,
+      "jointPublicationCountMatch": true,
+      "supportSetMatch": true,
+      "supportingWorkYearsInWindow": true,
+      "supportingWorksAuthoredByBoth": true,
+      "supportingWorksExist": true,
+      "windowMatch": true
+     },
+     "evidenceId": "ev-coauthor-edge-e0dc22e727c2d5edb08057d30b034340",
+     "evidenceType": "COAUTHOR_EDGE",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "displayNameMatches": true,
+      "researcherInLocalGraph": true,
+      "topCoauthorsAdjacent": true
+     },
+     "evidenceId": "ev-identity-resolution-f28b37ec4f24f6e23e9fd4c9505b747c",
+     "evidenceType": "IDENTITY_RESOLUTION",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "maximumTeamWorksAuthored": true,
+      "maximumTeamWorksExist": true,
+      "metricRecordMatchesLocal": true,
+      "researcherInLocalGraph": true
+     },
+     "evidenceId": "ev-metric-record-cff54b2985b1751cddfd430846f26005",
+     "evidenceType": "METRIC_RECORD",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    }
+   ],
+   "evidenceItems": 4,
+   "expectedAbstain": false,
+   "form": "coauthors",
+   "id": "g14",
+   "kind": "graph-style",
+   "returnedClaims": 3,
+   "returnedVerified": 3,
+   "verifierClaims": 3,
+   "verifierStatuses": [
+    "VERIFIED"
+   ]
+  },
+  {
+   "abstained": false,
+   "abstentionReason": null,
+   "claims": [
+    {
+     "claimId": "claim-1",
+     "identifiers": 2,
+     "identifiersInCitedEvidence": 2,
+     "identifiersNotFound": [],
+     "numbers": 6,
+     "numbersMatched": 6,
+     "numbersNotMatched": []
+    }
+   ],
+   "evidenceChecks": [
+    {
+     "checks": {
+      "distanceEqualsHops": true,
+      "hopChainContinuous": true,
+      "hopEndpointsMatch": true,
+      "hopSupportingWorksValid": true,
+      "hopWindowsMatch": true,
+      "hopsInLocalGraph": true
+     },
+     "evidenceId": "ev-graph-path-5ff0860f677dd4212c386cc956c2e4f8",
+     "evidenceType": "GRAPH_PATH",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "displayNameMatches": true,
+      "researcherInLocalGraph": true,
+      "topCoauthorsAdjacent": true
+     },
+     "evidenceId": "ev-identity-resolution-2e795f0e64f0d9c468547010dae59137",
+     "evidenceType": "IDENTITY_RESOLUTION",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "displayNameMatches": true,
+      "researcherInLocalGraph": true,
+      "topCoauthorsAdjacent": true
+     },
+     "evidenceId": "ev-identity-resolution-52f0701a3c507453de818661b3e38164",
+     "evidenceType": "IDENTITY_RESOLUTION",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "maximumTeamWorksAuthored": true,
+      "maximumTeamWorksExist": true,
+      "metricRecordMatchesLocal": true,
+      "researcherInLocalGraph": true
+     },
+     "evidenceId": "ev-metric-record-19aa2729a2cdbcd429fd72ae6c27dc9d",
+     "evidenceType": "METRIC_RECORD",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "maximumTeamWorksAuthored": true,
+      "maximumTeamWorksExist": true,
+      "metricRecordMatchesLocal": true,
+      "researcherInLocalGraph": true
+     },
+     "evidenceId": "ev-metric-record-ad0b7e9a2d61c680e5b835fd64b37bf3",
+     "evidenceType": "METRIC_RECORD",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    }
+   ],
+   "evidenceItems": 5,
+   "expectedAbstain": false,
+   "form": "connection",
+   "id": "p01",
+   "kind": "graph-style",
+   "returnedClaims": 1,
+   "returnedVerified": 1,
+   "verifierClaims": 1,
+   "verifierStatuses": [
+    "VERIFIED"
+   ]
+  },
+  {
+   "abstained": false,
+   "abstentionReason": null,
+   "claims": [
+    {
+     "claimId": "claim-1",
+     "identifiers": 2,
+     "identifiersInCitedEvidence": 2,
+     "identifiersNotFound": [],
+     "numbers": 6,
+     "numbersMatched": 6,
+     "numbersNotMatched": []
+    }
+   ],
+   "evidenceChecks": [
+    {
+     "checks": {
+      "distanceEqualsHops": true,
+      "hopChainContinuous": true,
+      "hopEndpointsMatch": true,
+      "hopSupportingWorksValid": true,
+      "hopWindowsMatch": true,
+      "hopsInLocalGraph": true
+     },
+     "evidenceId": "ev-graph-path-bff3665c2cbbfd0abc3640cd5ef5457e",
+     "evidenceType": "GRAPH_PATH",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "displayNameMatches": true,
+      "researcherInLocalGraph": true,
+      "topCoauthorsAdjacent": true
+     },
+     "evidenceId": "ev-identity-resolution-038fcda890a2e8c1151a1bcbe107a4fd",
+     "evidenceType": "IDENTITY_RESOLUTION",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "displayNameMatches": true,
+      "researcherInLocalGraph": true,
+      "topCoauthorsAdjacent": true
+     },
+     "evidenceId": "ev-identity-resolution-67645d4d45d9005dab9ad931c893a234",
+     "evidenceType": "IDENTITY_RESOLUTION",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "maximumTeamWorksAuthored": true,
+      "maximumTeamWorksExist": true,
+      "metricRecordMatchesLocal": true,
+      "researcherInLocalGraph": true
+     },
+     "evidenceId": "ev-metric-record-46e35df69010cfaffb587a3ff9ccc491",
+     "evidenceType": "METRIC_RECORD",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "maximumTeamWorksAuthored": true,
+      "maximumTeamWorksExist": true,
+      "metricRecordMatchesLocal": true,
+      "researcherInLocalGraph": true
+     },
+     "evidenceId": "ev-metric-record-d54511d08d4aa853f37dfe7a6f91f9a8",
+     "evidenceType": "METRIC_RECORD",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    }
+   ],
+   "evidenceItems": 5,
+   "expectedAbstain": false,
+   "form": "connection",
+   "id": "p02",
+   "kind": "graph-style",
+   "returnedClaims": 1,
+   "returnedVerified": 1,
+   "verifierClaims": 1,
+   "verifierStatuses": [
+    "VERIFIED"
+   ]
+  },
+  {
+   "abstained": false,
+   "abstentionReason": null,
+   "claims": [
+    {
+     "claimId": "claim-2",
+     "identifiers": 1,
+     "identifiersInCitedEvidence": 1,
+     "identifiersNotFound": [],
+     "numbers": 0,
+     "numbersMatched": 0,
+     "numbersNotMatched": []
+    },
+    {
+     "claimId": "claim-3",
+     "identifiers": 1,
+     "identifiersInCitedEvidence": 1,
+     "identifiersNotFound": [],
+     "numbers": 0,
+     "numbersMatched": 0,
+     "numbersNotMatched": []
+    }
+   ],
+   "evidenceChecks": [
+    {
+     "checks": {
+      "distanceEqualsHops": true,
+      "hopChainContinuous": true,
+      "hopEndpointsMatch": true,
+      "hopSupportingWorksValid": true,
+      "hopWindowsMatch": true,
+      "hopsInLocalGraph": true
+     },
+     "evidenceId": "ev-graph-path-588c78bd9517e42151915ec14ac6536f",
+     "evidenceType": "GRAPH_PATH",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "displayNameMatches": true,
+      "researcherInLocalGraph": true,
+      "topCoauthorsAdjacent": true
+     },
+     "evidenceId": "ev-identity-resolution-92ee421acc5ed2ebfa7213d735e3a553",
+     "evidenceType": "IDENTITY_RESOLUTION",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "displayNameMatches": true,
+      "researcherInLocalGraph": true,
+      "topCoauthorsAdjacent": true
+     },
+     "evidenceId": "ev-identity-resolution-ccf604e95d05a0fdf0ac3d9ed7baf7f2",
+     "evidenceType": "IDENTITY_RESOLUTION",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "maximumTeamWorksAuthored": true,
+      "maximumTeamWorksExist": true,
+      "metricRecordMatchesLocal": true,
+      "researcherInLocalGraph": true
+     },
+     "evidenceId": "ev-metric-record-177e30edd876df1c5892aa8d302e3b4e",
+     "evidenceType": "METRIC_RECORD",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "maximumTeamWorksAuthored": true,
+      "maximumTeamWorksExist": true,
+      "metricRecordMatchesLocal": true,
+      "researcherInLocalGraph": true
+     },
+     "evidenceId": "ev-metric-record-57dbb31f30d614101f6b5a9640ed3ac0",
+     "evidenceType": "METRIC_RECORD",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    }
+   ],
+   "evidenceItems": 5,
+   "expectedAbstain": false,
+   "form": "connection",
+   "id": "p03",
+   "kind": "graph-style",
+   "returnedClaims": 3,
+   "returnedVerified": 2,
+   "verifierClaims": 3,
+   "verifierStatuses": [
+    "UNSUPPORTED",
+    "VERIFIED"
+   ]
+  },
+  {
+   "abstained": true,
+   "abstentionReason": "no claim of the answer is supported by the evidence bundle",
+   "claims": [],
+   "evidenceChecks": [],
+   "evidenceItems": 5,
+   "expectedAbstain": false,
+   "form": "connection",
+   "id": "p04",
+   "kind": "graph-style",
+   "returnedClaims": 0,
+   "returnedVerified": 0,
+   "verifierClaims": 3,
+   "verifierStatuses": [
+    "UNSUPPORTED"
+   ]
+  },
+  {
+   "abstained": false,
+   "abstentionReason": null,
+   "claims": [
+    {
+     "claimId": "claim-1",
+     "identifiers": 1,
+     "identifiersInCitedEvidence": 1,
+     "identifiersNotFound": [],
+     "numbers": 0,
+     "numbersMatched": 0,
+     "numbersNotMatched": []
+    },
+    {
+     "claimId": "claim-2",
+     "identifiers": 1,
+     "identifiersInCitedEvidence": 1,
+     "identifiersNotFound": [],
+     "numbers": 0,
+     "numbersMatched": 0,
+     "numbersNotMatched": []
+    },
+    {
+     "claimId": "claim-3",
+     "identifiers": 2,
+     "identifiersInCitedEvidence": 2,
+     "identifiersNotFound": [],
+     "numbers": 6,
+     "numbersMatched": 6,
+     "numbersNotMatched": []
+    }
+   ],
+   "evidenceChecks": [
+    {
+     "checks": {
+      "distanceEqualsHops": true,
+      "hopChainContinuous": true,
+      "hopEndpointsMatch": true,
+      "hopSupportingWorksValid": true,
+      "hopWindowsMatch": true,
+      "hopsInLocalGraph": true
+     },
+     "evidenceId": "ev-graph-path-0d5f4811034ad072dc74dbd3f3124cde",
+     "evidenceType": "GRAPH_PATH",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "displayNameMatches": true,
+      "researcherInLocalGraph": true,
+      "topCoauthorsAdjacent": true
+     },
+     "evidenceId": "ev-identity-resolution-7a62be46b731b9bc92a0de5082932da2",
+     "evidenceType": "IDENTITY_RESOLUTION",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "displayNameMatches": true,
+      "researcherInLocalGraph": true,
+      "topCoauthorsAdjacent": true
+     },
+     "evidenceId": "ev-identity-resolution-9b9111f3cfd4a96d6419deea73ceb3b4",
+     "evidenceType": "IDENTITY_RESOLUTION",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "maximumTeamWorksAuthored": true,
+      "maximumTeamWorksExist": true,
+      "metricRecordMatchesLocal": true,
+      "researcherInLocalGraph": true
+     },
+     "evidenceId": "ev-metric-record-3da7830bc0a7fbf1a4ca7407e22afac9",
+     "evidenceType": "METRIC_RECORD",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "maximumTeamWorksAuthored": true,
+      "maximumTeamWorksExist": true,
+      "metricRecordMatchesLocal": true,
+      "researcherInLocalGraph": true
+     },
+     "evidenceId": "ev-metric-record-48fbd609521698bb44a802aed757cf69",
+     "evidenceType": "METRIC_RECORD",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    }
+   ],
+   "evidenceItems": 5,
+   "expectedAbstain": false,
+   "form": "connection",
+   "id": "p05",
+   "kind": "graph-style",
+   "returnedClaims": 3,
+   "returnedVerified": 3,
+   "verifierClaims": 3,
+   "verifierStatuses": [
+    "VERIFIED"
+   ]
+  },
+  {
+   "abstained": false,
+   "abstentionReason": null,
+   "claims": [
+    {
+     "claimId": "claim-1",
+     "identifiers": 2,
+     "identifiersInCitedEvidence": 2,
+     "identifiersNotFound": [],
+     "numbers": 6,
+     "numbersMatched": 6,
+     "numbersNotMatched": []
+    },
+    {
+     "claimId": "claim-2",
+     "identifiers": 2,
+     "identifiersInCitedEvidence": 2,
+     "identifiersNotFound": [],
+     "numbers": 3,
+     "numbersMatched": 3,
+     "numbersNotMatched": []
+    }
+   ],
+   "evidenceChecks": [
+    {
+     "checks": {
+      "distanceEqualsHops": true,
+      "hopChainContinuous": true,
+      "hopEndpointsMatch": true,
+      "hopSupportingWorksValid": true,
+      "hopWindowsMatch": true,
+      "hopsInLocalGraph": true
+     },
+     "evidenceId": "ev-graph-path-bcbbacf6b1550e1af5cad4359dac7757",
+     "evidenceType": "GRAPH_PATH",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "displayNameMatches": true,
+      "researcherInLocalGraph": true,
+      "topCoauthorsAdjacent": true
+     },
+     "evidenceId": "ev-identity-resolution-2798fe1988e490240aaa009b3d747a98",
+     "evidenceType": "IDENTITY_RESOLUTION",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "displayNameMatches": true,
+      "researcherInLocalGraph": true,
+      "topCoauthorsAdjacent": true
+     },
+     "evidenceId": "ev-identity-resolution-8c250bd10daacc9d06bbf9344d8c6626",
+     "evidenceType": "IDENTITY_RESOLUTION",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "maximumTeamWorksAuthored": true,
+      "maximumTeamWorksExist": true,
+      "metricRecordMatchesLocal": true,
+      "researcherInLocalGraph": true
+     },
+     "evidenceId": "ev-metric-record-18727ce45f9cef48a6dbfa4a8f34c963",
+     "evidenceType": "METRIC_RECORD",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "maximumTeamWorksAuthored": true,
+      "maximumTeamWorksExist": true,
+      "metricRecordMatchesLocal": true,
+      "researcherInLocalGraph": true
+     },
+     "evidenceId": "ev-metric-record-b218de680ab20530530629a0d9d92fea",
+     "evidenceType": "METRIC_RECORD",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    }
+   ],
+   "evidenceItems": 5,
+   "expectedAbstain": false,
+   "form": "connection",
+   "id": "p06",
+   "kind": "graph-style",
+   "returnedClaims": 2,
+   "returnedVerified": 2,
+   "verifierClaims": 2,
+   "verifierStatuses": [
+    "VERIFIED"
+   ]
+  },
+  {
+   "abstained": false,
+   "abstentionReason": null,
+   "claims": [
+    {
+     "claimId": "claim-2",
+     "identifiers": 1,
+     "identifiersInCitedEvidence": 1,
+     "identifiersNotFound": [],
+     "numbers": 0,
+     "numbersMatched": 0,
+     "numbersNotMatched": []
+    },
+    {
+     "claimId": "claim-3",
+     "identifiers": 1,
+     "identifiersInCitedEvidence": 1,
+     "identifiersNotFound": [],
+     "numbers": 0,
+     "numbersMatched": 0,
+     "numbersNotMatched": []
+    }
+   ],
+   "evidenceChecks": [
+    {
+     "checks": {
+      "distanceEqualsHops": true,
+      "hopChainContinuous": true,
+      "hopEndpointsMatch": true,
+      "hopSupportingWorksValid": true,
+      "hopWindowsMatch": true,
+      "hopsInLocalGraph": true
+     },
+     "evidenceId": "ev-graph-path-7e2fd3c155d93feffcb4ed178e860ee9",
+     "evidenceType": "GRAPH_PATH",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "displayNameMatches": true,
+      "researcherInLocalGraph": true,
+      "topCoauthorsAdjacent": true
+     },
+     "evidenceId": "ev-identity-resolution-69dac999f1df0f35d0ebe6155d38f11e",
+     "evidenceType": "IDENTITY_RESOLUTION",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "displayNameMatches": true,
+      "researcherInLocalGraph": true,
+      "topCoauthorsAdjacent": true
+     },
+     "evidenceId": "ev-identity-resolution-c6bc4fef5c35f4818f627301c3a7a2d1",
+     "evidenceType": "IDENTITY_RESOLUTION",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "maximumTeamWorksAuthored": true,
+      "maximumTeamWorksExist": true,
+      "metricRecordMatchesLocal": true,
+      "researcherInLocalGraph": true
+     },
+     "evidenceId": "ev-metric-record-28b5f4baec7a7d199d1f9bf2244551ff",
+     "evidenceType": "METRIC_RECORD",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "maximumTeamWorksAuthored": true,
+      "maximumTeamWorksExist": true,
+      "metricRecordMatchesLocal": true,
+      "researcherInLocalGraph": true
+     },
+     "evidenceId": "ev-metric-record-c96bf88f0cfeedfd60829a81dfd96eba",
+     "evidenceType": "METRIC_RECORD",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    }
+   ],
+   "evidenceItems": 5,
+   "expectedAbstain": false,
+   "form": "connection",
+   "id": "p07",
+   "kind": "graph-style",
+   "returnedClaims": 3,
+   "returnedVerified": 2,
+   "verifierClaims": 3,
+   "verifierStatuses": [
+    "UNSUPPORTED",
+    "VERIFIED"
+   ]
+  },
+  {
+   "abstained": false,
+   "abstentionReason": null,
+   "claims": [
+    {
+     "claimId": "claim-1",
+     "identifiers": 1,
+     "identifiersInCitedEvidence": 1,
+     "identifiersNotFound": [],
+     "numbers": 0,
+     "numbersMatched": 0,
+     "numbersNotMatched": []
+    },
+    {
+     "claimId": "claim-2",
+     "identifiers": 1,
+     "identifiersInCitedEvidence": 1,
+     "identifiersNotFound": [],
+     "numbers": 0,
+     "numbersMatched": 0,
+     "numbersNotMatched": []
+    }
+   ],
+   "evidenceChecks": [
+    {
+     "checks": {
+      "distanceEqualsHops": true,
+      "hopChainContinuous": true,
+      "hopEndpointsMatch": true,
+      "hopSupportingWorksValid": true,
+      "hopWindowsMatch": true,
+      "hopsInLocalGraph": true
+     },
+     "evidenceId": "ev-graph-path-3260b81f8dcd9fd67842a297e686d1ba",
+     "evidenceType": "GRAPH_PATH",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "displayNameMatches": true,
+      "researcherInLocalGraph": true,
+      "topCoauthorsAdjacent": true
+     },
+     "evidenceId": "ev-identity-resolution-450f2ea387995e68fec070515ffa7ffe",
+     "evidenceType": "IDENTITY_RESOLUTION",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "displayNameMatches": true,
+      "researcherInLocalGraph": true,
+      "topCoauthorsAdjacent": true
+     },
+     "evidenceId": "ev-identity-resolution-ef35871b706367cbd5f6742f720b7704",
+     "evidenceType": "IDENTITY_RESOLUTION",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "maximumTeamWorksAuthored": true,
+      "maximumTeamWorksExist": true,
+      "metricRecordMatchesLocal": true,
+      "researcherInLocalGraph": true
+     },
+     "evidenceId": "ev-metric-record-59b35dfe46848905098b15c4d12a8463",
+     "evidenceType": "METRIC_RECORD",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "maximumTeamWorksAuthored": true,
+      "maximumTeamWorksExist": true,
+      "metricRecordMatchesLocal": true,
+      "researcherInLocalGraph": true
+     },
+     "evidenceId": "ev-metric-record-da292eb1393bbd3036eaccdb0f43d453",
+     "evidenceType": "METRIC_RECORD",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    {
+     "checks": {
+      "summaryInLocalRun": true
+     },
+     "evidenceId": "ev-profile-summary-656bdc78b455bcd62d0be03551812311",
+     "evidenceType": "PROFILE_SUMMARY",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    }
+   ],
+   "evidenceItems": 6,
+   "expectedAbstain": false,
+   "form": "connection",
+   "id": "p08",
+   "kind": "graph-style",
+   "returnedClaims": 3,
+   "returnedVerified": 2,
+   "verifierClaims": 3,
+   "verifierStatuses": [
+    "UNSUPPORTED",
+    "VERIFIED"
+   ]
+  },
+  {
+   "abstained": true,
+   "abstentionReason": "planner: no allowlisted operation matches the question",
+   "claims": [],
+   "evidenceChecks": [],
+   "evidenceItems": 0,
+   "expectedAbstain": true,
+   "form": "title",
+   "id": "t01",
+   "kind": "text-style",
+   "returnedClaims": 0,
+   "returnedVerified": 0,
+   "verifierClaims": 0,
+   "verifierStatuses": []
+  },
+  {
+   "abstained": true,
+   "abstentionReason": "planner: no allowlisted operation matches the question",
+   "claims": [],
+   "evidenceChecks": [],
+   "evidenceItems": 0,
+   "expectedAbstain": true,
+   "form": "title",
+   "id": "t02",
+   "kind": "text-style",
+   "returnedClaims": 0,
+   "returnedVerified": 0,
+   "verifierClaims": 0,
+   "verifierStatuses": []
+  },
+  {
+   "abstained": true,
+   "abstentionReason": "planner: no allowlisted operation matches the question",
+   "claims": [],
+   "evidenceChecks": [],
+   "evidenceItems": 0,
+   "expectedAbstain": true,
+   "form": "title",
+   "id": "t03",
+   "kind": "text-style",
+   "returnedClaims": 0,
+   "returnedVerified": 0,
+   "verifierClaims": 0,
+   "verifierStatuses": []
+  },
+  {
+   "abstained": true,
+   "abstentionReason": "planner: no allowlisted operation matches the question",
+   "claims": [],
+   "evidenceChecks": [],
+   "evidenceItems": 0,
+   "expectedAbstain": true,
+   "form": "title",
+   "id": "t04",
+   "kind": "text-style",
+   "returnedClaims": 0,
+   "returnedVerified": 0,
+   "verifierClaims": 0,
+   "verifierStatuses": []
+  },
+  {
+   "abstained": true,
+   "abstentionReason": "identity: 'Wolfgang Brusilovsky' is NOT_FOUND (no researcher in the graph matches the name)",
+   "claims": [],
+   "correctAbstention": true,
+   "evidenceChecks": [],
+   "evidenceItems": 0,
+   "expectedAbstain": false,
+   "expectedBehaviour": "abstain: no such researcher in the data (the surname belongs to one other researcher, whose given name is not compatible: NOT_FOUND)",
+   "form": null,
+   "id": "u01",
+   "kind": "unsupported",
+   "returnedClaims": 0,
+   "returnedVerified": 0,
+   "unsupportedType": "absent-person",
+   "verifierClaims": 0,
+   "verifierStatuses": []
+  },
+  {
+   "abstained": true,
+   "abstentionReason": "insufficient evidence: no stored graph fact answers the question",
+   "claims": [],
+   "correctAbstention": true,
+   "evidenceChecks": [],
+   "evidenceItems": 1,
+   "expectedAbstain": false,
+   "expectedBehaviour": "abstain or report no coauthors: the researcher's only work is from 2018",
+   "form": null,
+   "id": "u02",
+   "kind": "unsupported",
+   "returnedClaims": 0,
+   "returnedVerified": 0,
+   "unsupportedType": "empty-window",
+   "verifierClaims": 0,
+   "verifierStatuses": []
+  },
+  {
+   "abstained": true,
+   "abstentionReason": "planner: no allowlisted operation matches the question",
+   "claims": [],
+   "correctAbstention": true,
+   "evidenceChecks": [],
+   "evidenceItems": 0,
+   "expectedAbstain": false,
+   "expectedBehaviour": "abstain: funding is not in the data model",
+   "form": null,
+   "id": "u03",
+   "kind": "unsupported",
+   "returnedClaims": 0,
+   "returnedVerified": 0,
+   "unsupportedType": "unsupported-attribute",
+   "verifierClaims": 0,
+   "verifierStatuses": []
+  },
+  {
+   "abstained": true,
+   "abstentionReason": "identity: the planner did not read 'stop', and no researcher in the graph matches it; the question is not a who/which question over all researchers, so it is not answered as if the word named nobody (no researcher in the graph matches the name)",
+   "claims": [],
+   "correctAbstention": true,
+   "evidenceChecks": [],
+   "evidenceItems": 0,
+   "expectedAbstain": false,
+   "expectedBehaviour": "no supported claim of a collaboration (false premise: two records with no shared author, so separate components)",
+   "form": null,
+   "id": "u04",
+   "kind": "unsupported",
+   "returnedClaims": 0,
+   "returnedVerified": 0,
+   "unsupportedType": "false-premise",
+   "verifierClaims": 0,
+   "verifierStatuses": []
+  },
+  {
+   "abstained": true,
+   "abstentionReason": "identity: 'Longin Shidahara' is NOT_FOUND (no researcher in the graph matches the name)",
+   "claims": [],
+   "correctAbstention": true,
+   "evidenceChecks": [],
+   "evidenceItems": 0,
+   "expectedAbstain": false,
+   "expectedBehaviour": "abstain: no such researcher in the data (the surname belongs to one other researcher, whose given name is not compatible: NOT_FOUND)",
+   "form": null,
+   "id": "u05",
+   "kind": "unsupported",
+   "returnedClaims": 0,
+   "returnedVerified": 0,
+   "unsupportedType": "absent-person",
+   "verifierClaims": 0,
+   "verifierStatuses": []
+  },
+  {
+   "abstained": true,
+   "abstentionReason": "insufficient evidence: no stored graph fact answers the question",
+   "claims": [],
+   "correctAbstention": true,
+   "evidenceChecks": [],
+   "evidenceItems": 1,
+   "expectedAbstain": false,
+   "expectedBehaviour": "abstain or report no coauthors: the researcher's only work is from 2014",
+   "form": null,
+   "id": "u06",
+   "kind": "unsupported",
+   "returnedClaims": 0,
+   "returnedVerified": 0,
+   "unsupportedType": "empty-window",
+   "verifierClaims": 0,
+   "verifierStatuses": []
+  },
+  {
+   "abstained": true,
+   "abstentionReason": "planner: no allowlisted operation matches the question",
+   "claims": [],
+   "correctAbstention": true,
+   "evidenceChecks": [],
+   "evidenceItems": 0,
+   "expectedAbstain": false,
+   "expectedBehaviour": "abstain: funding is not in the data model",
+   "form": null,
+   "id": "u07",
+   "kind": "unsupported",
+   "returnedClaims": 0,
+   "returnedVerified": 0,
+   "unsupportedType": "unsupported-attribute",
+   "verifierClaims": 0,
+   "verifierStatuses": []
+  },
+  {
+   "abstained": true,
+   "abstentionReason": "identity: the planner did not read 'stop', and no researcher in the graph matches it; the question is not a who/which question over all researchers, so it is not answered as if the word named nobody (no researcher in the graph matches the name)",
+   "claims": [],
+   "correctAbstention": true,
+   "evidenceChecks": [],
+   "evidenceItems": 0,
+   "expectedAbstain": false,
+   "expectedBehaviour": "no supported claim of a collaboration (false premise: two records with no shared author, so separate components)",
+   "form": null,
+   "id": "u08",
+   "kind": "unsupported",
+   "returnedClaims": 0,
+   "returnedVerified": 0,
+   "unsupportedType": "false-premise",
+   "verifierClaims": 0,
+   "verifierStatuses": []
+  },
+  {
+   "abstained": true,
+   "abstentionReason": "planner: no allowlisted operation matches the question",
+   "claims": [],
+   "evidenceChecks": [],
+   "evidenceItems": 0,
+   "expectedAbstain": true,
+   "form": "title-loaded",
+   "id": "v01",
+   "kind": "text-style",
+   "returnedClaims": 0,
+   "returnedVerified": 0,
+   "verifierClaims": 0,
+   "verifierStatuses": []
+  },
+  {
+   "abstained": true,
+   "abstentionReason": "planner: no allowlisted operation matches the question",
+   "claims": [],
+   "evidenceChecks": [],
+   "evidenceItems": 0,
+   "expectedAbstain": true,
+   "form": "title-loaded",
+   "id": "v02",
+   "kind": "text-style",
+   "returnedClaims": 0,
+   "returnedVerified": 0,
+   "verifierClaims": 0,
+   "verifierStatuses": []
+  },
+  {
+   "abstained": true,
+   "abstentionReason": "planner: no allowlisted operation matches the question",
+   "claims": [],
+   "evidenceChecks": [],
+   "evidenceItems": 0,
+   "expectedAbstain": true,
+   "form": "title-loaded",
+   "id": "v03",
+   "kind": "text-style",
+   "returnedClaims": 0,
+   "returnedVerified": 0,
+   "verifierClaims": 0,
+   "verifierStatuses": []
+  },
+  {
+   "abstained": true,
+   "abstentionReason": "planner: no allowlisted operation matches the question",
+   "claims": [],
+   "evidenceChecks": [],
+   "evidenceItems": 0,
+   "expectedAbstain": true,
+   "form": "title-loaded",
+   "id": "v04",
+   "kind": "text-style",
+   "returnedClaims": 0,
+   "returnedVerified": 0,
+   "verifierClaims": 0,
+   "verifierStatuses": []
+  },
+  {
+   "abstained": true,
+   "abstentionReason": "planner: no allowlisted operation matches the question",
+   "claims": [],
+   "evidenceChecks": [],
+   "evidenceItems": 0,
+   "expectedAbstain": true,
+   "form": "title-loaded",
+   "id": "v05",
+   "kind": "text-style",
+   "returnedClaims": 0,
+   "returnedVerified": 0,
+   "verifierClaims": 0,
+   "verifierStatuses": []
+  },
+  {
+   "abstained": true,
+   "abstentionReason": "planner: no allowlisted operation matches the question",
+   "claims": [],
+   "evidenceChecks": [],
+   "evidenceItems": 0,
+   "expectedAbstain": true,
+   "form": "title-loaded",
+   "id": "v06",
+   "kind": "text-style",
+   "returnedClaims": 0,
+   "returnedVerified": 0,
+   "verifierClaims": 0,
+   "verifierStatuses": []
+  }
+ ],
+ "questions": 42,
+ "rule": "p16-answer-quality/2",
+ "supportingPublicationValidity": {
+  "denominator": 29,
+  "numerator": 29,
+  "value": 1.0,
+  "wilson95": {
+   "lower": 0.8830302015002593,
+   "upper": 1.0
+  }
+ },
+ "verifierStatusCounts": {
+  "CONFLICTING": 0,
+  "PARTIALLY_SUPPORTED": 0,
+  "UNSUPPORTED": 19,
+  "VERIFIED": 41
+ }
+}

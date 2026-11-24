@@ -1,0 +1,1196 @@
+{
+  "capacity": {
+    "hadoop": {
+      "instances": [
+        {
+          "createdAt": "2026-11-22T08:42:02.041000Z",
+          "endedAt": "2026-11-22T08:58:36.631000Z",
+          "group": "if-010008123WGTM4GT2E0A",
+          "instanceId": "i-09ecff85f6cbe526b",
+          "instanceType": "m6g.xlarge",
+          "market": "ON_DEMAND",
+          "readyAt": "2026-11-22T08:45:49.566000Z"
+        },
+        {
+          "createdAt": "2026-11-22T08:42:35.276000Z",
+          "endedAt": "2026-11-22T09:01:32.218000Z",
+          "group": "if-01501072LTB2CJTLGA2B",
+          "instanceId": "i-0879cbe83044daf5f",
+          "instanceType": "m6g.xlarge",
+          "market": "ON_DEMAND",
+          "readyAt": "2026-11-22T08:45:13.027000Z"
+        },
+        {
+          "createdAt": "2026-11-22T08:53:57.677000Z",
+          "endedAt": "2026-11-22T09:01:32.218000Z",
+          "group": "if-010008123WGTM4GT2E0A",
+          "instanceId": "i-02544244e39e9417d",
+          "instanceType": "m6g.xlarge",
+          "market": "ON_DEMAND",
+          "readyAt": "2026-11-22T08:56:24.520000Z"
+        }
+      ],
+      "peakInstancesRunning": 3,
+      "requestedCapacityByFleet": [
+        {
+          "Id": "if-010008123WGTM4GT2E0A",
+          "InstanceFleetType": "CORE",
+          "Name": "Core",
+          "ProvisionedOnDemandCapacity": 0,
+          "ProvisionedSpotCapacity": 0,
+          "TargetOnDemandCapacity": 1,
+          "TargetSpotCapacity": 0
+        },
+        {
+          "Id": "if-01501072LTB2CJTLGA2B",
+          "InstanceFleetType": "MASTER",
+          "Name": "Primary",
+          "ProvisionedOnDemandCapacity": 0,
+          "ProvisionedSpotCapacity": 0,
+          "TargetOnDemandCapacity": 1,
+          "TargetSpotCapacity": 0
+        }
+      ],
+      "summaryVersion": "experiment-summaries/1",
+      "timeline": [
+        {
+          "at": "2026-11-22T08:42:02.041000Z",
+          "event": "requested",
+          "group": "if-010008123WGTM4GT2E0A",
+          "instancesRequestedOrRunning": 1,
+          "instancesRunning": 0,
+          "market": "ON_DEMAND"
+        },
+        {
+          "at": "2026-11-22T08:42:35.276000Z",
+          "event": "requested",
+          "group": "if-01501072LTB2CJTLGA2B",
+          "instancesRequestedOrRunning": 2,
+          "instancesRunning": 0,
+          "market": "ON_DEMAND"
+        },
+        {
+          "at": "2026-11-22T08:45:13.027000Z",
+          "event": "provisioned",
+          "group": "if-01501072LTB2CJTLGA2B",
+          "instancesRequestedOrRunning": 2,
+          "instancesRunning": 1,
+          "market": "ON_DEMAND"
+        },
+        {
+          "at": "2026-11-22T08:45:49.566000Z",
+          "event": "provisioned",
+          "group": "if-010008123WGTM4GT2E0A",
+          "instancesRequestedOrRunning": 2,
+          "instancesRunning": 2,
+          "market": "ON_DEMAND"
+        },
+        {
+          "at": "2026-11-22T08:53:57.677000Z",
+          "event": "requested",
+          "group": "if-010008123WGTM4GT2E0A",
+          "instancesRequestedOrRunning": 3,
+          "instancesRunning": 2,
+          "market": "ON_DEMAND"
+        },
+        {
+          "at": "2026-11-22T08:56:24.520000Z",
+          "event": "provisioned",
+          "group": "if-010008123WGTM4GT2E0A",
+          "instancesRequestedOrRunning": 3,
+          "instancesRunning": 3,
+          "market": "ON_DEMAND"
+        },
+        {
+          "at": "2026-11-22T08:58:36.631000Z",
+          "event": "released",
+          "group": "if-010008123WGTM4GT2E0A",
+          "instancesRequestedOrRunning": 2,
+          "instancesRunning": 2,
+          "market": "ON_DEMAND"
+        },
+        {
+          "at": "2026-11-22T09:01:32.218000Z",
+          "event": "released",
+          "group": "if-01501072LTB2CJTLGA2B",
+          "instancesRequestedOrRunning": 1,
+          "instancesRunning": 1,
+          "market": "ON_DEMAND"
+        },
+        {
+          "at": "2026-11-22T09:01:32.218000Z",
+          "event": "released",
+          "group": "if-010008123WGTM4GT2E0A",
+          "instancesRequestedOrRunning": 0,
+          "instancesRunning": 0,
+          "market": "ON_DEMAND"
+        }
+      ]
+    },
+    "spark": {
+      "instances": [
+        {
+          "createdAt": "2026-11-22T14:44:02.665000Z",
+          "endedAt": "2026-11-22T15:09:22.315000Z",
+          "group": "if-0866255OMUMNNNDOS83",
+          "instanceId": "i-09553a43c7ee605cc",
+          "instanceType": "m6g.xlarge",
+          "market": "ON_DEMAND",
+          "readyAt": "2026-11-22T14:47:51.076000Z"
+        },
+        {
+          "createdAt": "2026-11-22T14:44:36.049000Z",
+          "endedAt": "2026-11-22T15:09:22.315000Z",
+          "group": "if-07052171N7HQOVPD65DC",
+          "instanceId": "i-0dabcbd46899afa6a",
+          "instanceType": "m6g.xlarge",
+          "market": "ON_DEMAND",
+          "readyAt": "2026-11-22T14:47:13.907000Z"
+        },
+        {
+          "createdAt": "2026-11-22T14:50:54.403000Z",
+          "endedAt": "2026-11-22T15:09:22.315000Z",
+          "group": "if-0866255OMUMNNNDOS83",
+          "instanceId": "i-048d8cd2d8d330149",
+          "instanceType": "m6g.xlarge",
+          "market": "ON_DEMAND",
+          "readyAt": "2026-11-22T14:53:20.296000Z"
+        }
+      ],
+      "peakInstancesRunning": 3,
+      "requestedCapacityByFleet": [
+        {
+          "Id": "if-0866255OMUMNNNDOS83",
+          "InstanceFleetType": "CORE",
+          "Name": "Core",
+          "ProvisionedOnDemandCapacity": 0,
+          "ProvisionedSpotCapacity": 0,
+          "TargetOnDemandCapacity": 1,
+          "TargetSpotCapacity": 0
+        },
+        {
+          "Id": "if-07052171N7HQOVPD65DC",
+          "InstanceFleetType": "MASTER",
+          "Name": "Primary",
+          "ProvisionedOnDemandCapacity": 0,
+          "ProvisionedSpotCapacity": 0,
+          "TargetOnDemandCapacity": 1,
+          "TargetSpotCapacity": 0
+        }
+      ],
+      "summaryVersion": "experiment-summaries/1",
+      "timeline": [
+        {
+          "at": "2026-11-22T14:44:02.665000Z",
+          "event": "requested",
+          "group": "if-0866255OMUMNNNDOS83",
+          "instancesRequestedOrRunning": 1,
+          "instancesRunning": 0,
+          "market": "ON_DEMAND"
+        },
+        {
+          "at": "2026-11-22T14:44:36.049000Z",
+          "event": "requested",
+          "group": "if-07052171N7HQOVPD65DC",
+          "instancesRequestedOrRunning": 2,
+          "instancesRunning": 0,
+          "market": "ON_DEMAND"
+        },
+        {
+          "at": "2026-11-22T14:47:13.907000Z",
+          "event": "provisioned",
+          "group": "if-07052171N7HQOVPD65DC",
+          "instancesRequestedOrRunning": 2,
+          "instancesRunning": 1,
+          "market": "ON_DEMAND"
+        },
+        {
+          "at": "2026-11-22T14:47:51.076000Z",
+          "event": "provisioned",
+          "group": "if-0866255OMUMNNNDOS83",
+          "instancesRequestedOrRunning": 2,
+          "instancesRunning": 2,
+          "market": "ON_DEMAND"
+        },
+        {
+          "at": "2026-11-22T14:50:54.403000Z",
+          "event": "requested",
+          "group": "if-0866255OMUMNNNDOS83",
+          "instancesRequestedOrRunning": 3,
+          "instancesRunning": 2,
+          "market": "ON_DEMAND"
+        },
+        {
+          "at": "2026-11-22T14:53:20.296000Z",
+          "event": "provisioned",
+          "group": "if-0866255OMUMNNNDOS83",
+          "instancesRequestedOrRunning": 3,
+          "instancesRunning": 3,
+          "market": "ON_DEMAND"
+        },
+        {
+          "at": "2026-11-22T15:09:22.315000Z",
+          "event": "released",
+          "group": "if-0866255OMUMNNNDOS83",
+          "instancesRequestedOrRunning": 2,
+          "instancesRunning": 2,
+          "market": "ON_DEMAND"
+        },
+        {
+          "at": "2026-11-22T15:09:22.315000Z",
+          "event": "released",
+          "group": "if-07052171N7HQOVPD65DC",
+          "instancesRequestedOrRunning": 1,
+          "instancesRunning": 1,
+          "market": "ON_DEMAND"
+        },
+        {
+          "at": "2026-11-22T15:09:22.315000Z",
+          "event": "released",
+          "group": "if-0866255OMUMNNNDOS83",
+          "instancesRequestedOrRunning": 0,
+          "instancesRunning": 0,
+          "market": "ON_DEMAND"
+        }
+      ]
+    }
+  },
+  "chainProblems": [],
+  "costEstimateUsd": 0.4083,
+  "costNotes": [
+    "hadoop EMR instance-hours 0.718 x 0.193 USD",
+    "spark EMR instance-hours 1.143 x 0.193 USD",
+    "er task window 0.181 h x 0.24132 USD (upper bound: the window includes polling)",
+    "loader task window 0.044 h x 0.12672 USD (upper bound: the window includes polling)",
+    "not estimated here: Anthropic (ER adjudication), Voyage, Neptune I/O, S3, DynamoDB, CloudWatch; see the provider consoles and the model-call logs"
+  ],
+  "derivedOutput": {
+    "accountIdsMasked": 2,
+    "knownAccountIdCount": 1,
+    "rule": "experiment-derived-output/1",
+    "timestampsConvertedToUtc": 36
+  },
+  "er": {
+    "batchRun": "present",
+    "decisions": 155402,
+    "decisionsPerTask": {
+      "RESEARCHER_IDENTITY": {
+        "accepted": 68587,
+        "conflict": 7502,
+        "input": 718765,
+        "invalid": 264810,
+        "overflow": 353955,
+        "rejected": 898,
+        "unresolved": 23013
+      },
+      "WORK": {
+        "accepted": 113,
+        "conflict": 46505,
+        "input": 55408,
+        "invalid": 6,
+        "overflow": 0,
+        "rejected": 8329,
+        "unresolved": 455
+      },
+      "llm": {
+        "LLM_CALL_BUDGET_EXHAUSTED": 23440,
+        "LLM_MALFORMED": 9,
+        "llmDecided": 91,
+        "llmFailedClosed": 9,
+        "llmSkipped": 23440
+      }
+    },
+    "durationMs": 561264,
+    "erRunId": "run-70320120dbbc82d5f01fe64f4132241a",
+    "exitCode": 0,
+    "inputBytes": {
+      "match-candidates.jsonl": 812970409,
+      "pair-candidates.jsonl": 317474290,
+      "selected-works.jsonl": 118775626
+    },
+    "inputBytesRead": 1249222210,
+    "inputBytesTotal": 1249220325,
+    "inputLimitBytes": 2147483639,
+    "inputLimitMaxHeapBytes": 24159191040,
+    "inputShare": {
+      "match-candidates.jsonl": 0.650782,
+      "pair-candidates.jsonl": 0.254138,
+      "selected-works.jsonl": 0.09508
+    },
+    "outcome": "OK",
+    "peakHeapBytes": "not recorded",
+    "summaryVersion": "experiment-summaries/1"
+  },
+  "experiment": "b",
+  "exportManifestPresent": true,
+  "firstRunChecks": [
+    {
+      "accessDenied": {
+        "checked": [
+          "stdout",
+          "stderr"
+        ],
+        "curatedHadoopDenied": false,
+        "lines": []
+      },
+      "stdout": {
+        "completeLine": "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-8/snapshot-2026-11-25/run-fb73e366d857909a7316b4b8b876963d/_run-manifest.json",
+        "jsonlExportUri": "s3://scholarchain-course-dd22322b-curated/curated/hadoop/snapshot-2026-11-25/run-fb73e366d857909a7316b4b8b876963d/phase4-jsonl/export-manifest.json",
+        "jsonlFiles": [
+          {
+            "file": "selected-works.jsonl",
+            "lines": 47757,
+            "sha256": "7a7b82d9201341a7674a94c4a2fb6672c27029b99151fc4f1ad4269ce715d8e6"
+          },
+          {
+            "file": "match-candidates.jsonl",
+            "lines": 774173,
+            "sha256": "6e919474c0e53cffce1364952a9de2342e307adf9595fc667c7e44c5573c8156"
+          },
+          {
+            "file": "pair-candidates.jsonl",
+            "lines": 370176,
+            "sha256": "0cd71c6dd94535a84756caadce70b3f8e51a85ca41cd274952cd0f61e1b217c6"
+          },
+          {
+            "file": "works.jsonl",
+            "lines": 47789,
+            "sha256": "77a7070e227c9d73f6120304b5089243d15fd197c0a91b9f8e939f19f6d82a61"
+          }
+        ],
+        "maxHeapSizeBytes": 3221225472,
+        "maxHeapSizeLine": "-XX:MaxHeapSize=3221225472"
+      },
+      "summaryVersion": "experiment-summaries/1",
+      "tempOrSpillPathsMentioned": "not recorded",
+      "temporaryFilesRemain": {
+        "found": false,
+        "lines": []
+      }
+    }
+  ],
+  "hadoop": {
+    "elapsedMillisPerJob": {
+      "blocking": 161007,
+      "dblp-extract": 71290,
+      "identifier-join": 67439,
+      "source-normalize": 48951,
+      "team-pair": 74976
+    },
+    "frameworkNotRecordedForJobs": [],
+    "frameworkTotals": {
+      "CPU_MILLISECONDS": 467110,
+      "GC_TIME_MILLIS": 3526,
+      "MAP_INPUT_RECORDS": 193717,
+      "MAP_OUTPUT_MATERIALIZED_BYTES": 80128409,
+      "MAP_OUTPUT_RECORDS": 1457133,
+      "MILLIS_MAPS": 210701,
+      "MILLIS_REDUCES": 212965,
+      "NUM_FAILED_MAPS": 0,
+      "NUM_FAILED_REDUCES": 0,
+      "NUM_KILLED_MAPS": 0,
+      "NUM_KILLED_REDUCES": 5,
+      "REDUCE_INPUT_RECORDS": 1457133,
+      "REDUCE_SHUFFLE_BYTES": 80128409,
+      "SPILLED_RECORDS": 3953968,
+      "TOTAL_LAUNCHED_MAPS": 21,
+      "TOTAL_LAUNCHED_REDUCES": 10
+    },
+    "workCounters": {
+      "ACCEPTED": {
+        "blocking": 47757,
+        "dblp-extract": 47705,
+        "identifier-join": 48058,
+        "source-normalize": 115
+      },
+      "EMITTED_PAIRS": {
+        "team-pair": 370176
+      },
+      "INPUT_RECORDS": {
+        "blocking": 47757,
+        "dblp-extract": 50000,
+        "identifier-join": 48058,
+        "source-normalize": 113,
+        "team-pair": 47789
+      },
+      "MATCH_CANDIDATES_EMITTED": {
+        "blocking": 774173
+      },
+      "MENTIONS_EMITTED": {
+        "dblp-extract": 120603,
+        "source-normalize": 313
+      },
+      "REJECTED": {
+        "dblp-extract": 2295
+      },
+      "SELECTED_WORKS_EMITTED": {
+        "team-pair": 47757
+      },
+      "TEAMS_EMITTED": {
+        "team-pair": 36907
+      },
+      "WORKS_EMITTED": {
+        "dblp-extract": 47704,
+        "source-normalize": 85
+      }
+    }
+  },
+  "hadoopMaxCandidatesPerMember": 5,
+  "headShas": {
+    "er": "10fede50badfdb018d70a51923a128b499f42bb4",
+    "hadoop": "6c0aa6c384fb437dd79ffa0fbdd2b8f40c3e572d",
+    "loader": "0529d74ffa4e656609b82e6a465bf7c5cbe858ef",
+    "spark": "3ef9398f61e2e3d0b7f40ff95b08408f283095c9"
+  },
+  "ids": {
+    "erRunId": "run-70320120dbbc82d5f01fe64f4132241a",
+    "hadoopClusterId": "j-0744500PEJZB105IG3T",
+    "hadoopExecutionArn": "arn:aws:states:us-east-1:<ACCOUNT-ID>:execution:scholarchain-course-bounded-pipeline:course-snapshot-2026-11-25-a8-20261122T084142Z",
+    "hadoopRunId": "run-fb73e366d857909a7316b4b8b876963d",
+    "sparkClusterId": "j-01483212Y15PT5XRTHL0",
+    "sparkExecutionArn": "arn:aws:states:us-east-1:<ACCOUNT-ID>:execution:scholarchain-course-bounded-pipeline:course-snapshot-2026-11-25-a8-20261122T144347Z",
+    "sparkRunId": "run-6754312695924b7e3721448d02a21ed1"
+  },
+  "inputChecksums": {
+    "bounded-run/course/inputs/bootstrap/fetch-dtd.sh": [
+      "CMnFFhVhpLtA+rksQQcSgYe8xmubYtm+/8nBP03gUHQ="
+    ],
+    "bounded-run/course/inputs/config/application.conf": [
+      "CoWPv+q2BtWMDK4mR8x9fA2ob3xnyD9MHgZcD5H0vnE="
+    ],
+    "bounded-run/course/inputs/config/spark-analytics.conf": [
+      "geEaAS22KKivRX3c04zrlLVHAfqdN9mCbnG0iZbm7W0="
+    ],
+    "bounded-run/course/inputs/crossref/crossref-works-sample.jsonl": [
+      "//DK9z+D14JTX5aKKBJ3tGJk5zzNviKHJnIP/isDXbY="
+    ],
+    "bounded-run/course/inputs/dblp/dblp-2026-11-01-head-4340672.xml": [
+      "JBG9d8AesSCpFOogdGkbSRsJXk5YIeUjxxZs7lXmYMk="
+    ],
+    "bounded-run/course/inputs/dtd/dblp-2023-06-28.dtd": [
+      "A+w1yzSkInVyoOidpAewa25Epswj4Zyrw7SbcCpfiX0="
+    ],
+    "bounded-run/course/inputs/jars/scholarchain-hadoop-assembly.jar": [
+      "/653rwwQEFkL7uFdRI3hZQ82A5CRAP/0m96p3Nd+CYQ="
+    ],
+    "bounded-run/course/inputs/jars/scholarchain-spark-assembly.jar": [
+      "JJfmylQeMkwPSyPuhz6NVeqxug/0Wf13CrU7BxbteeM="
+    ],
+    "bounded-run/course/inputs/openalex/openalex-authors-sample.jsonl": [
+      "sTAAtsxrc7kAw6S92c8t/Q2MQbM4VfaA+V8A5yHU34M="
+    ],
+    "bounded-run/course/inputs/openalex/openalex-works-sample.jsonl": [
+      "hQALnQGrSs1N6/eT70gMZ0bpwTVQ0xpywtnNjASDD3U="
+    ],
+    "bounded-run/course/inputs/orcid/orcid-synthetic-9999-0000-0000-0000.xml": [
+      "OeDacQLqu4bjrQXVSphm6pCldfcBlmKwXJW5011RCQA="
+    ],
+    "bounded-run/course/inputs/orcid/orcid-synthetic-9999-0000-0000-0019.xml": [
+      "FqTdOjBTUZGLdVsuvtaHcEgNhyDTCyWW30p4Fd3sJBk="
+    ],
+    "bounded-run/course/inputs/orcid/orcid-synthetic-9999-0000-0000-0027.xml": [
+      "f8zwjATPFfRFc14zLyO6sDXIOgYqPj1rXkF0R/EB8o4="
+    ],
+    "bounded-run/course/inputs/spark-runtime/aws-java-sdk-bundle-1.12.262.jar": [
+      "hz/nz0lRJmGZl77CHETeXZklRK6n5jL9x3rbGgkVuuU="
+    ],
+    "bounded-run/course/inputs/spark-runtime/hadoop-aws-3.3.4.jar": [
+      "U/muA8aBowpQqhdSS9l5CrWWsoSBhY5U79mJqCbtOko="
+    ],
+    "bounded-run/course/inputs/spark-runtime/spark-3.5.9-bin-hadoop3-scala2.13.tgz": [
+      "DBRFmn/q0qTi5s5DCGzz9DyufWFXXlGbZ8qaivSTZMA="
+    ]
+  },
+  "inputs": {
+    "target/experiments/p15-b1-hadoop-50k/raw-run-04": {
+      "sha256sumsSha256": "595b594a83095a2267b0701dfa496831ab62c71448794209fe1209503fad8f58",
+      "stageResultSha256": "62e02aa3ddfaf2a4faad6cd69a59130be23f12843a6cacee62c856f5a9eb99b9"
+    },
+    "target/experiments/p15-b2-er-50k/raw-run-02": {
+      "sha256sumsSha256": "cdb260053cd6811a3e649a8f3e49799fa1b4abefacccf64a0bed9603d34f8569",
+      "stageResultSha256": "738a035f00bc6bd705769ceb08f043733696a567103694c042a8204b6def1900"
+    },
+    "target/experiments/p15-b3-spark-50k/raw-run-01": {
+      "sha256sumsSha256": "26c03db23e07f3d711462effdbcaa6203180282b3fb06dafdd23f0bd4a7aca49",
+      "stageResultSha256": "37e0e5181179204a3535c7b4e1b54dcbc3bb9ee0577d33ffeecf434d185bd958"
+    },
+    "target/experiments/p15-b4-loader-50k-r3/raw-run-01": {
+      "sha256sumsSha256": "126dc6b93f9f4ca0e09aa49628dd89afce3506259d8fce565340d3f9d23fa187",
+      "stageResultSha256": "d8ca0c721ee6099d2ee69ce7a87a9d8da573e5d0b6773e594c1439090b732cc1"
+    }
+  },
+  "labels": {
+    "er": "SUCCEEDED",
+    "hadoop": "SUCCEEDED",
+    "loader": "FAILED STAGE (kept, not discarded)",
+    "spark": "SUCCEEDED"
+  },
+  "loader": {
+    "batchRun": "present",
+    "capMatchesRequest": "not recorded",
+    "counters": {
+      "attempt": 205,
+      "entries": 79,
+      "entriesALREADY_LOADED": 12,
+      "entriesNOT_SELECTED": 57,
+      "entriesSUBMITTED": 10,
+      "neptuneLoads": 2,
+      "portItemsWritten": 21,
+      "portMessagesDeleted": 0,
+      "portMessagesReceived": 0,
+      "portMessagesSent": 0,
+      "portNeptuneLoadsSubmitted": 2,
+      "portNeptuneSubmitsUnknown": 0,
+      "portObjectsCreated": 0,
+      "portVectorsPut": 0,
+      "rejectionObjects": 0,
+      "vectorCap": 8397,
+      "vectorsWithheldByCap": 0
+    },
+    "durationMs": 80652,
+    "exitCode": 5,
+    "outcome": "INCOMPLETE",
+    "passWroteVectors": false,
+    "requestedVectorCap": 8397,
+    "summaryVersion": "experiment-summaries/1",
+    "vectorCap": "not recorded in this pass (see pass 187 (target/experiments/p15-b4-loader-50k/raw-run-01))",
+    "vectorsWithheldByCap": "not recorded in this pass (see pass 187 (target/experiments/p15-b4-loader-50k/raw-run-01))",
+    "withheldFromWritingPass": {
+      "dir": "target/experiments/p15-b4-loader-50k/raw-run-01",
+      "finishedAt": "2026-11-22T16:18:50.699Z",
+      "pass": 187,
+      "portVectorsPut": 8397,
+      "vectorCap": 8397,
+      "vectorsWithheldByCap": 155674
+    }
+  },
+  "offlineTestRuns": [],
+  "oneExperiment": "the four stages are one experiment, reported together; no code or configuration change between stages (checked by stage_run.py and here)",
+  "rule": "experiment-combine/2",
+  "schema": "experiment-combined-v1",
+  "spark": {
+    "capNote": "with --vector-cap (P15-WO-15/18) the load COMPLETEs with a deterministic subset of at most the cap; the rest is withheld and counted in vectorsWithheldByCap",
+    "coauthoredWithEdges": 280150,
+    "entries": [
+      {
+        "format": "PARQUET",
+        "name": "Researcher",
+        "records": 86395,
+        "target": "NEPTUNE",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "Work",
+        "records": 47757,
+        "target": "NEPTUNE",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "Venue",
+        "records": 89,
+        "target": "NEPTUNE",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "Topic",
+        "records": 101,
+        "target": "NEPTUNE",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "Institution",
+        "records": 239,
+        "target": "NEPTUNE",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "AUTHORED",
+        "records": 120440,
+        "target": "NEPTUNE",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "PUBLISHED_IN",
+        "records": 28066,
+        "target": "NEPTUNE",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "COAUTHORED_WITH",
+        "records": 280150,
+        "target": "NEPTUNE",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "HAS_TOPIC",
+        "records": 120,
+        "target": "NEPTUNE",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "AFFILIATED_WITH",
+        "records": 0,
+        "target": "NEPTUNE",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "researcher-metrics",
+        "records": 86575,
+        "target": "DYNAMODB",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "researcher-resolution",
+        "records": 86395,
+        "target": "DYNAMODB",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "researcher-uncertainty",
+        "records": 86575,
+        "target": "DYNAMODB",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "component-membership",
+        "records": 86575,
+        "target": "DYNAMODB",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "community-membership",
+        "records": 86575,
+        "target": "DYNAMODB",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "bridges",
+        "records": 86575,
+        "target": "DYNAMODB",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "coreness",
+        "records": 86575,
+        "target": "DYNAMODB",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "path-evidence",
+        "records": 9,
+        "target": "DYNAMODB",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "edge-support",
+        "records": 368768,
+        "target": "DYNAMODB",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "affiliation-edges",
+        "records": 0,
+        "target": "DYNAMODB",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "work-topic-links",
+        "records": 120,
+        "target": "DYNAMODB",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "semantic-summaries",
+        "records": 164071,
+        "target": "S3_VECTORS",
+        "window": null
+      },
+      {
+        "format": "CSV",
+        "name": "Researcher",
+        "records": 86395,
+        "target": "NEPTUNE",
+        "window": null
+      },
+      {
+        "format": "CSV",
+        "name": "Work",
+        "records": 47757,
+        "target": "NEPTUNE",
+        "window": null
+      },
+      {
+        "format": "CSV",
+        "name": "Venue",
+        "records": 89,
+        "target": "NEPTUNE",
+        "window": null
+      },
+      {
+        "format": "CSV",
+        "name": "Topic",
+        "records": 101,
+        "target": "NEPTUNE",
+        "window": null
+      },
+      {
+        "format": "CSV",
+        "name": "Institution",
+        "records": 239,
+        "target": "NEPTUNE",
+        "window": null
+      },
+      {
+        "format": "CSV",
+        "name": "AUTHORED",
+        "records": 120440,
+        "target": "NEPTUNE",
+        "window": null
+      },
+      {
+        "format": "CSV",
+        "name": "PUBLISHED_IN",
+        "records": 28066,
+        "target": "NEPTUNE",
+        "window": null
+      },
+      {
+        "format": "CSV",
+        "name": "COAUTHORED_WITH",
+        "records": 280150,
+        "target": "NEPTUNE",
+        "window": null
+      },
+      {
+        "format": "CSV",
+        "name": "HAS_TOPIC",
+        "records": 120,
+        "target": "NEPTUNE",
+        "window": null
+      },
+      {
+        "format": "CSV",
+        "name": "AFFILIATED_WITH",
+        "records": 0,
+        "target": "NEPTUNE",
+        "window": null
+      },
+      {
+        "format": "JSON_LINES",
+        "name": "researcher-metrics",
+        "records": 86575,
+        "target": "DYNAMODB",
+        "window": null
+      },
+      {
+        "format": "JSON_LINES",
+        "name": "researcher-resolution",
+        "records": 86395,
+        "target": "DYNAMODB",
+        "window": null
+      },
+      {
+        "format": "JSON_LINES",
+        "name": "researcher-uncertainty",
+        "records": 86575,
+        "target": "DYNAMODB",
+        "window": null
+      },
+      {
+        "format": "JSON_LINES",
+        "name": "component-membership",
+        "records": 86575,
+        "target": "DYNAMODB",
+        "window": null
+      },
+      {
+        "format": "JSON_LINES",
+        "name": "community-membership",
+        "records": 86575,
+        "target": "DYNAMODB",
+        "window": null
+      },
+      {
+        "format": "JSON_LINES",
+        "name": "bridges",
+        "records": 86575,
+        "target": "DYNAMODB",
+        "window": null
+      },
+      {
+        "format": "JSON_LINES",
+        "name": "coreness",
+        "records": 86575,
+        "target": "DYNAMODB",
+        "window": null
+      },
+      {
+        "format": "JSON_LINES",
+        "name": "path-evidence",
+        "records": 9,
+        "target": "DYNAMODB",
+        "window": null
+      },
+      {
+        "format": "JSON_LINES",
+        "name": "edge-support",
+        "records": 368768,
+        "target": "DYNAMODB",
+        "window": null
+      },
+      {
+        "format": "JSON_LINES",
+        "name": "affiliation-edges",
+        "records": 0,
+        "target": "DYNAMODB",
+        "window": null
+      },
+      {
+        "format": "JSON_LINES",
+        "name": "work-topic-links",
+        "records": 120,
+        "target": "DYNAMODB",
+        "window": null
+      },
+      {
+        "format": "JSON_LINES",
+        "name": "semantic-summaries",
+        "records": 164071,
+        "target": "S3_VECTORS",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "researchers",
+        "records": 86395,
+        "target": "S3",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "researcher-resolution",
+        "records": 86395,
+        "target": "S3",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "works",
+        "records": 47757,
+        "target": "S3",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "work-resolution",
+        "records": 47757,
+        "target": "S3",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "venues",
+        "records": 89,
+        "target": "S3",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "topics",
+        "records": 101,
+        "target": "S3",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "institutions",
+        "records": 239,
+        "target": "S3",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "authored",
+        "records": 120440,
+        "target": "S3",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "published-in",
+        "records": 28066,
+        "target": "S3",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "coauthor-edges",
+        "records": 280150,
+        "target": "S3",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "edge-support",
+        "records": 368768,
+        "target": "S3",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "collaboration-stats",
+        "records": 86575,
+        "target": "S3",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "researcher-uncertainty",
+        "records": 86575,
+        "target": "S3",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "researcher-metrics",
+        "records": 86575,
+        "target": "S3",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "component-membership",
+        "records": 86575,
+        "target": "S3",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "components",
+        "records": 28968,
+        "target": "S3",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "component-summaries",
+        "records": 3,
+        "target": "S3",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "path-evidence",
+        "records": 9,
+        "target": "S3",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "distance-estimates",
+        "records": 12726,
+        "target": "S3",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "community-membership",
+        "records": 86575,
+        "target": "S3",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "communities",
+        "records": 29801,
+        "target": "S3",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "cross-community-edges",
+        "records": 17770,
+        "target": "S3",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "bridges",
+        "records": 86575,
+        "target": "S3",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "coreness",
+        "records": 86575,
+        "target": "S3",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "temporal-changes",
+        "records": 98353,
+        "target": "S3",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "community-matches",
+        "records": 137,
+        "target": "S3",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "window-summaries",
+        "records": 3,
+        "target": "S3",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "semantic-summaries",
+        "records": 164071,
+        "target": "S3",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "drop-records",
+        "records": 1829,
+        "target": "S3",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "work-topic-links",
+        "records": 120,
+        "target": "S3",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "affiliation-edges",
+        "records": 0,
+        "target": "S3",
+        "window": null
+      },
+      {
+        "format": "PARQUET",
+        "name": "loader-drop-records",
+        "records": 30,
+        "target": "S3",
+        "window": null
+      },
+      {
+        "format": "JSON_LINES",
+        "name": "resolution-unresolved-decisions",
+        "records": 23468,
+        "target": "S3",
+        "window": null
+      },
+      {
+        "format": "JSON_LINES",
+        "name": "resolution-conflict-decisions",
+        "records": 54007,
+        "target": "S3",
+        "window": null
+      },
+      {
+        "format": "JSON_LINES",
+        "name": "resolution-non-linked-links",
+        "records": 33456,
+        "target": "S3",
+        "window": null
+      }
+    ],
+    "expectedVectorsWithheldByCap": 155674,
+    "loadCanCompleteWithinMaxVectors": false,
+    "loaderMaxVectors": 8397,
+    "semanticSummaries": 164071,
+    "summaryVersion": "experiment-summaries/1"
+  },
+  "sparkFirstRunChecks": [
+    {
+      "accessDenied": {
+        "checked": [
+          "stdout",
+          "stderr"
+        ],
+        "curatedHadoopDenied": false,
+        "lines": []
+      },
+      "stdout": {
+        "completeLine": "s3://scholarchain-course-dd22322b-graph/graph/spark/snapshot-2026-11-25/run-6754312695924b7e3721448d02a21ed1",
+        "jsonlExportUri": "not recorded",
+        "jsonlFiles": "not recorded",
+        "maxHeapSizeBytes": "not recorded",
+        "maxHeapSizeLine": "not recorded"
+      },
+      "summaryVersion": "experiment-summaries/1",
+      "tempOrSpillPathsMentioned": [
+        "/mnt/tmp/blockmgr-679d907a-8733-4b5c-a319-8cb1d33bfb55",
+        "/mnt/tmp/spark-a0504527-ebd2-4d9d-ab8b-acc054598781",
+        "/mnt/tmp/spark-b809dc15-3f32-4f41-a016-b32fc4b6c647",
+        "/mnt/tmp/spark-b809dc15-3f32-4f41-a016-b32fc4b6c647/__spark_conf__18381436880109083139.zip",
+        "/mnt/tmp/spark-b809dc15-3f32-4f41-a016-b32fc4b6c647/__spark_libs__6699952481450449920.zip",
+        "/mnt/var/lib/hadoop/steps/s-0852195EKJ54DGQO65L/spark-warehouse'."
+      ],
+      "temporaryFilesRemain": {
+        "found": false,
+        "lines": []
+      }
+    }
+  ],
+  "stageStatus": {
+    "er": "SUCCEEDED",
+    "hadoop": "SUCCEEDED",
+    "loader": "FAILED",
+    "spark": "SUCCEEDED"
+  },
+  "vectorsWithheldByCap": {
+    "from": "the writing pass 187 (target/experiments/p15-b4-loader-50k/raw-run-01)",
+    "value": 155674,
+    "vectorCap": 8397
+  },
+  "windows": {
+    "er": {
+      "end": "2026-11-22T13:08:50.269Z",
+      "start": "2026-11-22T12:58:00.039Z"
+    },
+    "hadoop": {
+      "end": "2026-11-22T09:03:03.316Z",
+      "start": "2026-11-22T08:41:42.541Z"
+    },
+    "loader": {
+      "end": "2026-11-22T20:09:40.836Z",
+      "start": "2026-11-22T20:07:03.024Z"
+    },
+    "spark": {
+      "end": "2026-11-22T15:11:38.085Z",
+      "start": "2026-11-22T14:43:47.820Z"
+    }
+  }
+}

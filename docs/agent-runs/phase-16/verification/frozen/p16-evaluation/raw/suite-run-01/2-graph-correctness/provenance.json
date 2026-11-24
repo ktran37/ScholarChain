@@ -1,0 +1,137 @@
+{
+ "code": {
+  "experiments/p16-evaluation/evidence_checks.py": "00b4131fb5d61a7148210cfdb887657c99702f54c73c0a54cce0da6273667af3",
+  "experiments/p16-evaluation/graph_correctness.py": "2441479fa67434d0af13993687e2802581ffe67d53e35bbdff040a50c57a4e1d",
+  "experiments/p16-evaluation/p16graph.py": "f3d0b030025eab9941d38f5c26e389d52c1d4a5859dac818440b23b4e8f4c9b2",
+  "experiments/p16-evaluation/p16lib.py": "e5e441079d231fd027d608d9174c25c7e6fcec4f386dc646032d06cfa479f929"
+ },
+ "graphFiles": {
+  "jsonl/edge-support": [
+   "spark/b-local-checkpoint/run-1312cff6955d76b0bd27baf2978f972d/jsonl/edge-support/part-00000.jsonl"
+  ],
+  "jsonl/researcher-metrics": [
+   "spark/b-local-checkpoint/run-1312cff6955d76b0bd27baf2978f972d/jsonl/researcher-metrics/part-00000.jsonl"
+  ],
+  "jsonl/semantic-summaries": [
+   "spark/b-local-checkpoint/run-1312cff6955d76b0bd27baf2978f972d/jsonl/semantic-summaries/part-00000.jsonl"
+  ],
+  "neptune/AFFILIATED_WITH": [
+   "spark/b-local-checkpoint/run-1312cff6955d76b0bd27baf2978f972d/neptune/AFFILIATED_WITH/part-00000.csv"
+  ],
+  "neptune/AUTHORED": [
+   "spark/b-local-checkpoint/run-1312cff6955d76b0bd27baf2978f972d/neptune/AUTHORED/part-00000.csv"
+  ],
+  "neptune/COAUTHORED_WITH": [
+   "spark/b-local-checkpoint/run-1312cff6955d76b0bd27baf2978f972d/neptune/COAUTHORED_WITH/part-00000.csv"
+  ],
+  "neptune/HAS_TOPIC": [
+   "spark/b-local-checkpoint/run-1312cff6955d76b0bd27baf2978f972d/neptune/HAS_TOPIC/part-00000.csv"
+  ],
+  "neptune/Institution": [
+   "spark/b-local-checkpoint/run-1312cff6955d76b0bd27baf2978f972d/neptune/Institution/part-00000.csv"
+  ],
+  "neptune/PUBLISHED_IN": [
+   "spark/b-local-checkpoint/run-1312cff6955d76b0bd27baf2978f972d/neptune/PUBLISHED_IN/part-00000.csv"
+  ],
+  "neptune/Researcher": [
+   "spark/b-local-checkpoint/run-1312cff6955d76b0bd27baf2978f972d/neptune/Researcher/part-00000.csv"
+  ],
+  "neptune/Topic": [
+   "spark/b-local-checkpoint/run-1312cff6955d76b0bd27baf2978f972d/neptune/Topic/part-00000.csv"
+  ],
+  "neptune/Venue": [
+   "spark/b-local-checkpoint/run-1312cff6955d76b0bd27baf2978f972d/neptune/Venue/part-00000.csv"
+  ],
+  "neptune/Work": [
+   "spark/b-local-checkpoint/run-1312cff6955d76b0bd27baf2978f972d/neptune/Work/part-00000.csv"
+  ]
+ },
+ "inputs": {
+  "a3r5.runManifest": {
+   "bytes": 123987,
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-a3-spark-10k-r5/spark/_run-manifest.json",
+   "sha256": "33148be89953af64bf63e226181afe7cc0ee054e89a1f0dedacbee1d5c2ba96c"
+  },
+  "b3.runManifest": {
+   "bytes": 139572,
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-b3-spark-50k/raw-run-01/spark/_run-manifest.json",
+   "sha256": "d37b64420621fa894d9519f942d467e45064362b9db6e5d816f9d36e97739ff6"
+  },
+  "dblp.extract": {
+   "bytes": 4446033,
+   "path": "datasets/.cache/dblp/extract/dblp-2026-11-01-head-496732.xml",
+   "sha256": "8fbededa485f1415ea13f98b7130b1c518be993d786b88a3bcb4ab3f15c61280"
+  },
+  "e.queries": {
+   "bytes": 550989,
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-e-retrieval-modes-r2/queries.jsonl",
+   "sha256": "7aed178d527543da8a9302943b28e41e15bd5698e1c2d462f68c47b3061aace8"
+  },
+  "p0:SHA256SUMS": {
+   "path": "target/p16-local-preflight/SHA256SUMS",
+   "sha256": "c8d65123fa05b880dc53ab46055c7087c0e6bef3d3a6a6d93079d7c33ee7d069"
+  },
+  "p0:spark/b-local-checkpoint/run-1312cff6955d76b0bd27baf2978f972d/_run-manifest.json": {
+   "path": "target/p16-local-preflight/spark/b-local-checkpoint/run-1312cff6955d76b0bd27baf2978f972d/_run-manifest.json",
+   "sha256": "fa6949de0714eecd7e0c84ff365c5d25e8a596851ec85205fd523a2910d105d1"
+  },
+  "p0:spark/b-local-checkpoint/run-1312cff6955d76b0bd27baf2978f972d/jsonl/edge-support/part-00000.jsonl": {
+   "path": "target/p16-local-preflight/spark/b-local-checkpoint/run-1312cff6955d76b0bd27baf2978f972d/jsonl/edge-support/part-00000.jsonl",
+   "sha256": "4e76c43d1f1e5464d3b126ae240b0c24b2e28c8de33574541dc899ac7e8d8dc7"
+  },
+  "p0:spark/b-local-checkpoint/run-1312cff6955d76b0bd27baf2978f972d/jsonl/researcher-metrics/part-00000.jsonl": {
+   "path": "target/p16-local-preflight/spark/b-local-checkpoint/run-1312cff6955d76b0bd27baf2978f972d/jsonl/researcher-metrics/part-00000.jsonl",
+   "sha256": "74b9263d3578bf41fdbafaad11ad78184888abf57e87763f458864e0e5949eb1"
+  },
+  "p0:spark/b-local-checkpoint/run-1312cff6955d76b0bd27baf2978f972d/jsonl/semantic-summaries/part-00000.jsonl": {
+   "path": "target/p16-local-preflight/spark/b-local-checkpoint/run-1312cff6955d76b0bd27baf2978f972d/jsonl/semantic-summaries/part-00000.jsonl",
+   "sha256": "e8c9b19beb479e1e118ca53dccb701fd4fde05ecd04672739dfb21bfd4a370c2"
+  },
+  "p0:spark/b-local-checkpoint/run-1312cff6955d76b0bd27baf2978f972d/neptune/AFFILIATED_WITH/part-00000.csv": {
+   "path": "target/p16-local-preflight/spark/b-local-checkpoint/run-1312cff6955d76b0bd27baf2978f972d/neptune/AFFILIATED_WITH/part-00000.csv",
+   "sha256": "db387721910df6d1c0a2b4ca802519511ba44759d9a8aa2040014102749a4ef1"
+  },
+  "p0:spark/b-local-checkpoint/run-1312cff6955d76b0bd27baf2978f972d/neptune/AUTHORED/part-00000.csv": {
+   "path": "target/p16-local-preflight/spark/b-local-checkpoint/run-1312cff6955d76b0bd27baf2978f972d/neptune/AUTHORED/part-00000.csv",
+   "sha256": "763e859294d73c7991b353704871742e21e8dec44cfd0ca936e2778dbd8ca3a5"
+  },
+  "p0:spark/b-local-checkpoint/run-1312cff6955d76b0bd27baf2978f972d/neptune/COAUTHORED_WITH/part-00000.csv": {
+   "path": "target/p16-local-preflight/spark/b-local-checkpoint/run-1312cff6955d76b0bd27baf2978f972d/neptune/COAUTHORED_WITH/part-00000.csv",
+   "sha256": "05bc376e496045314243825c01ef08b7726d3cb4bb463cd99a85eac1d90b629d"
+  },
+  "p0:spark/b-local-checkpoint/run-1312cff6955d76b0bd27baf2978f972d/neptune/HAS_TOPIC/part-00000.csv": {
+   "path": "target/p16-local-preflight/spark/b-local-checkpoint/run-1312cff6955d76b0bd27baf2978f972d/neptune/HAS_TOPIC/part-00000.csv",
+   "sha256": "8bfaa577dc0f35376f0103da6155e03bc739c36c8271beb32eda88a55a53fa71"
+  },
+  "p0:spark/b-local-checkpoint/run-1312cff6955d76b0bd27baf2978f972d/neptune/Institution/part-00000.csv": {
+   "path": "target/p16-local-preflight/spark/b-local-checkpoint/run-1312cff6955d76b0bd27baf2978f972d/neptune/Institution/part-00000.csv",
+   "sha256": "262a85fd40bfa627833bf99eacc217a0a6680612f4a36c3aa407d7390f07e962"
+  },
+  "p0:spark/b-local-checkpoint/run-1312cff6955d76b0bd27baf2978f972d/neptune/PUBLISHED_IN/part-00000.csv": {
+   "path": "target/p16-local-preflight/spark/b-local-checkpoint/run-1312cff6955d76b0bd27baf2978f972d/neptune/PUBLISHED_IN/part-00000.csv",
+   "sha256": "6e6c4e814595ec2b8df1d8f22e1424b2b0f062b61b56174b7746d9eb887e4acd"
+  },
+  "p0:spark/b-local-checkpoint/run-1312cff6955d76b0bd27baf2978f972d/neptune/Researcher/part-00000.csv": {
+   "path": "target/p16-local-preflight/spark/b-local-checkpoint/run-1312cff6955d76b0bd27baf2978f972d/neptune/Researcher/part-00000.csv",
+   "sha256": "bd273611b8b01c61538ac19deac2c2b4aba7894cb276d7ebe1ae95a94df80736"
+  },
+  "p0:spark/b-local-checkpoint/run-1312cff6955d76b0bd27baf2978f972d/neptune/Topic/part-00000.csv": {
+   "path": "target/p16-local-preflight/spark/b-local-checkpoint/run-1312cff6955d76b0bd27baf2978f972d/neptune/Topic/part-00000.csv",
+   "sha256": "f1c6f1b146809412896cd9953e7e5cbae41bdadf269526c5a8c989c6ecfd0cf9"
+  },
+  "p0:spark/b-local-checkpoint/run-1312cff6955d76b0bd27baf2978f972d/neptune/Venue/part-00000.csv": {
+   "path": "target/p16-local-preflight/spark/b-local-checkpoint/run-1312cff6955d76b0bd27baf2978f972d/neptune/Venue/part-00000.csv",
+   "sha256": "b3d84e7dffa8a063cc4f123985275bbb1e1707e836f5ace89b6450f8191d9c4a"
+  },
+  "p0:spark/b-local-checkpoint/run-1312cff6955d76b0bd27baf2978f972d/neptune/Work/part-00000.csv": {
+   "path": "target/p16-local-preflight/spark/b-local-checkpoint/run-1312cff6955d76b0bd27baf2978f972d/neptune/Work/part-00000.csv",
+   "sha256": "c4ed1b89db1f7ae57064bdd275df093b182539abc6c118370ffed7404665e66e"
+  },
+  "p0:spark/compare-phase15.json": {
+   "path": "target/p16-local-preflight/spark/compare-phase15.json",
+   "sha256": "c03b83e0989c8d4df7e99849c2d788f27a0d11dcd20ac9df203c153b51b27bf5"
+  }
+ },
+ "lib": "p16lib/1",
+ "rule": "p16-graph/1"
+}

@@ -199,7 +199,7 @@ The system outputs include:
 - Optional OpenSearch indexes.
 - REST API responses with evidence bundles.
 - CloudWatch logs, metrics, traces, dashboards, and alarms.
-- Elasticity and performance experiment results. Phase 15 results: [docs/experiments.md](docs/experiments.md).
+- Elasticity and performance experiment results. Phase 15 results: [docs/experiments.md](docs/experiments.md). Phase 16 evaluation: [docs/evaluation.md](docs/evaluation.md).
 - A complete agent-generated source repository containing every submitted agent definition and reproducibility work order.
 - A final report, architecture diagrams, runbook, demonstration video, and cleanup evidence.
 

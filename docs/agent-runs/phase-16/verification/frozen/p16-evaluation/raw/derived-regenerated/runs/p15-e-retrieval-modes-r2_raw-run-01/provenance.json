@@ -1,0 +1,29 @@
+{
+  "accountIdsMasked": {
+    "answers.csv": 0,
+    "modes.csv": 0,
+    "modes.svg": 0
+  },
+  "deriveVersion": "experiment-derive/4",
+  "derivedOutputRule": "experiment-derived-output/1",
+  "knownAccountIdCount": 0,
+  "outputs": [
+    "answers.csv",
+    "modes.csv",
+    "modes.svg",
+    "provenance.json"
+  ],
+  "rawDirectory": "target/experiments/p15-e-retrieval-modes-r2/raw-run-01",
+  "rawInputsSha256": {
+    "summary.json": "fb0370f12a6aadd2a34749bc8e41b6077c311b073a706fd3e6d672c39de5a4c4"
+  },
+  "rawSha256Sums": "verified for every input used",
+  "runRecord": {
+    "exitCode": 0,
+    "from": "target/experiments/p15-e-retrieval-modes-r2/20261122T020504Z/run-record.json",
+    "sha256": "63c2f2667fe1778b40f84d6b785f37b5b4b453fbd40db7100fe827cb933cc295",
+    "status": "SUCCEEDED"
+  },
+  "timestampsConvertedToUtc": {},
+  "timezone": "every timestamp in these outputs is UTC (...Z); capacity.csv atRaw holds the raw value"
+}

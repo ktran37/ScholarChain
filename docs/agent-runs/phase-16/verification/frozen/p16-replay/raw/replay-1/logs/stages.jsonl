@@ -1,0 +1,5 @@
+{"stage":"sbt-export","startedAtUtc":"2026-11-24T16:58:47Z","endedAtUtc":"2026-11-24T16:58:50Z","exit":0}
+{"stage":"classpath-check","startedAtUtc":"2026-11-24T16:58:50Z","endedAtUtc":"2026-11-24T16:58:50Z","exit":0}
+{"stage":"hadoop","startedAtUtc":"2026-11-24T16:58:50Z","endedAtUtc":"2026-11-24T16:59:25Z","exit":0}
+{"stage":"er-raw","startedAtUtc":"2026-11-24T16:59:25Z","endedAtUtc":"2026-11-24T16:59:58Z","exit":0}
+{"stage":"spark-b","startedAtUtc":"2026-11-24T16:59:58Z","endedAtUtc":"2026-11-24T17:00:58Z","exit":0}

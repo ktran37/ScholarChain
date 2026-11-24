@@ -1,0 +1,40 @@
+{
+ "schemaVersion": "experiment-manifest-v1",
+ "id": "p16-replay",
+ "description": "Replay-only run of Phase 16 group 7 (D8). It exists because both replays of p16-evaluation (2026-11-24) FAILED before their Spark stage (an ERR trap in replay_local_10k.sh fired on the expected diff exit 1); that run stays frozen, labelled FAILED, a negative result, and its determinism-replay-1 and -2 are not cited. Steps replay-1, determinism-replay-1, replay-2, determinism-replay-2 with the commands, definitions and inputs of p16-evaluation (suite.json, pinned by sha256): each replay against the pinned P0 tree, the local run of the frozen Phase 15 A inputs. The limit of the measure, stated before the run: resourceLimits.knownLimit. NO AWS call and NO model call: region is required by the schema and unused; costBoundUsd is the schema minimum, the expected cost is 0. Commit: the record's git-sha; start, end and run IDs: the run record.",
+ "region": "us-east-1",
+ "costBoundUsd": 0.01,
+ "wallClockBoundSeconds": 3600,
+ "maxTotalQueries": 1,
+ "resourceLimits": {
+  "maxClients": 1,
+  "awsCalls": "none",
+  "modelCalls": "none",
+  "network": "none (local Coursier cache)",
+  "localReplays": 2,
+  "suiteRuns": 0,
+  "hypothesis": "none tested: measures whether each of two local replays reproduces the pinned P0 outputs; a difference is a result, not a failure",
+  "knownLimit": "Stated before the run, from the code (human decision 2026-11-24: state the limit; no definition or threshold changed). The Hadoop _run-manifest.json holds wall-clock timings (PipelineDriver.scala); Spark hashes that text (Inputs.scala) into its run ID (Pipeline.scala); derived records carry provenance.runId and an absolute inputPath (SparkSupport.scala); recordDigest hashes the full record (Export.scala). So against P0 sparkLogicalEqual is expected to be false, the Spark run IDs to differ, and, for tables whose records carry provenance or a run ID, recordDigest and contentHash to differ and their Parquet and .crc files to be DIFFERENT, by construction: none of these shows or refutes determinism of the results. This need not hold for empty tables or for the three byte-copy pass-through tables (Export.scala PassThrough: resolution-unresolved-decisions, resolution-conflict-decisions, resolution-non-linked-links); there equality is informative. Besides those tables, the measures of determinism_compare.py for Spark: (1) plain-text table files (jsonl/ and neptune/ CSV) counted EQUAL_RAW or EQUAL_NORMALIZED after the output root, the repository path and the Spark run ID are normalized (EQUAL_RAW is a total over all compared subtrees with no file list, so Spark's share has to be inferred from the files absent from the other lists); (2) recordCountEqual per table in sparkTableDigests, which is row counts only: equal counts do not show equal records, so it is not a determinism measure on its own. Whether they are equal is what the run measures; nothing else about Spark equality is claimed.",
+  "environment": "local macOS arm64 (the human's machine), openjdk 17, sbt 1.12, python3 standard library; stages LC_ALL=en_US.UTF-8 (p16-evaluation's stages ran under C; P0's locale is not recorded)",
+  "replayInputs": "suite.json inputs replay.* (path and sha256), checked by replay_local_10k.sh before anything runs",
+  "priorRun": "p16-evaluation raw-run-01: FAILED (replay-1, replay-2 exit 1), raw SHA256SUMS 11c7e63110bea6593b968a11c9cef3e4c7f016c3745e0c206e0b17a361dc3dff",
+  "suiteSha256": "3a730617400d20048bdf315ab937b696c355797d04bbb4efa05f9a89a1f9b17a",
+  "p0Sha256sums": "c8d65123fa05b880dc53ab46055c7087c0e6bef3d3a6a6d93079d7c33ee7d069"
+ },
+ "command": [
+  "experiments/p16-evaluation/run_p16_evaluation.sh",
+  "--suite",
+  "experiments/p16-evaluation/suite.json",
+  "--suite-sha256",
+  "3a730617400d20048bdf315ab937b696c355797d04bbb4efa05f9a89a1f9b17a",
+  "--only",
+  "replays"
+ ],
+ "metricLocations": [
+  "target/experiments/p16-replay/raw-run-01/determinism-replay-1",
+  "target/experiments/p16-replay/raw-run-01/determinism-replay-2",
+  "target/experiments/p16-replay/raw-run-01/logs",
+  "target/experiments/p16-replay/raw-run-01/steps.jsonl"
+ ],
+ "outputDir": "target/experiments/p16-replay/raw-run-01"
+}

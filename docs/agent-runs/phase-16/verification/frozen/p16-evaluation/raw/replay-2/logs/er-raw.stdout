@@ -1,0 +1,4 @@
+run run-971f6ec9e6575f80abd6bb282336ddfd: CREATED <REPO>/target/experiments/p16-evaluation/raw-run-01/replay-2/er/raw/run-971f6ec9e6575f80abd6bb282336ddfd
+  RESEARCHER_IDENTITY input=52882 accepted=977 rejected=166 unresolved=24612 conflict=1 overflow=0 invalid=27126
+  WORK input=465985 accepted=0 rejected=11013 unresolved=181 conflict=88806 overflow=365963 invalid=22
+  unattributedInvalid=0 reviewItems=113600 manifestSha256=sha256:30a0ea3f704568336b9c2ab3a77b9b9dc2a0d16018399ab25fa4db173328d1c0

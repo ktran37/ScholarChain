@@ -1,0 +1,3164 @@
+{
+ "coauthorEdgeSupport": {
+  "allConditions": {
+   "denominator": 6893,
+   "numerator": 6893,
+   "value": 1.0,
+   "wilson95": {
+    "lower": 0.9994430118709223,
+    "upper": 1.0
+   }
+  },
+  "bothEndpointsAuthoredEverySupportWork": {
+   "denominator": 6893,
+   "numerator": 6893,
+   "value": 1.0,
+   "wilson95": {
+    "lower": 0.9994430118709223,
+    "upper": 1.0
+   }
+  },
+  "edges": 6893,
+  "firstFailingEdges": [],
+  "supportCountEqualsJointPublicationCount": {
+   "denominator": 6893,
+   "numerator": 6893,
+   "value": 1.0,
+   "wilson95": {
+    "lower": 0.9994430118709223,
+    "upper": 1.0
+   }
+  },
+  "supportRowsExist": {
+   "denominator": 6893,
+   "numerator": 6893,
+   "value": 1.0,
+   "wilson95": {
+    "lower": 0.9994430118709223,
+    "upper": 1.0
+   }
+  },
+  "supportWorkYearsInWindow": {
+   "denominator": 6893,
+   "numerator": 6893,
+   "value": 1.0,
+   "wilson95": {
+    "lower": 0.9994430118709223,
+    "upper": 1.0
+   }
+  }
+ },
+ "counts": {
+  "edgeSupportRows": 7250,
+  "edges": {
+   "AFFILIATED_WITH": 0,
+   "AUTHORED": 11702,
+   "COAUTHORED_WITH": 6893,
+   "HAS_TOPIC": 120,
+   "PUBLISHED_IN": 10514
+  },
+  "nodes": {
+   "Institution": 239,
+   "Researcher": 11096,
+   "Topic": 101,
+   "Venue": 54,
+   "Work": 10553
+  }
+ },
+ "duplicateRate": {
+  "AFFILIATED_WITH": {
+   "denominator": 0,
+   "numerator": 0,
+   "value": null,
+   "wilson95": null
+  },
+  "AUTHORED": {
+   "denominator": 11702,
+   "numerator": 0,
+   "value": 0.0,
+   "wilson95": {
+    "lower": 2.710505431213761e-20,
+    "upper": 0.00032816597031557046
+   }
+  },
+  "COAUTHORED_WITH": {
+   "denominator": 6893,
+   "numerator": 0,
+   "value": 0.0,
+   "wilson95": {
+    "lower": 0.0,
+    "upper": 0.0005569881290777104
+   }
+  },
+  "COAUTHORED_WITH.endpointPairPerWindow": {
+   "denominator": 6893,
+   "numerator": 0,
+   "value": 0.0,
+   "wilson95": {
+    "lower": 0.0,
+    "upper": 0.0005569881290777104
+   }
+  },
+  "HAS_TOPIC": {
+   "denominator": 120,
+   "numerator": 0,
+   "value": 0.0,
+   "wilson95": {
+    "lower": 0.0,
+    "upper": 0.031019166418703486
+   }
+  },
+  "Institution": {
+   "denominator": 239,
+   "numerator": 0,
+   "value": 0.0,
+   "wilson95": {
+    "lower": 0.0,
+    "upper": 0.01581879321327306
+   }
+  },
+  "PUBLISHED_IN": {
+   "denominator": 10514,
+   "numerator": 0,
+   "value": 0.0,
+   "wilson95": {
+    "lower": 0.0,
+    "upper": 0.00036523262265685896
+   }
+  },
+  "Researcher": {
+   "denominator": 11096,
+   "numerator": 0,
+   "value": 0.0,
+   "wilson95": {
+    "lower": 0.0,
+    "upper": 0.0003460823143236374
+   }
+  },
+  "Topic": {
+   "denominator": 101,
+   "numerator": 0,
+   "value": 0.0,
+   "wilson95": {
+    "lower": 0.0,
+    "upper": 0.03664064639985608
+   }
+  },
+  "Venue": {
+   "denominator": 54,
+   "numerator": 0,
+   "value": 0.0,
+   "wilson95": {
+    "lower": 0.0,
+    "upper": 0.0664135880908964
+   }
+  },
+  "Work": {
+   "denominator": 10553,
+   "numerator": 0,
+   "value": 0.0,
+   "wilson95": {
+    "lower": 0.0,
+    "upper": 0.00036388334860181317
+   }
+  },
+  "Work.sameTitleAndYearGroups": {
+   "examples": [
+    {
+     "ids": [
+      "doi:10.1109/dac.1999.781365",
+      "doi:10.1145/309847.309985"
+     ],
+     "normalizedTitle": "a novel vlsi layout fabric for deep sub micron applications",
+     "year": "1999"
+    },
+    {
+     "ids": [
+      "orcid-work:9999-0000-0000-0000/work/202",
+      "orcid-work:9999-0000-0000-0019/work/201"
+     ],
+     "normalizedTitle": "a synthetic study of coauthorship windows",
+     "year": "2022"
+    },
+    {
+     "ids": [
+      "doi:10.1007/978-1-4899-7687-1_912",
+      "doi:10.1007/978-1-4899-7687-1_916"
+     ],
+     "normalizedTitle": "active learning",
+     "year": "2017"
+    },
+    {
+     "ids": [
+      "doi:10.1007/978-0-387-09823-4_49",
+      "doi:10.1007/978-0-387-30164-8_102"
+     ],
+     "normalizedTitle": "causal discovery",
+     "year": "2010"
+    },
+    {
+     "ids": [
+      "doi:10.1007/978-1-4419-5906-5_186",
+      "doi:10.1081/e-eia-120046536"
+     ],
+     "normalizedTitle": "common criteria",
+     "year": "2011"
+    },
+    {
+     "ids": [
+      "doi:10.1201/9781420035179.ch62",
+      "doi:10.1201/9781420035179.ch63",
+      "doi:10.1201/9781420035179.ch64"
+     ],
+     "normalizedTitle": "computational geometry",
+     "year": "2004"
+    },
+    {
+     "ids": [
+      "doi:10.1201/9781420035179.ch54",
+      "doi:10.1201/9781420035315.ch49"
+     ],
+     "normalizedTitle": "computer graphics",
+     "year": "2004"
+    },
+    {
+     "ids": [
+      "doi:10.1007/978-1-4419-5906-5_315",
+      "doi:10.1081/e-eia-120046713"
+     ],
+     "normalizedTitle": "covert channels",
+     "year": "2011"
+    },
+    {
+     "ids": [
+      "doi:10.1007/978-0-387-30164-8_291",
+      "doi:10.1007/978-0-387-30164-8_888"
+     ],
+     "normalizedTitle": "expectation maximization algorithm",
+     "year": "2010"
+    },
+    {
+     "ids": [
+      "doi:10.1007/978-0-387-73003-5_1058",
+      "doi:10.1201/9781420064995-c36"
+     ],
+     "normalizedTitle": "eye tracking",
+     "year": "2009"
+    },
+    {
+     "ids": [
+      "dblp:reference/crc/Gonzalez04a",
+      "dblp:reference/crc/Vairaktarakis04"
+     ],
+     "normalizedTitle": "flexible hybrid flowshops",
+     "year": "2004"
+    },
+    {
+     "ids": [
+      "doi:10.1109/dac.1999.782107",
+      "doi:10.1145/309847.310045"
+     ],
+     "normalizedTitle": "functional timing analysis for ip characterization",
+     "year": "1999"
+    },
+    {
+     "ids": [
+      "doi:10.1201/9781420035179.ch55",
+      "doi:10.1201/9781420035315.ch58"
+     ],
+     "normalizedTitle": "geographic information systems",
+     "year": "2004"
+    },
+    {
+     "ids": [
+      "doi:10.1007/978-0-387-31439-6_376",
+      "doi:10.1201/b17360-16"
+     ],
+     "normalizedTitle": "gesture recognition",
+     "year": "2014"
+    },
+    {
+     "ids": [
+      "doi:10.1007/978-0-387-30164-8_373",
+      "doi:10.1007/978-0-387-30164-8_374"
+     ],
+     "normalizedTitle": "hypothesis space",
+     "year": "2010"
+    },
+    {
+     "ids": [
+      "doi:10.1007/978-1-4419-5906-5_1315",
+      "doi:10.1007/978-1-4419-5906-5_1323"
+     ],
+     "normalizedTitle": "ic integrated circuit",
+     "year": "2011"
+    },
+    {
+     "ids": [
+      "doi:10.1007/978-1-4419-5906-5_78",
+      "doi:10.1081/e-eia-120046288"
+     ],
+     "normalizedTitle": "identity management",
+     "year": "2011"
+    },
+    {
+     "ids": [
+      "doi:10.1201/9781420011746.ch7",
+      "doi:10.1201/9781420011746.ch8"
+     ],
+     "normalizedTitle": "imprecise computation model",
+     "year": "2007"
+    },
+    {
+     "ids": [
+      "dblp:reference/crc/X12b",
+      "doi:10.1201/b11631-13",
+      "doi:10.1201/b13055-20"
+     ],
+     "normalizedTitle": "index",
+     "year": "2012"
+    },
+    {
+     "ids": [
+      "doi:10.1007/0-387-23483-7_198",
+      "doi:10.1201/9781420034981.ch20"
+     ],
+     "normalizedTitle": "index calculus",
+     "year": "2005"
+    }
+   ],
+   "groups": 47,
+   "note": "indicator only: distinct IDs sharing normalizedTitle and year",
+   "works": 98
+  }
+ },
+ "graphSource": {
+  "note": "loader-ready text outputs (neptune CSV, jsonl) of the local 10k Spark run; Parquet not read",
+  "p0Root": "target/p16-local-preflight",
+  "sparkRunDir": "spark/b-local-checkpoint/run-1312cff6955d76b0bd27baf2978f972d"
+ },
+ "group": "2-graph-correctness",
+ "knownSmallGraphTests": {
+  "categoryPatterns": {
+   "bridges": "bridge|betweenness|participation|\\bPC\\b",
+   "communities": "communit|label propagation",
+   "components": "component",
+   "degree": "degree|\\bW_r\\b|\\bC_r\\b|weighted|pair weights",
+   "k-core": "k-core|kcore|coreness",
+   "paths": "\\bpath|distance|bfs|hop"
+  },
+  "filesRead": {
+   "modules/spark/src/test/scala/org/scholarchain/spark/AnalyticsFixturesSpec.scala": "12ca58f7146ae0f62a8c8b63e0234217a3067a3782863512bc9ce123c16fa3ee",
+   "modules/spark/src/test/scala/org/scholarchain/spark/CloudConfigInputTool.scala": "4e53c3e14ae4b8bff8daf5e5efe6ddab62855465a988d791178b6db8f8566e34",
+   "modules/spark/src/test/scala/org/scholarchain/spark/CourseCloudConfigSpec.scala": "4d51a4315e75568497458be2106ac08b0864dd94338d61aa44bc6d80202e68a3",
+   "modules/spark/src/test/scala/org/scholarchain/spark/ExportSpec.scala": "f43ecf4a17ccc1e2ffecdede7b0224f147ef700c6adf8949038e155a4106d11a",
+   "modules/spark/src/test/scala/org/scholarchain/spark/GraphFixturesSpec.scala": "56bf550ea338072f3669e4be55d22f6d4ed99083174d3f8bd60cbbddf782be78",
+   "modules/spark/src/test/scala/org/scholarchain/spark/InputFixture.scala": "4661fe33ed60de4a6f0c9672b2e5c3905c939972de48a55a3e769505803cecf4",
+   "modules/spark/src/test/scala/org/scholarchain/spark/InputsSpec.scala": "10239ed2fa042687aa319acd7caad932a305d524bffb4e19b738c48e18b9ce32",
+   "modules/spark/src/test/scala/org/scholarchain/spark/LoaderEdgesSpec.scala": "a52b1586d6bb4a583e96065d86006eef6893f4fcfd18b7a17b5b85d7595ff522",
+   "modules/spark/src/test/scala/org/scholarchain/spark/LoaderExportSpec.scala": "30ef3895284704923601258031a769b96bfed672afe1c64a499bc9377bdb5f35",
+   "modules/spark/src/test/scala/org/scholarchain/spark/MinimizedFixtureTool.scala": "26b1d5bfc5f1dc62b49e970b97dafdd0a1dd762782d0f2389473354425c20d25",
+   "modules/spark/src/test/scala/org/scholarchain/spark/RealMinimizedSpec.scala": "bfc1e28e00285f3a4d617e69805884e86927987edce156648424270b94cb1bb3",
+   "modules/spark/src/test/scala/org/scholarchain/spark/RepairP11R09Spec.scala": "dbb03df7f7697dd34f4a49a0e105b896a8da6f2f5dfa37c863eddda27bed75da",
+   "modules/spark/src/test/scala/org/scholarchain/spark/RepairP11R12Spec.scala": "b689e7f33d3f2aaa3e18dadbf89809688b0287c559ab13ab8d9f7398295c7939",
+   "modules/spark/src/test/scala/org/scholarchain/spark/RepairP15WrongFsSpec.scala": "754d6999d6988649a14e5d558fe043a47952f9aee776a144e6e8591a6c7580d0",
+   "modules/spark/src/test/scala/org/scholarchain/spark/RepairR11Spec.scala": "1e12b3b909db641a3da3ce39b272fb23b68debef3434c51479cd888d26a3d4f5",
+   "modules/spark/src/test/scala/org/scholarchain/spark/RepairR2Spec.scala": "feb632b6a5b03192156628f338757b0444ce4b51f967589e4f9eea8aa4c45a25",
+   "modules/spark/src/test/scala/org/scholarchain/spark/RepairR3Spec.scala": "f4c636a8a501eff750c1c9d2c36f08b0a6bd46908ca400cb9b5ff42b374819eb",
+   "modules/spark/src/test/scala/org/scholarchain/spark/RepairR8Spec.scala": "a77d7e998c94f1444f7c562d6f328f3d52fe095643eea49ef2d0c4b1849fee34",
+   "modules/spark/src/test/scala/org/scholarchain/spark/SparkSuite.scala": "39fd1e192e913fe707fdf220c9af5f21f43981385174a6b36f9b2cf82bf588b1",
+   "modules/spark/src/test/scala/org/scholarchain/spark/StreamDump.scala": "aa33f6efa4d0b8673cffc6b669254d3f3c657991aa03f32a1848e3a08d402a9e",
+   "modules/spark/src/test/scala/org/scholarchain/spark/TableDump.scala": "bfe11a41dc9bfdb03eb4f7c1c751e352a89ee3c9045345bfa7308ebfb2c5653d"
+  },
+  "passEvidence": "the fresh-clone `sbt clean check` log of WO-03 (spark module test report); not run by this script",
+  "perCategory": {
+   "bridges": 7,
+   "communities": 4,
+   "components": 4,
+   "degree": 2,
+   "k-core": 3,
+   "paths": 8
+  },
+  "tests": [
+   {
+    "categories": [
+     "bridges",
+     "communities",
+     "components",
+     "k-core",
+     "paths"
+    ],
+    "file": "modules/spark/src/test/scala/org/scholarchain/spark/AnalyticsFixturesSpec.scala",
+    "line": 95,
+    "name": "triangle plus pendant: component, coreness, community, PC, path and exact sampled measures"
+   },
+   {
+    "categories": [
+     "bridges",
+     "communities",
+     "degree"
+    ],
+    "file": "modules/spark/src/test/scala/org/scholarchain/spark/AnalyticsFixturesSpec.scala",
+    "line": 171,
+    "name": "two cliques joined by one bridge researcher: communities, PC, cross-community degree, betweenness"
+   },
+   {
+    "categories": [
+     "bridges",
+     "components"
+    ],
+    "file": "modules/spark/src/test/scala/org/scholarchain/spark/AnalyticsFixturesSpec.scala",
+    "line": 229,
+    "name": "disconnected graph with singletons: components, NO_PATH, ENDPOINT_NOT_IN_GRAPH, undefined PC"
+   },
+   {
+    "categories": [
+     "bridges",
+     "communities",
+     "k-core",
+     "paths"
+    ],
+    "file": "modules/spark/src/test/scala/org/scholarchain/spark/AnalyticsFixturesSpec.scala",
+    "line": 303,
+    "name": "star: one community, PC 0, coreness 1, the centre carries every leaf-to-leaf path"
+   },
+   {
+    "categories": [
+     "components"
+    ],
+    "file": "modules/spark/src/test/scala/org/scholarchain/spark/AnalyticsFixturesSpec.scala",
+    "line": 356,
+    "name": "caps below the needed rounds: LPA records converged=false; components publish nothing and say so"
+   },
+   {
+    "categories": [
+     "communities"
+    ],
+    "file": "modules/spark/src/test/scala/org/scholarchain/spark/AnalyticsFixturesSpec.scala",
+    "line": 393,
+    "name": "temporal: per-window changes and community matching by member overlap"
+   },
+   {
+    "categories": [
+     "paths"
+    ],
+    "file": "modules/spark/src/test/scala/org/scholarchain/spark/CourseCloudConfigSpec.scala",
+    "line": 347,
+    "name": "on the three DBLP records left unmerged: (1) distance 1, (2) and (3) NO_PATH, other windows absent"
+   },
+   {
+    "categories": [
+     "paths"
+    ],
+    "file": "modules/spark/src/test/scala/org/scholarchain/spark/CourseCloudConfigSpec.scala",
+    "line": 370,
+    "name": "when the resolver merges the two Guadagno positions, pair (2) is found at distance 2"
+   },
+   {
+    "categories": [
+     "degree"
+    ],
+    "file": "modules/spark/src/test/scala/org/scholarchain/spark/GraphFixturesSpec.scala",
+    "line": 18,
+    "name": "triangle plus pendant: C_r, W_r, T_r, A_r, M_r and pair weights"
+   },
+   {
+    "categories": [
+     "components"
+    ],
+    "file": "modules/spark/src/test/scala/org/scholarchain/spark/GraphFixturesSpec.scala",
+    "line": 425,
+    "name": "ResearcherMetrics assembly from the statistics and a component membership (job 4 stand-in)"
+   },
+   {
+    "categories": [
+     "paths"
+    ],
+    "file": "modules/spark/src/test/scala/org/scholarchain/spark/LoaderExportSpec.scala",
+    "line": 393,
+    "name": "load manifest: Phase 6 PARQUET entries kept; CSV and JSON-lines entries at disjoint paths with hashes"
+   },
+   {
+    "categories": [
+     "paths"
+    ],
+    "file": "modules/spark/src/test/scala/org/scholarchain/spark/RepairP15WrongFsSpec.scala",
+    "line": 141,
+    "name": "resolution input paths join the run directory with one slash (no '//' after the bucket)"
+   },
+   {
+    "categories": [
+     "k-core"
+    ],
+    "file": "modules/spark/src/test/scala/org/scholarchain/spark/RepairR2Spec.scala",
+    "line": 19,
+    "name": "F1: the coreness distribution counter is bucketed: 14 distinct corenesses run under driverRowLimit 10"
+   },
+   {
+    "categories": [
+     "bridges"
+    ],
+    "file": "modules/spark/src/test/scala/org/scholarchain/spark/RepairR2Spec.scala",
+    "line": 92,
+    "name": "F2: window-summary means, PC and betweenness are identical with 1 and 8 partitions"
+   },
+   {
+    "categories": [
+     "bridges"
+    ],
+    "file": "modules/spark/src/test/scala/org/scholarchain/spark/RepairR3Spec.scala",
+    "line": 27,
+    "name": "finding 1: bridge sampleSize or randomSeed changes the run ID and configHash"
+   },
+   {
+    "categories": [
+     "bridges"
+    ],
+    "file": "modules/spark/src/test/scala/org/scholarchain/spark/RepairR3Spec.scala",
+    "line": 138,
+    "name": "finding 1 end to end (AnalyticsRunner.configExtras): only bridge randomSeed or sampleSize changes, same checkpointDir"
+   },
+   {
+    "categories": [
+     "paths"
+    ],
+    "file": "modules/spark/src/test/scala/org/scholarchain/spark/RepairR3Spec.scala",
+    "line": 159,
+    "name": "checkpointDir is a scratch path: runs differing only in it share the run ID and configHash"
+   },
+   {
+    "categories": [
+     "paths"
+    ],
+    "file": "modules/spark/src/test/scala/org/scholarchain/spark/RepairR3Spec.scala",
+    "line": 234,
+    "name": "finding 2: benchmark paths through both records of a CONFLICT pair are counted from the data"
+   }
+  ]
+ },
+ "orphanRate": {
+  "Institution": {
+   "denominator": 239,
+   "numerator": 239,
+   "relation": "AFFILIATED_WITH",
+   "value": 1.0,
+   "wilson95": {
+    "lower": 0.984181206786727,
+    "upper": 1.0
+   }
+  },
+  "Researcher": {
+   "denominator": 11096,
+   "numerator": 0,
+   "relation": "AUTHORED",
+   "value": 0.0,
+   "wilson95": {
+    "lower": 0.0,
+    "upper": 0.0003460823143236374
+   }
+  },
+  "Topic": {
+   "denominator": 101,
+   "numerator": 67,
+   "relation": "HAS_TOPIC",
+   "value": 0.6633663366336634,
+   "wilson95": {
+    "lower": 0.5667267191475079,
+    "upper": 0.7480342577713511
+   }
+  },
+  "Venue": {
+   "denominator": 54,
+   "numerator": 0,
+   "relation": "PUBLISHED_IN",
+   "value": 0.0,
+   "wilson95": {
+    "lower": 0.0,
+    "upper": 0.0664135880908964
+   }
+  },
+  "Work": {
+   "denominator": 10553,
+   "numerator": 3195,
+   "relation": "AUTHORED",
+   "value": 0.30275750971287785,
+   "wilson95": {
+    "lower": 0.2940646236826458,
+    "upper": 0.31159394225881426
+   },
+   "worksWithAuthorCount0": 3195
+  }
+ },
+ "p0VersusA3r5": {
+  "different": [
+   "runId",
+   "input.hadoop-author-papers.contentHash",
+   "input.hadoop-enrichment.contentHash",
+   "input.hadoop-institutions.contentHash",
+   "input.hadoop-pair-candidates.contentHash",
+   "input.hadoop-run-manifest.contentHash",
+   "input.hadoop-selected-works.contentHash",
+   "input.hadoop-topics.contentHash",
+   "input.hadoop-venues.contentHash",
+   "input.hadoop-work-topic-links.contentHash",
+   "input.hadoop-works.contentHash",
+   "input.resolution-decisions.contentHash",
+   "input.resolution-identity-links.contentHash",
+   "input.resolution-run-manifest.contentHash",
+   "input.resolution-work-links.contentHash",
+   "input.spark-analytics-config-v1.contentHash",
+   "input.spark-checkpoint-dir.contentHash",
+   "output.authored.contentHash",
+   "output.bridges.recordCount",
+   "output.bridges.contentHash",
+   "output.coauthor-edges.contentHash",
+   "output.collaboration-stats.recordCount",
+   "output.collaboration-stats.contentHash",
+   "output.communities.recordCount",
+   "output.communities.contentHash",
+   "output.community-matches.recordCount",
+   "output.community-matches.contentHash",
+   "output.community-membership.recordCount",
+   "output.community-membership.contentHash",
+   "output.component-membership.recordCount",
+   "output.component-membership.contentHash",
+   "output.component-summaries.contentHash",
+   "output.components.recordCount",
+   "output.components.contentHash",
+   "output.coreness.recordCount",
+   "output.coreness.contentHash",
+   "output.cross-community-edges.contentHash",
+   "output.distance-estimates.recordCount",
+   "output.distance-estimates.contentHash",
+   "output.edge-support.contentHash",
+   "output.institutions.contentHash",
+   "output.jsonl/bridges.recordCount",
+   "output.jsonl/bridges.contentHash",
+   "output.jsonl/community-membership.recordCount",
+   "output.jsonl/community-membership.contentHash",
+   "output.jsonl/component-membership.recordCount",
+   "output.jsonl/component-membership.contentHash",
+   "output.jsonl/coreness.recordCount",
+   "output.jsonl/coreness.contentHash",
+   "output.jsonl/edge-support.contentHash",
+   "output.jsonl/path-evidence.contentHash",
+   "output.jsonl/researcher-metrics.recordCount",
+   "output.jsonl/researcher-metrics.contentHash",
+   "output.jsonl/researcher-resolution.recordCount",
+   "output.jsonl/researcher-resolution.contentHash",
+   "output.jsonl/researcher-uncertainty.recordCount",
+   "output.jsonl/researcher-uncertainty.contentHash",
+   "output.jsonl/semantic-summaries.recordCount",
+   "output.jsonl/semantic-summaries.contentHash",
+   "output.jsonl/work-topic-links.contentHash",
+   "output.loader-drop-records.contentHash",
+   "output.neptune/AUTHORED.contentHash",
+   "output.neptune/COAUTHORED_WITH.contentHash",
+   "output.neptune/PUBLISHED_IN.contentHash",
+   "output.neptune/Researcher.recordCount",
+   "output.neptune/Researcher.contentHash",
+   "output.path-evidence.contentHash",
+   "output.published-in.contentHash",
+   "output.researcher-metrics.recordCount",
+   "output.researcher-metrics.contentHash",
+   "output.researcher-resolution.recordCount",
+   "output.researcher-resolution.contentHash",
+   "output.researcher-uncertainty.recordCount",
+   "output.researcher-uncertainty.contentHash",
+   "output.researchers.recordCount",
+   "output.researchers.contentHash",
+   "output.resolution-conflict-decisions.contentHash",
+   "output.resolution-non-linked-links.recordCount",
+   "output.resolution-non-linked-links.contentHash",
+   "output.resolution-unresolved-decisions.recordCount",
+   "output.resolution-unresolved-decisions.contentHash",
+   "output.semantic-summaries.recordCount",
+   "output.semantic-summaries.contentHash",
+   "output.temporal-changes.recordCount",
+   "output.temporal-changes.contentHash",
+   "output.topics.contentHash",
+   "output.venues.contentHash",
+   "output.window-summaries.contentHash",
+   "output.work-resolution.contentHash",
+   "output.work-topic-links.contentHash",
+   "output.works.contentHash",
+   "disclosures",
+   "jobs",
+   "knownLimitations",
+   "provenance"
+  ],
+  "equal": 242,
+  "rows": 337
+ },
+ "phase15Counters": {
+  "a3r5": {
+   "invariantFailureCount": 0,
+   "invariantFailures": [],
+   "invariantsChecked": [
+    {
+     "invariant": "selected work present in all-source works (workId, source, sourceRecordId)",
+     "job": "canonical-tables",
+     "violations": 0
+    },
+    {
+     "invariant": "AUTHORED points to an existing researcher",
+     "job": "canonical-tables",
+     "violations": 0
+    },
+    {
+     "invariant": "AUTHORED points to an existing work",
+     "job": "canonical-tables",
+     "violations": 0
+    },
+    {
+     "invariant": "one AUTHORED row per (researcher, work)",
+     "job": "canonical-tables",
+     "violations": 0
+    },
+    {
+     "invariant": "non-LINKED node is the provisional singleton of one position",
+     "job": "canonical-tables",
+     "violations": 0
+    },
+    {
+     "invariant": "non-LINKED node carries no merge assessment (rejectedPairDecisionIds absent)",
+     "job": "canonical-tables",
+     "violations": 0
+    },
+    {
+     "invariant": "topic parent exists",
+     "job": "canonical-tables",
+     "violations": 0
+    },
+    {
+     "invariant": "pair expansion complete for every representative work with 2..maxTeamSize authors",
+     "job": "coauthor-graph",
+     "violations": 0
+    },
+    {
+     "invariant": "no self-loop",
+     "job": "coauthor-graph",
+     "violations": 0
+    },
+    {
+     "invariant": "canonical pair order",
+     "job": "coauthor-graph",
+     "violations": 0
+    },
+    {
+     "invariant": "positive weight",
+     "job": "coauthor-graph",
+     "violations": 0
+    },
+    {
+     "invariant": "one edge per (pair, window)",
+     "job": "coauthor-graph",
+     "violations": 0
+    },
+    {
+     "invariant": "jointPublicationCount equals the support set size",
+     "job": "coauthor-graph",
+     "violations": 0
+    },
+    {
+     "invariant": "support rows distinct per (edge, work)",
+     "job": "coauthor-graph",
+     "violations": 0
+    },
+    {
+     "invariant": "every edge endpoint has a publication in the window",
+     "job": "collaboration-stats",
+     "violations": 0
+    },
+    {
+     "invariant": "metric relations (C<=T, M<=T, A<=M, W>=C, P>=1, all non-negative)",
+     "job": "collaboration-stats",
+     "violations": 0
+    },
+    {
+     "invariant": "degree sums: sum C_r = 2|E| and sum W_r = 2 sum(weight) per window",
+     "job": "collaboration-stats",
+     "violations": 0
+    },
+    {
+     "invariant": "components converged within iterations.components",
+     "job": "components",
+     "violations": 0
+    },
+    {
+     "invariant": "component record valid (edgeCount within [n-1, n(n-1)/2])",
+     "job": "components",
+     "violations": 0
+    },
+    {
+     "invariant": "member count equals componentSize",
+     "job": "components",
+     "violations": 0
+    },
+    {
+     "invariant": "path evidence valid (simple chained path, hops <= depthBound, edge IDs)",
+     "job": "paths",
+     "violations": 0
+    },
+    {
+     "invariant": "community record and cross-community edge valid",
+     "job": "communities",
+     "violations": 0
+    },
+    {
+     "invariant": "bridge record valid (cross <= degree, PC <= 1 - 1/n, PC absent iff degree 0)",
+     "job": "bridges",
+     "violations": 0
+    },
+    {
+     "invariant": "k-core converged within iterations.kCore",
+     "job": "k-core",
+     "violations": 0
+    },
+    {
+     "invariant": "coreness within [0, degree]",
+     "job": "k-core",
+     "violations": 0
+    },
+    {
+     "invariant": "every summary passes the semantic-summary validator",
+     "job": "semantic-summaries",
+     "violations": 0
+    },
+    {
+     "invariant": "one exported work-topic link per HAS_TOPIC :ID",
+     "job": "loader-edges",
+     "violations": 0
+    },
+    {
+     "invariant": "HAS_TOPIC work is the representative record of its work",
+     "job": "loader-edges",
+     "violations": 0
+    },
+    {
+     "invariant": "one AFFILIATED_WITH edge per edge ID",
+     "job": "loader-edges",
+     "violations": 0
+    },
+    {
+     "invariant": "AFFILIATED_WITH points to an exported researcher and institution",
+     "job": "loader-edges",
+     "violations": 0
+    },
+    {
+     "invariant": "AFFILIATED_WITH AUTHOR_ENRICHMENT edge records its join basis",
+     "job": "loader-edges",
+     "violations": 0
+    },
+    {
+     "invariant": "AFFILIATED_WITH MENTION_MAPPING: joinMentionId has an AUTHORED row from the researcher, job 1 mapped it LINKED through joinLinkId, joinDecisionIds are that link's ACCEPTED decisions, and that Work position carries externalIds(source) == sourceAuthorId",
+     "job": "loader-edges",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of researchers",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of researcher-resolution",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of works",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of work-resolution",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of venues",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of topics",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of institutions",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of authored",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of published-in",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of coauthor-edges",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of edge-support",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of collaboration-stats",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of researcher-uncertainty",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of researcher-metrics",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of component-membership",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of components",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of component-summaries",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of path-evidence",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of distance-estimates",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of community-membership",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of communities",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of cross-community-edges",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of bridges",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of coreness",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of temporal-changes",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of community-matches",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of window-summaries",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of semantic-summaries",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of drop-records",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of work-topic-links",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of affiliation-edges",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of loader-drop-records",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "pass-through resolution-unresolved-decisions files are byte copies of the kept source lines (sha256)",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "pass-through resolution-conflict-decisions files are byte copies of the kept source lines (sha256)",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "pass-through resolution-non-linked-links files are byte copies of the kept source lines (sha256)",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Researcher: every part file passes NeptuneCsv.validateFile",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Researcher: records counted by the file check equal the rows rendered",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Researcher: keys (:ID) equal those of the researchers records",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Work: every part file passes NeptuneCsv.validateFile",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Work: records counted by the file check equal the rows rendered",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Work: keys (:ID) equal those of the works records",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Venue: every part file passes NeptuneCsv.validateFile",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Venue: records counted by the file check equal the rows rendered",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Venue: keys (:ID) equal those of the venues records",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Topic: every part file passes NeptuneCsv.validateFile",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Topic: records counted by the file check equal the rows rendered",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Topic: keys (:ID) equal those of the topics records",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Institution: every part file passes NeptuneCsv.validateFile",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Institution: records counted by the file check equal the rows rendered",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Institution: keys (:ID) equal those of the institutions records",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/AUTHORED: every part file passes NeptuneCsv.validateFile",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/AUTHORED: records counted by the file check equal the rows rendered",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/AUTHORED: keys (:ID, :START_ID, :END_ID, mentionId) equal those of the authored records",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/PUBLISHED_IN: every part file passes NeptuneCsv.validateFile",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/PUBLISHED_IN: records counted by the file check equal the rows rendered",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/PUBLISHED_IN: keys (:ID, :START_ID, :END_ID) equal those of the published-in records",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/COAUTHORED_WITH: every part file passes NeptuneCsv.validateFile",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/COAUTHORED_WITH: records counted by the file check equal the rows rendered",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/COAUTHORED_WITH: keys (:ID, :START_ID, :END_ID) equal those of the coauthor-edges records",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/HAS_TOPIC: every part file passes NeptuneCsv.validateFile",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/HAS_TOPIC: records counted by the file check equal the rows rendered",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/HAS_TOPIC: keys (:ID, :START_ID, :END_ID) equal those of the work-topic-links records",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/AFFILIATED_WITH: every part file passes NeptuneCsv.validateFile",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/AFFILIATED_WITH: records counted by the file check equal the rows rendered",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/AFFILIATED_WITH: keys (:ID, :START_ID, :END_ID) equal those of the affiliation-edges records",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "JSON-lines jsonl/researcher-metrics holds exactly the records of the Parquet table researcher-metrics",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "JSON-lines jsonl/researcher-resolution holds exactly the records of the Parquet table researcher-resolution",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "JSON-lines jsonl/researcher-uncertainty holds exactly the records of the Parquet table researcher-uncertainty",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "JSON-lines jsonl/component-membership holds exactly the records of the Parquet table component-membership",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "JSON-lines jsonl/community-membership holds exactly the records of the Parquet table community-membership",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "JSON-lines jsonl/bridges holds exactly the records of the Parquet table bridges",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "JSON-lines jsonl/coreness holds exactly the records of the Parquet table coreness",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "JSON-lines jsonl/path-evidence holds exactly the records of the Parquet table path-evidence",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "JSON-lines jsonl/edge-support holds exactly the records of the Parquet table edge-support",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "JSON-lines jsonl/affiliation-edges holds exactly the records of the Parquet table affiliation-edges",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "JSON-lines jsonl/work-topic-links holds exactly the records of the Parquet table work-topic-links",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "JSON-lines jsonl/semantic-summaries holds exactly the records of the Parquet table semantic-summaries",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV COAUTHORED_WITH: representativeWorkIdsRef is edge-support/<:ID> and edge-support holds every representative work",
+     "job": "loader-export",
+     "violations": 0
+    }
+   ],
+   "runId": "run-f0ef773361c316dad065439b2b9875f1"
+  },
+  "b3": {
+   "invariantFailureCount": 0,
+   "invariantFailures": [],
+   "invariantsChecked": [
+    {
+     "invariant": "selected work present in all-source works (workId, source, sourceRecordId)",
+     "job": "canonical-tables",
+     "violations": 0
+    },
+    {
+     "invariant": "AUTHORED points to an existing researcher",
+     "job": "canonical-tables",
+     "violations": 0
+    },
+    {
+     "invariant": "AUTHORED points to an existing work",
+     "job": "canonical-tables",
+     "violations": 0
+    },
+    {
+     "invariant": "one AUTHORED row per (researcher, work)",
+     "job": "canonical-tables",
+     "violations": 0
+    },
+    {
+     "invariant": "non-LINKED node is the provisional singleton of one position",
+     "job": "canonical-tables",
+     "violations": 0
+    },
+    {
+     "invariant": "non-LINKED node carries no merge assessment (rejectedPairDecisionIds absent)",
+     "job": "canonical-tables",
+     "violations": 0
+    },
+    {
+     "invariant": "topic parent exists",
+     "job": "canonical-tables",
+     "violations": 0
+    },
+    {
+     "invariant": "pair expansion complete for every representative work with 2..maxTeamSize authors",
+     "job": "coauthor-graph",
+     "violations": 0
+    },
+    {
+     "invariant": "no self-loop",
+     "job": "coauthor-graph",
+     "violations": 0
+    },
+    {
+     "invariant": "canonical pair order",
+     "job": "coauthor-graph",
+     "violations": 0
+    },
+    {
+     "invariant": "positive weight",
+     "job": "coauthor-graph",
+     "violations": 0
+    },
+    {
+     "invariant": "one edge per (pair, window)",
+     "job": "coauthor-graph",
+     "violations": 0
+    },
+    {
+     "invariant": "jointPublicationCount equals the support set size",
+     "job": "coauthor-graph",
+     "violations": 0
+    },
+    {
+     "invariant": "support rows distinct per (edge, work)",
+     "job": "coauthor-graph",
+     "violations": 0
+    },
+    {
+     "invariant": "every edge endpoint has a publication in the window",
+     "job": "collaboration-stats",
+     "violations": 0
+    },
+    {
+     "invariant": "metric relations (C<=T, M<=T, A<=M, W>=C, P>=1, all non-negative)",
+     "job": "collaboration-stats",
+     "violations": 0
+    },
+    {
+     "invariant": "degree sums: sum C_r = 2|E| and sum W_r = 2 sum(weight) per window",
+     "job": "collaboration-stats",
+     "violations": 0
+    },
+    {
+     "invariant": "components converged within iterations.components",
+     "job": "components",
+     "violations": 0
+    },
+    {
+     "invariant": "component record valid (edgeCount within [n-1, n(n-1)/2])",
+     "job": "components",
+     "violations": 0
+    },
+    {
+     "invariant": "member count equals componentSize",
+     "job": "components",
+     "violations": 0
+    },
+    {
+     "invariant": "path evidence valid (simple chained path, hops <= depthBound, edge IDs)",
+     "job": "paths",
+     "violations": 0
+    },
+    {
+     "invariant": "community record and cross-community edge valid",
+     "job": "communities",
+     "violations": 0
+    },
+    {
+     "invariant": "bridge record valid (cross <= degree, PC <= 1 - 1/n, PC absent iff degree 0)",
+     "job": "bridges",
+     "violations": 0
+    },
+    {
+     "invariant": "k-core converged within iterations.kCore",
+     "job": "k-core",
+     "violations": 0
+    },
+    {
+     "invariant": "coreness within [0, degree]",
+     "job": "k-core",
+     "violations": 0
+    },
+    {
+     "invariant": "every summary passes the semantic-summary validator",
+     "job": "semantic-summaries",
+     "violations": 0
+    },
+    {
+     "invariant": "one exported work-topic link per HAS_TOPIC :ID",
+     "job": "loader-edges",
+     "violations": 0
+    },
+    {
+     "invariant": "HAS_TOPIC work is the representative record of its work",
+     "job": "loader-edges",
+     "violations": 0
+    },
+    {
+     "invariant": "one AFFILIATED_WITH edge per edge ID",
+     "job": "loader-edges",
+     "violations": 0
+    },
+    {
+     "invariant": "AFFILIATED_WITH points to an exported researcher and institution",
+     "job": "loader-edges",
+     "violations": 0
+    },
+    {
+     "invariant": "AFFILIATED_WITH AUTHOR_ENRICHMENT edge records its join basis",
+     "job": "loader-edges",
+     "violations": 0
+    },
+    {
+     "invariant": "AFFILIATED_WITH MENTION_MAPPING: joinMentionId has an AUTHORED row from the researcher, job 1 mapped it LINKED through joinLinkId, joinDecisionIds are that link's ACCEPTED decisions, and that Work position carries externalIds(source) == sourceAuthorId",
+     "job": "loader-edges",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of researchers",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of researcher-resolution",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of works",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of work-resolution",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of venues",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of topics",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of institutions",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of authored",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of published-in",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of coauthor-edges",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of edge-support",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of collaboration-stats",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of researcher-uncertainty",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of researcher-metrics",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of component-membership",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of components",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of component-summaries",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of path-evidence",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of distance-estimates",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of community-membership",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of communities",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of cross-community-edges",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of bridges",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of coreness",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of temporal-changes",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of community-matches",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of window-summaries",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of semantic-summaries",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of drop-records",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of work-topic-links",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of affiliation-edges",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of loader-drop-records",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "pass-through resolution-unresolved-decisions files are byte copies of the kept source lines (sha256)",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "pass-through resolution-conflict-decisions files are byte copies of the kept source lines (sha256)",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "pass-through resolution-non-linked-links files are byte copies of the kept source lines (sha256)",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Researcher: every part file passes NeptuneCsv.validateFile",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Researcher: records counted by the file check equal the rows rendered",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Researcher: keys (:ID) equal those of the researchers records",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Work: every part file passes NeptuneCsv.validateFile",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Work: records counted by the file check equal the rows rendered",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Work: keys (:ID) equal those of the works records",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Venue: every part file passes NeptuneCsv.validateFile",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Venue: records counted by the file check equal the rows rendered",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Venue: keys (:ID) equal those of the venues records",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Topic: every part file passes NeptuneCsv.validateFile",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Topic: records counted by the file check equal the rows rendered",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Topic: keys (:ID) equal those of the topics records",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Institution: every part file passes NeptuneCsv.validateFile",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Institution: records counted by the file check equal the rows rendered",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Institution: keys (:ID) equal those of the institutions records",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/AUTHORED: every part file passes NeptuneCsv.validateFile",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/AUTHORED: records counted by the file check equal the rows rendered",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/AUTHORED: keys (:ID, :START_ID, :END_ID, mentionId) equal those of the authored records",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/PUBLISHED_IN: every part file passes NeptuneCsv.validateFile",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/PUBLISHED_IN: records counted by the file check equal the rows rendered",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/PUBLISHED_IN: keys (:ID, :START_ID, :END_ID) equal those of the published-in records",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/COAUTHORED_WITH: every part file passes NeptuneCsv.validateFile",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/COAUTHORED_WITH: records counted by the file check equal the rows rendered",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/COAUTHORED_WITH: keys (:ID, :START_ID, :END_ID) equal those of the coauthor-edges records",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/HAS_TOPIC: every part file passes NeptuneCsv.validateFile",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/HAS_TOPIC: records counted by the file check equal the rows rendered",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/HAS_TOPIC: keys (:ID, :START_ID, :END_ID) equal those of the work-topic-links records",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/AFFILIATED_WITH: every part file passes NeptuneCsv.validateFile",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/AFFILIATED_WITH: records counted by the file check equal the rows rendered",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/AFFILIATED_WITH: keys (:ID, :START_ID, :END_ID) equal those of the affiliation-edges records",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "JSON-lines jsonl/researcher-metrics holds exactly the records of the Parquet table researcher-metrics",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "JSON-lines jsonl/researcher-resolution holds exactly the records of the Parquet table researcher-resolution",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "JSON-lines jsonl/researcher-uncertainty holds exactly the records of the Parquet table researcher-uncertainty",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "JSON-lines jsonl/component-membership holds exactly the records of the Parquet table component-membership",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "JSON-lines jsonl/community-membership holds exactly the records of the Parquet table community-membership",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "JSON-lines jsonl/bridges holds exactly the records of the Parquet table bridges",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "JSON-lines jsonl/coreness holds exactly the records of the Parquet table coreness",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "JSON-lines jsonl/path-evidence holds exactly the records of the Parquet table path-evidence",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "JSON-lines jsonl/edge-support holds exactly the records of the Parquet table edge-support",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "JSON-lines jsonl/affiliation-edges holds exactly the records of the Parquet table affiliation-edges",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "JSON-lines jsonl/work-topic-links holds exactly the records of the Parquet table work-topic-links",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "JSON-lines jsonl/semantic-summaries holds exactly the records of the Parquet table semantic-summaries",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV COAUTHORED_WITH: representativeWorkIdsRef is edge-support/<:ID> and edge-support holds every representative work",
+     "job": "loader-export",
+     "violations": 0
+    }
+   ],
+   "runId": "run-6754312695924b7e3721448d02a21ed1"
+  },
+  "p0": {
+   "invariantFailureCount": 0,
+   "invariantFailures": [],
+   "invariantsChecked": [
+    {
+     "invariant": "selected work present in all-source works (workId, source, sourceRecordId)",
+     "job": "canonical-tables",
+     "violations": 0
+    },
+    {
+     "invariant": "AUTHORED points to an existing researcher",
+     "job": "canonical-tables",
+     "violations": 0
+    },
+    {
+     "invariant": "AUTHORED points to an existing work",
+     "job": "canonical-tables",
+     "violations": 0
+    },
+    {
+     "invariant": "one AUTHORED row per (researcher, work)",
+     "job": "canonical-tables",
+     "violations": 0
+    },
+    {
+     "invariant": "non-LINKED node is the provisional singleton of one position",
+     "job": "canonical-tables",
+     "violations": 0
+    },
+    {
+     "invariant": "non-LINKED node carries no merge assessment (rejectedPairDecisionIds absent)",
+     "job": "canonical-tables",
+     "violations": 0
+    },
+    {
+     "invariant": "topic parent exists",
+     "job": "canonical-tables",
+     "violations": 0
+    },
+    {
+     "invariant": "pair expansion complete for every representative work with 2..maxTeamSize authors",
+     "job": "coauthor-graph",
+     "violations": 0
+    },
+    {
+     "invariant": "no self-loop",
+     "job": "coauthor-graph",
+     "violations": 0
+    },
+    {
+     "invariant": "canonical pair order",
+     "job": "coauthor-graph",
+     "violations": 0
+    },
+    {
+     "invariant": "positive weight",
+     "job": "coauthor-graph",
+     "violations": 0
+    },
+    {
+     "invariant": "one edge per (pair, window)",
+     "job": "coauthor-graph",
+     "violations": 0
+    },
+    {
+     "invariant": "jointPublicationCount equals the support set size",
+     "job": "coauthor-graph",
+     "violations": 0
+    },
+    {
+     "invariant": "support rows distinct per (edge, work)",
+     "job": "coauthor-graph",
+     "violations": 0
+    },
+    {
+     "invariant": "every edge endpoint has a publication in the window",
+     "job": "collaboration-stats",
+     "violations": 0
+    },
+    {
+     "invariant": "metric relations (C<=T, M<=T, A<=M, W>=C, P>=1, all non-negative)",
+     "job": "collaboration-stats",
+     "violations": 0
+    },
+    {
+     "invariant": "degree sums: sum C_r = 2|E| and sum W_r = 2 sum(weight) per window",
+     "job": "collaboration-stats",
+     "violations": 0
+    },
+    {
+     "invariant": "components converged within iterations.components",
+     "job": "components",
+     "violations": 0
+    },
+    {
+     "invariant": "component record valid (edgeCount within [n-1, n(n-1)/2])",
+     "job": "components",
+     "violations": 0
+    },
+    {
+     "invariant": "member count equals componentSize",
+     "job": "components",
+     "violations": 0
+    },
+    {
+     "invariant": "path evidence valid (simple chained path, hops <= depthBound, edge IDs)",
+     "job": "paths",
+     "violations": 0
+    },
+    {
+     "invariant": "community record and cross-community edge valid",
+     "job": "communities",
+     "violations": 0
+    },
+    {
+     "invariant": "bridge record valid (cross <= degree, PC <= 1 - 1/n, PC absent iff degree 0)",
+     "job": "bridges",
+     "violations": 0
+    },
+    {
+     "invariant": "k-core converged within iterations.kCore",
+     "job": "k-core",
+     "violations": 0
+    },
+    {
+     "invariant": "coreness within [0, degree]",
+     "job": "k-core",
+     "violations": 0
+    },
+    {
+     "invariant": "every summary passes the semantic-summary validator",
+     "job": "semantic-summaries",
+     "violations": 0
+    },
+    {
+     "invariant": "one exported work-topic link per HAS_TOPIC :ID",
+     "job": "loader-edges",
+     "violations": 0
+    },
+    {
+     "invariant": "HAS_TOPIC work is the representative record of its work",
+     "job": "loader-edges",
+     "violations": 0
+    },
+    {
+     "invariant": "one AFFILIATED_WITH edge per edge ID",
+     "job": "loader-edges",
+     "violations": 0
+    },
+    {
+     "invariant": "AFFILIATED_WITH points to an exported researcher and institution",
+     "job": "loader-edges",
+     "violations": 0
+    },
+    {
+     "invariant": "AFFILIATED_WITH AUTHOR_ENRICHMENT edge records its join basis",
+     "job": "loader-edges",
+     "violations": 0
+    },
+    {
+     "invariant": "AFFILIATED_WITH MENTION_MAPPING: joinMentionId has an AUTHORED row from the researcher, job 1 mapped it LINKED through joinLinkId, joinDecisionIds are that link's ACCEPTED decisions, and that Work position carries externalIds(source) == sourceAuthorId",
+     "job": "loader-edges",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of researchers",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of researcher-resolution",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of works",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of work-resolution",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of venues",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of topics",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of institutions",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of authored",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of published-in",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of coauthor-edges",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of edge-support",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of collaboration-stats",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of researcher-uncertainty",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of researcher-metrics",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of component-membership",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of components",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of component-summaries",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of path-evidence",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of distance-estimates",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of community-membership",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of communities",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of cross-community-edges",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of bridges",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of coreness",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of temporal-changes",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of community-matches",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of window-summaries",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of semantic-summaries",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of drop-records",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of work-topic-links",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of affiliation-edges",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Parquet round trip preserves every record of loader-drop-records",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "pass-through resolution-unresolved-decisions files are byte copies of the kept source lines (sha256)",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "pass-through resolution-conflict-decisions files are byte copies of the kept source lines (sha256)",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "pass-through resolution-non-linked-links files are byte copies of the kept source lines (sha256)",
+     "job": "export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Researcher: every part file passes NeptuneCsv.validateFile",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Researcher: records counted by the file check equal the rows rendered",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Researcher: keys (:ID) equal those of the researchers records",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Work: every part file passes NeptuneCsv.validateFile",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Work: records counted by the file check equal the rows rendered",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Work: keys (:ID) equal those of the works records",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Venue: every part file passes NeptuneCsv.validateFile",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Venue: records counted by the file check equal the rows rendered",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Venue: keys (:ID) equal those of the venues records",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Topic: every part file passes NeptuneCsv.validateFile",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Topic: records counted by the file check equal the rows rendered",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Topic: keys (:ID) equal those of the topics records",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Institution: every part file passes NeptuneCsv.validateFile",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Institution: records counted by the file check equal the rows rendered",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/Institution: keys (:ID) equal those of the institutions records",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/AUTHORED: every part file passes NeptuneCsv.validateFile",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/AUTHORED: records counted by the file check equal the rows rendered",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/AUTHORED: keys (:ID, :START_ID, :END_ID, mentionId) equal those of the authored records",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/PUBLISHED_IN: every part file passes NeptuneCsv.validateFile",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/PUBLISHED_IN: records counted by the file check equal the rows rendered",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/PUBLISHED_IN: keys (:ID, :START_ID, :END_ID) equal those of the published-in records",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/COAUTHORED_WITH: every part file passes NeptuneCsv.validateFile",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/COAUTHORED_WITH: records counted by the file check equal the rows rendered",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/COAUTHORED_WITH: keys (:ID, :START_ID, :END_ID) equal those of the coauthor-edges records",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/HAS_TOPIC: every part file passes NeptuneCsv.validateFile",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/HAS_TOPIC: records counted by the file check equal the rows rendered",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/HAS_TOPIC: keys (:ID, :START_ID, :END_ID) equal those of the work-topic-links records",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/AFFILIATED_WITH: every part file passes NeptuneCsv.validateFile",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/AFFILIATED_WITH: records counted by the file check equal the rows rendered",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV neptune/AFFILIATED_WITH: keys (:ID, :START_ID, :END_ID) equal those of the affiliation-edges records",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "JSON-lines jsonl/researcher-metrics holds exactly the records of the Parquet table researcher-metrics",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "JSON-lines jsonl/researcher-resolution holds exactly the records of the Parquet table researcher-resolution",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "JSON-lines jsonl/researcher-uncertainty holds exactly the records of the Parquet table researcher-uncertainty",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "JSON-lines jsonl/component-membership holds exactly the records of the Parquet table component-membership",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "JSON-lines jsonl/community-membership holds exactly the records of the Parquet table community-membership",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "JSON-lines jsonl/bridges holds exactly the records of the Parquet table bridges",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "JSON-lines jsonl/coreness holds exactly the records of the Parquet table coreness",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "JSON-lines jsonl/path-evidence holds exactly the records of the Parquet table path-evidence",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "JSON-lines jsonl/edge-support holds exactly the records of the Parquet table edge-support",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "JSON-lines jsonl/affiliation-edges holds exactly the records of the Parquet table affiliation-edges",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "JSON-lines jsonl/work-topic-links holds exactly the records of the Parquet table work-topic-links",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "JSON-lines jsonl/semantic-summaries holds exactly the records of the Parquet table semantic-summaries",
+     "job": "loader-export",
+     "violations": 0
+    },
+    {
+     "invariant": "Neptune CSV COAUTHORED_WITH: representativeWorkIdsRef is edge-support/<:ID> and edge-support holds every representative work",
+     "job": "loader-export",
+     "violations": 0
+    }
+   ],
+   "runId": "run-1312cff6955d76b0bd27baf2978f972d"
+  }
+ },
+ "provenanceAudit": {
+  "items": [
+   {
+    "evidenceId": "ev-identity-resolution-2798fe1988e490240aaa009b3d747a98",
+    "evidenceType": "IDENTITY_RESOLUTION",
+    "graphCheck": {
+     "checks": {
+      "displayNameMatches": true,
+      "researcherInLocalGraph": true,
+      "topCoauthorsAdjacent": true
+     },
+     "evidenceId": "ev-identity-resolution-2798fe1988e490240aaa009b3d747a98",
+     "evidenceType": "IDENTITY_RESOLUTION",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    "humanVerdict": "",
+    "provenanceInputPath": "neptune:Researcher,AFFILIATED_WITH,COAUTHORED_WITH;dynamodb:researcher-resolution",
+    "queryRef": "p06",
+    "researchers": [
+     {
+      "displayName": "David Holcman",
+      "id": "scid-v1:9259100023dae15f77639c36f382c59b",
+      "inLocalGraph": true
+     }
+    ],
+    "sourceRecordId": "identity/scid-v1:9259100023dae15f77639c36f382c59b/07e0663c2bcf8186aa00cdf34d3d29c7",
+    "works": []
+   },
+   {
+    "evidenceId": "ev-metric-record-28b5f4baec7a7d199d1f9bf2244551ff",
+    "evidenceType": "METRIC_RECORD",
+    "graphCheck": {
+     "checks": {
+      "maximumTeamWorksAuthored": true,
+      "maximumTeamWorksExist": true,
+      "metricRecordMatchesLocal": true,
+      "researcherInLocalGraph": true
+     },
+     "evidenceId": "ev-metric-record-28b5f4baec7a7d199d1f9bf2244551ff",
+     "evidenceType": "METRIC_RECORD",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    "humanVerdict": "",
+    "provenanceInputPath": "dynamodb:researcher-metrics",
+    "queryRef": "p07",
+    "researchers": [
+     {
+      "displayName": "Michael Zakharyaschev",
+      "id": "scid-v1:80588672d9958fd72bc0d33e062de6af",
+      "inLocalGraph": true
+     }
+    ],
+    "sourceRecordId": "researcher-metrics/scid-v1:80588672d9958fd72bc0d33e062de6af/run-f0ef773361c316dad065439b2b9875f1#1996-2009",
+    "works": [
+     {
+      "dblpKey": "reference/spatial/KontchakovKWZ07",
+      "dblpRecordFound": true,
+      "dblpYearEqualsWorkYear": true,
+      "namesInDblpAuthors": true,
+      "researcherDisplayNames": [
+       "Michael Zakharyaschev"
+      ],
+      "workId": "doi:10.1007/978-1-4020-5587-4_9"
+     }
+    ]
+   },
+   {
+    "evidenceId": "ev-metric-record-19aa2729a2cdbcd429fd72ae6c27dc9d",
+    "evidenceType": "METRIC_RECORD",
+    "graphCheck": {
+     "checks": {
+      "maximumTeamWorksAuthored": true,
+      "maximumTeamWorksExist": true,
+      "metricRecordMatchesLocal": true,
+      "researcherInLocalGraph": true
+     },
+     "evidenceId": "ev-metric-record-19aa2729a2cdbcd429fd72ae6c27dc9d",
+     "evidenceType": "METRIC_RECORD",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    "humanVerdict": "",
+    "provenanceInputPath": "dynamodb:researcher-metrics",
+    "queryRef": "p01",
+    "researchers": [
+     {
+      "displayName": "Christopher L. Cummings",
+      "id": "scid-v1:79385aa228daef96023870e6fc538de0",
+      "inLocalGraph": true
+     }
+    ],
+    "sourceRecordId": "researcher-metrics/scid-v1:79385aa228daef96023870e6fc538de0/run-f0ef773361c316dad065439b2b9875f1#2010-2029",
+    "works": [
+     {
+      "dblpKey": "reference/convergence/BerubeC16",
+      "dblpRecordFound": true,
+      "dblpYearEqualsWorkYear": true,
+      "namesInDblpAuthors": true,
+      "researcherDisplayNames": [
+       "Christopher L. Cummings"
+      ],
+      "workId": "doi:10.1007/978-3-319-07052-0_64"
+     }
+    ]
+   },
+   {
+    "evidenceId": "ev-identity-resolution-67645d4d45d9005dab9ad931c893a234",
+    "evidenceType": "IDENTITY_RESOLUTION",
+    "graphCheck": {
+     "checks": {
+      "displayNameMatches": true,
+      "researcherInLocalGraph": true,
+      "topCoauthorsAdjacent": true
+     },
+     "evidenceId": "ev-identity-resolution-67645d4d45d9005dab9ad931c893a234",
+     "evidenceType": "IDENTITY_RESOLUTION",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    "humanVerdict": "",
+    "provenanceInputPath": "neptune:Researcher,AFFILIATED_WITH,COAUTHORED_WITH;dynamodb:researcher-resolution",
+    "queryRef": "p02",
+    "researchers": [
+     {
+      "displayName": "Philipp Schwedhelm",
+      "id": "scid-v1:dde19e0b48da2f0ff5620d6433b3b50d",
+      "inLocalGraph": true
+     }
+    ],
+    "sourceRecordId": "identity/scid-v1:dde19e0b48da2f0ff5620d6433b3b50d/11d5e86c01a3a07e775dc89fb02edee0",
+    "works": []
+   },
+   {
+    "evidenceId": "ev-identity-resolution-92ee421acc5ed2ebfa7213d735e3a553",
+    "evidenceType": "IDENTITY_RESOLUTION",
+    "graphCheck": {
+     "checks": {
+      "displayNameMatches": true,
+      "researcherInLocalGraph": true,
+      "topCoauthorsAdjacent": true
+     },
+     "evidenceId": "ev-identity-resolution-92ee421acc5ed2ebfa7213d735e3a553",
+     "evidenceType": "IDENTITY_RESOLUTION",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    "humanVerdict": "",
+    "provenanceInputPath": "neptune:Researcher,AFFILIATED_WITH,COAUTHORED_WITH;dynamodb:researcher-resolution",
+    "queryRef": "p03",
+    "researchers": [
+     {
+      "displayName": "Martin Wibbels",
+      "id": "scid-v1:e98d64782445d25dd4ef77ecc2cc8717",
+      "inLocalGraph": true
+     }
+    ],
+    "sourceRecordId": "identity/scid-v1:e98d64782445d25dd4ef77ecc2cc8717/b986589dc0f841c1cec634bd7214e2ed",
+    "works": []
+   },
+   {
+    "evidenceId": "ev-metric-record-395ab3b60a492ff9fcc602cd8c715daf",
+    "evidenceType": "METRIC_RECORD",
+    "graphCheck": {
+     "checks": {
+      "maximumTeamWorksAuthored": true,
+      "maximumTeamWorksExist": true,
+      "metricRecordMatchesLocal": true,
+      "researcherInLocalGraph": true
+     },
+     "evidenceId": "ev-metric-record-395ab3b60a492ff9fcc602cd8c715daf",
+     "evidenceType": "METRIC_RECORD",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    "humanVerdict": "",
+    "provenanceInputPath": "dynamodb:researcher-metrics",
+    "queryRef": "g04",
+    "researchers": [
+     {
+      "displayName": "Gilles Kassel",
+      "id": "scid-v1:55e2acb13fea69b53c95beb32342b999",
+      "inLocalGraph": true
+     }
+    ],
+    "sourceRecordId": "researcher-metrics/scid-v1:55e2acb13fea69b53c95beb32342b999/run-f0ef773361c316dad065439b2b9875f1#2010-2029",
+    "works": [
+     {
+      "dblpKey": "reference/knowledge/FortierK11",
+      "dblpRecordFound": true,
+      "dblpYearEqualsWorkYear": true,
+      "namesInDblpAuthors": true,
+      "researcherDisplayNames": [
+       "Gilles Kassel"
+      ],
+      "workId": "dblp:reference/knowledge/FortierK11"
+     }
+    ]
+   },
+   {
+    "evidenceId": "ev-metric-record-6f7c0058ee76bb46812d21c88f59afcd",
+    "evidenceType": "METRIC_RECORD",
+    "graphCheck": {
+     "checks": {
+      "maximumTeamWorksAuthored": true,
+      "maximumTeamWorksExist": true,
+      "metricRecordMatchesLocal": true,
+      "researcherInLocalGraph": true
+     },
+     "evidenceId": "ev-metric-record-6f7c0058ee76bb46812d21c88f59afcd",
+     "evidenceType": "METRIC_RECORD",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    "humanVerdict": "",
+    "provenanceInputPath": "dynamodb:researcher-metrics",
+    "queryRef": "g08",
+    "researchers": [
+     {
+      "displayName": "Chris Steinsvold",
+      "id": "scid-v1:f24f26159f2171cc2f9184ef435ddbe0",
+      "inLocalGraph": true
+     }
+    ],
+    "sourceRecordId": "researcher-metrics/scid-v1:f24f26159f2171cc2f9184ef435ddbe0/run-f0ef773361c316dad065439b2b9875f1#1996-2009",
+    "works": [
+     {
+      "dblpKey": "reference/spatial/ParikhMS07",
+      "dblpRecordFound": true,
+      "dblpYearEqualsWorkYear": true,
+      "namesInDblpAuthors": true,
+      "researcherDisplayNames": [
+       "Chris Steinsvold"
+      ],
+      "workId": "doi:10.1007/978-1-4020-5587-4_6"
+     }
+    ]
+   },
+   {
+    "evidenceId": "ev-coauthor-edge-bc859b589761b2dc9017366f2b0fefb4",
+    "evidenceType": "COAUTHOR_EDGE",
+    "graphCheck": {
+     "checks": {
+      "edgeInLocalGraph": true,
+      "endpointsMatch": true,
+      "jointPublicationCountMatch": true,
+      "supportSetMatch": true,
+      "supportingWorkYearsInWindow": true,
+      "supportingWorksAuthoredByBoth": true,
+      "supportingWorksExist": true,
+      "windowMatch": true
+     },
+     "evidenceId": "ev-coauthor-edge-bc859b589761b2dc9017366f2b0fefb4",
+     "evidenceType": "COAUTHOR_EDGE",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    "humanVerdict": "",
+    "provenanceInputPath": "neptune:COAUTHORED_WITH;dynamodb:edge-support",
+    "queryRef": "g11",
+    "researchers": [
+     {
+      "displayName": "Dimiter Vakarelov",
+      "id": "scid-v1:d0a2c537711fcb3a974baac45389ca3f",
+      "inLocalGraph": true
+     },
+     {
+      "displayName": "Ruaan Kellerman",
+      "id": "scid-v1:6cd19763bb6bed0f1e7690e4714db4fd",
+      "inLocalGraph": true
+     }
+    ],
+    "sourceRecordId": "coauthor-edge/coedge-v1:9100fcff2f43396229c4bb56fcf8ed5c/scid-v1:d0a2c537711fcb3a974baac45389ca3f",
+    "works": [
+     {
+      "dblpKey": "reference/spatial/BalbianiGKV07",
+      "dblpRecordFound": true,
+      "dblpYearEqualsWorkYear": true,
+      "namesInDblpAuthors": true,
+      "researcherDisplayNames": [
+       "Dimiter Vakarelov",
+       "Ruaan Kellerman"
+      ],
+      "workId": "doi:10.1007/978-1-4020-5587-4_7"
+     }
+    ]
+   },
+   {
+    "evidenceId": "ev-metric-record-0c094ccce61c6bfcc314e8bed89dfe02",
+    "evidenceType": "METRIC_RECORD",
+    "graphCheck": {
+     "checks": {
+      "maximumTeamWorksAuthored": true,
+      "maximumTeamWorksExist": true,
+      "metricRecordMatchesLocal": true,
+      "researcherInLocalGraph": true
+     },
+     "evidenceId": "ev-metric-record-0c094ccce61c6bfcc314e8bed89dfe02",
+     "evidenceType": "METRIC_RECORD",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    "humanVerdict": "",
+    "provenanceInputPath": "dynamodb:researcher-metrics",
+    "queryRef": "g13",
+    "researchers": [
+     {
+      "displayName": "Daniel Hagimont",
+      "id": "scid-v1:7764acdbd46b3513cbff24e2a6c5c784",
+      "inLocalGraph": true
+     }
+    ],
+    "sourceRecordId": "researcher-metrics/scid-v1:7764acdbd46b3513cbff24e2a6c5c784/run-f0ef773361c316dad065439b2b9875f1#2010-2029",
+    "works": [
+     {
+      "dblpKey": "reference/crc/HagimontBGP12",
+      "dblpRecordFound": true,
+      "dblpYearEqualsWorkYear": true,
+      "namesInDblpAuthors": true,
+      "researcherDisplayNames": [
+       "Daniel Hagimont"
+      ],
+      "workId": "dblp:reference/crc/HagimontBGP12"
+     }
+    ]
+   },
+   {
+    "evidenceId": "ev-identity-resolution-69dac999f1df0f35d0ebe6155d38f11e",
+    "evidenceType": "IDENTITY_RESOLUTION",
+    "graphCheck": {
+     "checks": {
+      "displayNameMatches": true,
+      "researcherInLocalGraph": true,
+      "topCoauthorsAdjacent": true
+     },
+     "evidenceId": "ev-identity-resolution-69dac999f1df0f35d0ebe6155d38f11e",
+     "evidenceType": "IDENTITY_RESOLUTION",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    "humanVerdict": "",
+    "provenanceInputPath": "neptune:Researcher,AFFILIATED_WITH,COAUTHORED_WITH;dynamodb:researcher-resolution",
+    "queryRef": "p07",
+    "researchers": [
+     {
+      "displayName": "Michael Zakharyaschev",
+      "id": "scid-v1:80588672d9958fd72bc0d33e062de6af",
+      "inLocalGraph": true
+     }
+    ],
+    "sourceRecordId": "identity/scid-v1:80588672d9958fd72bc0d33e062de6af/7de93c7deabfb0985a8a03df48f5ed4b",
+    "works": []
+   },
+   {
+    "evidenceId": "ev-identity-resolution-e6443a94e296603aa1261bd0fe85ac24",
+    "evidenceType": "IDENTITY_RESOLUTION",
+    "graphCheck": {
+     "checks": {
+      "displayNameMatches": true,
+      "researcherInLocalGraph": true,
+      "topCoauthorsAdjacent": true
+     },
+     "evidenceId": "ev-identity-resolution-e6443a94e296603aa1261bd0fe85ac24",
+     "evidenceType": "IDENTITY_RESOLUTION",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    "humanVerdict": "",
+    "provenanceInputPath": "neptune:Researcher,AFFILIATED_WITH,COAUTHORED_WITH;dynamodb:researcher-resolution",
+    "queryRef": "g08",
+    "researchers": [
+     {
+      "displayName": "Chris Steinsvold",
+      "id": "scid-v1:f24f26159f2171cc2f9184ef435ddbe0",
+      "inLocalGraph": true
+     }
+    ],
+    "sourceRecordId": "identity/scid-v1:f24f26159f2171cc2f9184ef435ddbe0/d3d8de1f9d7d4d712e25516f508cf6dd",
+    "works": []
+   },
+   {
+    "evidenceId": "ev-identity-resolution-fe898acecec07296c2a0e46c4355a8f8",
+    "evidenceType": "IDENTITY_RESOLUTION",
+    "graphCheck": {
+     "checks": {
+      "displayNameMatches": true,
+      "researcherInLocalGraph": true,
+      "topCoauthorsAdjacent": true
+     },
+     "evidenceId": "ev-identity-resolution-fe898acecec07296c2a0e46c4355a8f8",
+     "evidenceType": "IDENTITY_RESOLUTION",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    "humanVerdict": "",
+    "provenanceInputPath": "neptune:Researcher,AFFILIATED_WITH,COAUTHORED_WITH;dynamodb:researcher-resolution",
+    "queryRef": "g11",
+    "researchers": [
+     {
+      "displayName": "Dimiter Vakarelov",
+      "id": "scid-v1:d0a2c537711fcb3a974baac45389ca3f",
+      "inLocalGraph": true
+     }
+    ],
+    "sourceRecordId": "identity/scid-v1:d0a2c537711fcb3a974baac45389ca3f/983d189a6bac2418425eccfe01a57c5d",
+    "works": []
+   },
+   {
+    "evidenceId": "ev-identity-resolution-2e795f0e64f0d9c468547010dae59137",
+    "evidenceType": "IDENTITY_RESOLUTION",
+    "graphCheck": {
+     "checks": {
+      "displayNameMatches": true,
+      "researcherInLocalGraph": true,
+      "topCoauthorsAdjacent": true
+     },
+     "evidenceId": "ev-identity-resolution-2e795f0e64f0d9c468547010dae59137",
+     "evidenceType": "IDENTITY_RESOLUTION",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    "humanVerdict": "",
+    "provenanceInputPath": "neptune:Researcher,AFFILIATED_WITH,COAUTHORED_WITH;dynamodb:researcher-resolution",
+    "queryRef": "p01",
+    "researchers": [
+     {
+      "displayName": "Christopher L. Cummings",
+      "id": "scid-v1:79385aa228daef96023870e6fc538de0",
+      "inLocalGraph": true
+     }
+    ],
+    "sourceRecordId": "identity/scid-v1:79385aa228daef96023870e6fc538de0/c28ed27f46f09ad578f0f3c44b76b945",
+    "works": []
+   },
+   {
+    "evidenceId": "ev-coauthor-edge-e0dc22e727c2d5edb08057d30b034340",
+    "evidenceType": "COAUTHOR_EDGE",
+    "graphCheck": {
+     "checks": {
+      "edgeInLocalGraph": true,
+      "endpointsMatch": true,
+      "jointPublicationCountMatch": true,
+      "supportSetMatch": true,
+      "supportingWorkYearsInWindow": true,
+      "supportingWorksAuthoredByBoth": true,
+      "supportingWorksExist": true,
+      "windowMatch": true
+     },
+     "evidenceId": "ev-coauthor-edge-e0dc22e727c2d5edb08057d30b034340",
+     "evidenceType": "COAUTHOR_EDGE",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    "humanVerdict": "",
+    "provenanceInputPath": "neptune:COAUTHORED_WITH;dynamodb:edge-support",
+    "queryRef": "g14",
+    "researchers": [
+     {
+      "displayName": "Xenophon Zabulis",
+      "id": "scid-v1:55ae162857309e9fb8e1a8d5341711cd",
+      "inLocalGraph": true
+     },
+     {
+      "displayName": "Haris Baltzakis",
+      "id": "scid-v1:20bc4b434d46223d4bc2ee12cb5c45e5",
+      "inLocalGraph": true
+     }
+    ],
+    "sourceRecordId": "coauthor-edge/coedge-v1:ece1a745000faa1940dc8abb79691164/scid-v1:55ae162857309e9fb8e1a8d5341711cd",
+    "works": [
+     {
+      "dblpKey": "reference/crc/ZabulisBA09",
+      "dblpRecordFound": true,
+      "dblpYearEqualsWorkYear": true,
+      "namesInDblpAuthors": true,
+      "researcherDisplayNames": [
+       "Xenophon Zabulis",
+       "Haris Baltzakis"
+      ],
+      "workId": "doi:10.1201/9781420064995-c34"
+     }
+    ]
+   },
+   {
+    "evidenceId": "ev-coauthor-edge-41b271719f8c6f9bb61eecb1bf6e8915",
+    "evidenceType": "COAUTHOR_EDGE",
+    "graphCheck": {
+     "checks": {
+      "edgeInLocalGraph": true,
+      "endpointsMatch": true,
+      "jointPublicationCountMatch": true,
+      "supportSetMatch": true,
+      "supportingWorkYearsInWindow": true,
+      "supportingWorksAuthoredByBoth": true,
+      "supportingWorksExist": true,
+      "windowMatch": true
+     },
+     "evidenceId": "ev-coauthor-edge-41b271719f8c6f9bb61eecb1bf6e8915",
+     "evidenceType": "COAUTHOR_EDGE",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    "humanVerdict": "",
+    "provenanceInputPath": "neptune:COAUTHORED_WITH;dynamodb:edge-support",
+    "queryRef": "g10",
+    "researchers": [
+     {
+      "displayName": "Ron Jeffries",
+      "id": "scid-v1:eb7e593fb52667fe6724e97e3d38ff0f",
+      "inLocalGraph": true
+     },
+     {
+      "displayName": "Grigori Melnik",
+      "id": "scid-v1:76cd4d1d0b10b6b1d7ba8e808c30d85e",
+      "inLocalGraph": true
+     }
+    ],
+    "sourceRecordId": "coauthor-edge/coedge-v1:340ff3458386e47d61e377e978898d58/scid-v1:eb7e593fb52667fe6724e97e3d38ff0f",
+    "works": [
+     {
+      "dblpKey": "reference/se/ErdogmusMJ10",
+      "dblpRecordFound": true,
+      "dblpYearEqualsWorkYear": true,
+      "namesInDblpAuthors": true,
+      "researcherDisplayNames": [
+       "Ron Jeffries",
+       "Grigori Melnik"
+      ],
+      "workId": "dblp:reference/se/ErdogmusMJ10"
+     }
+    ]
+   },
+   {
+    "evidenceId": "ev-metric-record-03f0e0cf22e28c2d5ac91a80d0b0c48f",
+    "evidenceType": "METRIC_RECORD",
+    "graphCheck": {
+     "checks": {
+      "maximumTeamWorksAuthored": true,
+      "maximumTeamWorksExist": true,
+      "metricRecordMatchesLocal": true,
+      "researcherInLocalGraph": true
+     },
+     "evidenceId": "ev-metric-record-03f0e0cf22e28c2d5ac91a80d0b0c48f",
+     "evidenceType": "METRIC_RECORD",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    "humanVerdict": "",
+    "provenanceInputPath": "dynamodb:researcher-metrics",
+    "queryRef": "c01",
+    "researchers": [
+     {
+      "displayName": "John W. Mullennix",
+      "id": "scid-v1:2e85b623dbde9b2163e23d2062d81bfa",
+      "inLocalGraph": true
+     }
+    ],
+    "sourceRecordId": "researcher-metrics/scid-v1:2e85b623dbde9b2163e23d2062d81bfa/run-f0ef773361c316dad065439b2b9875f1#1996-2009",
+    "works": [
+     {
+      "dblpKey": "reference/mediated/MullennixS08",
+      "dblpRecordFound": true,
+      "dblpYearEqualsWorkYear": true,
+      "namesInDblpAuthors": true,
+      "researcherDisplayNames": [
+       "John W. Mullennix"
+      ],
+      "workId": "dblp:reference/mediated/MullennixS08"
+     }
+    ]
+   },
+   {
+    "evidenceId": "ev-coauthor-edge-845e47fe6b3881c6b77ca111165b1eae",
+    "evidenceType": "COAUTHOR_EDGE",
+    "graphCheck": {
+     "checks": {
+      "edgeInLocalGraph": true,
+      "endpointsMatch": true,
+      "jointPublicationCountMatch": true,
+      "supportSetMatch": true,
+      "supportingWorkYearsInWindow": true,
+      "supportingWorksAuthoredByBoth": true,
+      "supportingWorksExist": true,
+      "windowMatch": true
+     },
+     "evidenceId": "ev-coauthor-edge-845e47fe6b3881c6b77ca111165b1eae",
+     "evidenceType": "COAUTHOR_EDGE",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    "humanVerdict": "",
+    "provenanceInputPath": "neptune:COAUTHORED_WITH;dynamodb:edge-support",
+    "queryRef": "g04",
+    "researchers": [
+     {
+      "displayName": "Gilles Kassel",
+      "id": "scid-v1:55e2acb13fea69b53c95beb32342b999",
+      "inLocalGraph": true
+     },
+     {
+      "displayName": "Jean-Yves Fortier",
+      "id": "scid-v1:c52b99694eccb2b274612202ff275f49",
+      "inLocalGraph": true
+     }
+    ],
+    "sourceRecordId": "coauthor-edge/coedge-v1:831a321b5813122250ec53ea7146082b/scid-v1:55e2acb13fea69b53c95beb32342b999",
+    "works": [
+     {
+      "dblpKey": "reference/knowledge/FortierK11",
+      "dblpRecordFound": true,
+      "dblpYearEqualsWorkYear": true,
+      "namesInDblpAuthors": true,
+      "researcherDisplayNames": [
+       "Gilles Kassel",
+       "Jean-Yves Fortier"
+      ],
+      "workId": "dblp:reference/knowledge/FortierK11"
+     }
+    ]
+   },
+   {
+    "evidenceId": "ev-identity-resolution-8c250bd10daacc9d06bbf9344d8c6626",
+    "evidenceType": "IDENTITY_RESOLUTION",
+    "graphCheck": {
+     "checks": {
+      "displayNameMatches": true,
+      "researcherInLocalGraph": true,
+      "topCoauthorsAdjacent": true
+     },
+     "evidenceId": "ev-identity-resolution-8c250bd10daacc9d06bbf9344d8c6626",
+     "evidenceType": "IDENTITY_RESOLUTION",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    "humanVerdict": "",
+    "provenanceInputPath": "neptune:Researcher,AFFILIATED_WITH,COAUTHORED_WITH;dynamodb:researcher-resolution",
+    "queryRef": "p06",
+    "researchers": [
+     {
+      "displayName": "Claire Guerrier",
+      "id": "scid-v1:0cfe4de03589589a2276fbd6970d435d",
+      "inLocalGraph": true
+     }
+    ],
+    "sourceRecordId": "identity/scid-v1:0cfe4de03589589a2276fbd6970d435d/712754bd69b5dd4c047fa5e37058271e",
+    "works": []
+   },
+   {
+    "evidenceId": "ev-metric-record-5a6629eef8fd1a1781d85617925ab428",
+    "evidenceType": "METRIC_RECORD",
+    "graphCheck": {
+     "checks": {
+      "maximumTeamWorksAuthored": true,
+      "maximumTeamWorksExist": true,
+      "metricRecordMatchesLocal": true,
+      "researcherInLocalGraph": true
+     },
+     "evidenceId": "ev-metric-record-5a6629eef8fd1a1781d85617925ab428",
+     "evidenceType": "METRIC_RECORD",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    "humanVerdict": "",
+    "provenanceInputPath": "dynamodb:researcher-metrics",
+    "queryRef": "g10",
+    "researchers": [
+     {
+      "displayName": "Ron Jeffries",
+      "id": "scid-v1:eb7e593fb52667fe6724e97e3d38ff0f",
+      "inLocalGraph": true
+     }
+    ],
+    "sourceRecordId": "researcher-metrics/scid-v1:eb7e593fb52667fe6724e97e3d38ff0f/run-f0ef773361c316dad065439b2b9875f1#2010-2029",
+    "works": [
+     {
+      "dblpKey": "reference/se/ErdogmusMJ10",
+      "dblpRecordFound": true,
+      "dblpYearEqualsWorkYear": true,
+      "namesInDblpAuthors": true,
+      "researcherDisplayNames": [
+       "Ron Jeffries"
+      ],
+      "workId": "dblp:reference/se/ErdogmusMJ10"
+     }
+    ]
+   },
+   {
+    "evidenceId": "ev-identity-resolution-43dcf1ae275da811ce24a12946086204",
+    "evidenceType": "IDENTITY_RESOLUTION",
+    "graphCheck": {
+     "checks": {
+      "displayNameMatches": true,
+      "researcherInLocalGraph": true,
+      "topCoauthorsAdjacent": true
+     },
+     "evidenceId": "ev-identity-resolution-43dcf1ae275da811ce24a12946086204",
+     "evidenceType": "IDENTITY_RESOLUTION",
+     "notInLocalGraph": false,
+     "notes": [],
+     "valid": true
+    },
+    "humanVerdict": "",
+    "provenanceInputPath": "neptune:Researcher,AFFILIATED_WITH,COAUTHORED_WITH;dynamodb:researcher-resolution",
+    "queryRef": "g05",
+    "researchers": [
+     {
+      "displayName": "Yoav Benjamini",
+      "id": "scid-v1:68394147d092d6b038d2d520db4a9e33",
+      "inLocalGraph": true
+     }
+    ],
+    "sourceRecordId": "identity/scid-v1:68394147d092d6b038d2d520db4a9e33/76b4fe8ee612f69335ff8ac03cac420e",
+    "works": []
+   }
+  ],
+  "poolSize": 86,
+  "rule": "p16-provenance-sample/1",
+  "sampleSize": 20
+ },
+ "referentialIntegrity": {
+  "AFFILIATED_WITH": {
+   "denominator": 0,
+   "expected": "Researcher->Institution",
+   "numerator": 0,
+   "value": null,
+   "wilson95": null
+  },
+  "AUTHORED": {
+   "denominator": 11702,
+   "expected": "Researcher->Work",
+   "numerator": 11702,
+   "value": 1.0,
+   "wilson95": {
+    "lower": 0.9996718340296844,
+    "upper": 1.0
+   }
+  },
+  "COAUTHORED_WITH": {
+   "denominator": 6893,
+   "expected": "Researcher->Researcher",
+   "numerator": 6893,
+   "value": 1.0,
+   "wilson95": {
+    "lower": 0.9994430118709223,
+    "upper": 1.0
+   }
+  },
+  "HAS_TOPIC": {
+   "denominator": 120,
+   "expected": "Work->Topic",
+   "numerator": 120,
+   "value": 1.0,
+   "wilson95": {
+    "lower": 0.9689808335812966,
+    "upper": 1.0
+   }
+  },
+  "PUBLISHED_IN": {
+   "denominator": 10514,
+   "expected": "Work->Venue",
+   "numerator": 10514,
+   "value": 1.0,
+   "wilson95": {
+    "lower": 0.9996347673773431,
+    "upper": 1.0
+   }
+  },
+  "edge-support": {
+   "denominator": 7250,
+   "numerator": 7250,
+   "value": 1.0,
+   "wilson95": {
+    "lower": 0.9994704242100545,
+    "upper": 1.0
+   }
+  }
+ },
+ "rule": "p16-graph/1"
+}

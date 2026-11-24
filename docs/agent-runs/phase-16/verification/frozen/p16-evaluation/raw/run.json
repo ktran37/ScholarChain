@@ -1,0 +1,1 @@
+{"schema":"p16-evaluation-run/1","commitSha":"1020cc9d29e60c87af09ac5bb7b1c222229a1247","suite":"experiments/p16-evaluation/suite.json","suiteSha256":"3a730617400d20048bdf315ab937b696c355797d04bbb4efa05f9a89a1f9b17a","freshClone":"target/p16-fresh-clone-20261124T150259Z","status":"FAILED","awsCalls":"none","modelCalls":"none"}

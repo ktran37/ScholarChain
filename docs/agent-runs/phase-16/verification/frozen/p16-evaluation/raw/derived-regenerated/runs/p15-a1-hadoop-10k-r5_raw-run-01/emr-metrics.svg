@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="1020" font-family="sans-serif" font-size="11">
+<rect width="760" height="1020" fill="white"/>
+<text x="64" y="18" font-weight="bold">EMR pending work, hadoopCluster (x: seconds after 2026-11-21T22:50:00Z)</text>
+<line x1="64" y1="294.0" x2="570.0" y2="294.0" stroke="black"/>
+<line x1="64" y1="294.0" x2="64" y2="34.0" stroke="black"/>
+<line x1="64.0" y1="294.0" x2="64.0" y2="298.0" stroke="black"/>
+<text x="64.0" y="310.0" text-anchor="middle">0</text>
+<line x1="232.7" y1="294.0" x2="232.7" y2="298.0" stroke="black"/>
+<text x="232.7" y="310.0" text-anchor="middle">100</text>
+<line x1="401.3" y1="294.0" x2="401.3" y2="298.0" stroke="black"/>
+<text x="401.3" y="310.0" text-anchor="middle">200</text>
+<line x1="570.0" y1="294.0" x2="570.0" y2="298.0" stroke="black"/>
+<text x="570.0" y="310.0" text-anchor="middle">300</text>
+<line x1="64" y1="294.0" x2="570.0" y2="294.0" stroke="#dddddd"/>
+<text x="58" y="298.0" text-anchor="end">0</text>
+<line x1="64" y1="242.0" x2="570.0" y2="242.0" stroke="#dddddd"/>
+<text x="58" y="246.0" text-anchor="end">2.5</text>
+<line x1="64" y1="190.0" x2="570.0" y2="190.0" stroke="#dddddd"/>
+<text x="58" y="194.0" text-anchor="end">5</text>
+<line x1="64" y1="138.0" x2="570.0" y2="138.0" stroke="#dddddd"/>
+<text x="58" y="142.0" text-anchor="end">7.5</text>
+<line x1="64" y1="86.0" x2="570.0" y2="86.0" stroke="#dddddd"/>
+<text x="58" y="90.0" text-anchor="end">10</text>
+<line x1="64" y1="34.0" x2="570.0" y2="34.0" stroke="#dddddd"/>
+<text x="58" y="38.0" text-anchor="end">12.5</text>
+<text x="317.0" y="332.0" text-anchor="middle">seconds after the first CloudWatch point (UTC; shared by the panels)</text>
+<text x="14" y="164.0" transform="rotate(-90 14 164.0)" text-anchor="middle">count (containers, applications, nodes)</text>
+<polyline fill="none" stroke="#1f77b4" stroke-width="3.5" points="64.0,294.0 165.2,127.6 266.4,44.4 367.6,210.8 468.8,273.2 570.0,273.2"/>
+<circle cx="64.0" cy="294.0" r="3" fill="#1f77b4"/>
+<circle cx="165.2" cy="127.6" r="3" fill="#1f77b4"/>
+<circle cx="266.4" cy="44.4" r="3" fill="#1f77b4"/>
+<circle cx="367.6" cy="210.8" r="3" fill="#1f77b4"/>
+<circle cx="468.8" cy="273.2" r="3" fill="#1f77b4"/>
+<circle cx="570.0" cy="273.2" r="3" fill="#1f77b4"/>
+<text x="584" y="48" fill="#1f77b4">ContainerPending</text>
+<polyline fill="none" stroke="#d62728" stroke-width="2.5" stroke-dasharray="7,4" points="64.0,294.0 165.2,273.2 266.4,294.0 367.6,273.2 468.8,273.2 570.0,294.0"/>
+<circle cx="64.0" cy="294.0" r="3" fill="#d62728"/>
+<circle cx="165.2" cy="273.2" r="3" fill="#d62728"/>
+<circle cx="266.4" cy="294.0" r="3" fill="#d62728"/>
+<circle cx="367.6" cy="273.2" r="3" fill="#d62728"/>
+<circle cx="468.8" cy="273.2" r="3" fill="#d62728"/>
+<circle cx="570.0" cy="294.0" r="3" fill="#d62728"/>
+<text x="584" y="64" fill="#d62728">AppsPending</text>
+<polyline fill="none" stroke="#2ca02c" stroke-width="1.5" points="266.4,294.0"/>
+<circle cx="266.4" cy="294.0" r="3" fill="#2ca02c"/>
+<text x="584" y="80" fill="#2ca02c">CoreNodesPending</text>
+<text x="584" y="96" fill="#9467bd">TaskNodesPending (0 points)</text>
+<text x="64" y="358" font-weight="bold">EMR capacity, hadoopCluster (x: seconds after 2026-11-21T22:50:00Z)</text>
+<line x1="64" y1="634.0" x2="570.0" y2="634.0" stroke="black"/>
+<line x1="64" y1="634.0" x2="64" y2="374.0" stroke="black"/>
+<line x1="64.0" y1="634.0" x2="64.0" y2="638.0" stroke="black"/>
+<text x="64.0" y="650.0" text-anchor="middle">0</text>
+<line x1="232.7" y1="634.0" x2="232.7" y2="638.0" stroke="black"/>
+<text x="232.7" y="650.0" text-anchor="middle">100</text>
+<line x1="401.3" y1="634.0" x2="401.3" y2="638.0" stroke="black"/>
+<text x="401.3" y="650.0" text-anchor="middle">200</text>
+<line x1="570.0" y1="634.0" x2="570.0" y2="638.0" stroke="black"/>
+<text x="570.0" y="650.0" text-anchor="middle">300</text>
+<line x1="64" y1="634.0" x2="570.0" y2="634.0" stroke="#dddddd"/>
+<text x="58" y="638.0" text-anchor="end">0</text>
+<line x1="64" y1="582.0" x2="570.0" y2="582.0" stroke="#dddddd"/>
+<text x="58" y="586.0" text-anchor="end">0.2</text>
+<line x1="64" y1="530.0" x2="570.0" y2="530.0" stroke="#dddddd"/>
+<text x="58" y="534.0" text-anchor="end">0.4</text>
+<line x1="64" y1="478.0" x2="570.0" y2="478.0" stroke="#dddddd"/>
+<text x="58" y="482.0" text-anchor="end">0.6</text>
+<line x1="64" y1="426.0" x2="570.0" y2="426.0" stroke="#dddddd"/>
+<text x="58" y="430.0" text-anchor="end">0.8</text>
+<line x1="64" y1="374.0" x2="570.0" y2="374.0" stroke="#dddddd"/>
+<text x="58" y="378.0" text-anchor="end">1</text>
+<text x="317.0" y="672.0" text-anchor="middle">seconds after the first CloudWatch point (UTC; shared by the panels)</text>
+<text x="14" y="504.0" transform="rotate(-90 14 504.0)" text-anchor="middle">units or nodes</text>
+<text x="584" y="388" fill="#1f77b4">TotalUnitsRequested (0 points)</text>
+<text x="584" y="404" fill="#d62728">TotalUnitsRunning (0 points)</text>
+<polyline fill="none" stroke="#2ca02c" stroke-width="1.5" points="266.4,374.0"/>
+<circle cx="266.4" cy="374.0" r="3" fill="#2ca02c"/>
+<text x="584" y="420" fill="#2ca02c">CoreNodesRunning</text>
+<text x="64" y="698" font-weight="bold">EMR YARN memory, hadoopCluster (x: seconds after 2026-11-21T22:50:00Z)</text>
+<line x1="64" y1="974.0" x2="570.0" y2="974.0" stroke="black"/>
+<line x1="64" y1="974.0" x2="64" y2="714.0" stroke="black"/>
+<line x1="64.0" y1="974.0" x2="64.0" y2="978.0" stroke="black"/>
+<text x="64.0" y="990.0" text-anchor="middle">0</text>
+<line x1="232.7" y1="974.0" x2="232.7" y2="978.0" stroke="black"/>
+<text x="232.7" y="990.0" text-anchor="middle">100</text>
+<line x1="401.3" y1="974.0" x2="401.3" y2="978.0" stroke="black"/>
+<text x="401.3" y="990.0" text-anchor="middle">200</text>
+<line x1="570.0" y1="974.0" x2="570.0" y2="978.0" stroke="black"/>
+<text x="570.0" y="990.0" text-anchor="middle">300</text>
+<line x1="64" y1="974.0" x2="570.0" y2="974.0" stroke="#dddddd"/>
+<text x="58" y="978.0" text-anchor="end">0</text>
+<line x1="64" y1="922.0" x2="570.0" y2="922.0" stroke="#dddddd"/>
+<text x="58" y="926.0" text-anchor="end">20</text>
+<line x1="64" y1="870.0" x2="570.0" y2="870.0" stroke="#dddddd"/>
+<text x="58" y="874.0" text-anchor="end">40</text>
+<line x1="64" y1="818.0" x2="570.0" y2="818.0" stroke="#dddddd"/>
+<text x="58" y="822.0" text-anchor="end">60</text>
+<line x1="64" y1="766.0" x2="570.0" y2="766.0" stroke="#dddddd"/>
+<text x="58" y="770.0" text-anchor="end">80</text>
+<line x1="64" y1="714.0" x2="570.0" y2="714.0" stroke="#dddddd"/>
+<text x="58" y="718.0" text-anchor="end">100</text>
+<text x="317.0" y="1012.0" text-anchor="middle">seconds after the first CloudWatch point (UTC; shared by the panels)</text>
+<text x="14" y="844.0" transform="rotate(-90 14 844.0)" text-anchor="middle">percent available</text>
+<polyline fill="none" stroke="#1f77b4" stroke-width="3.5" points="64.0,714.0 165.2,844.0 266.4,844.0 367.6,844.0 468.8,844.0 570.0,714.0"/>
+<circle cx="64.0" cy="714.0" r="3" fill="#1f77b4"/>
+<circle cx="165.2" cy="844.0" r="3" fill="#1f77b4"/>
+<circle cx="266.4" cy="844.0" r="3" fill="#1f77b4"/>
+<circle cx="367.6" cy="844.0" r="3" fill="#1f77b4"/>
+<circle cx="468.8" cy="844.0" r="3" fill="#1f77b4"/>
+<circle cx="570.0" cy="714.0" r="3" fill="#1f77b4"/>
+<text x="584" y="728" fill="#1f77b4">YARNMemoryAvailablePercentage</text>
+</svg>

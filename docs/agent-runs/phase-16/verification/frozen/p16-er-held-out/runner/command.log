@@ -1,0 +1,3 @@
+::step:: held-out LLM evaluation (once; started 2026-11-24T13:09:21Z; SCHOLARCHAIN_* names set: 10)
+entryExitCode=0 modelCallsStarted=48 reportProviderCalls=48
+::done:: p16-er-held-out exit 0; target/experiments/p16-er-held-out/raw-run-01 (sealed)

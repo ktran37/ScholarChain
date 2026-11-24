@@ -1,0 +1,13 @@
+{
+ "a": "target/experiments/p16-evaluation/raw-run-01/derived-regenerated",
+ "b": "docs/agent-runs/phase-15/verification/derived",
+ "different": [],
+ "equal": 56,
+ "filesA": 56,
+ "filesB": 56,
+ "identical": true,
+ "mode": "tree",
+ "onlyInA": [],
+ "onlyInB": [],
+ "rule": "p16-determinism/1"
+}

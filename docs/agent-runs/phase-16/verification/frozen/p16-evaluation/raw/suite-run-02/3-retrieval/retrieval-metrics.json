@@ -1,0 +1,4880 @@
+{
+ "ablationNote": "the three modes are views of ONE fused retrieval per question (experiment-retrieval-modes/5 ablation), not three independent retrieval runs",
+ "binaryNdcgNote": "binaryNdcg@K is a LABELLED EXTRA with binary gain and the ideal ranking over the retrieved list; it is not the README's graded nDCG",
+ "connectionNote": "connection questions (p01-p08 and the control c02): their labels are the two subjects named in the question (experiments/retrieval/build_queryset.py), so a hit means the subjects' evidence was retrieved, not that a connection was found; near-true by construction and kept out of the headline",
+ "gradedNdcg": {
+  "reason": "the E labels are binary relevance (a label name or target work ID matched); no graded relevance label exists",
+  "value": "not applicable"
+ },
+ "group": "3-retrieval",
+ "metrics": {
+  "coauthors-without-controls": {
+   "label": "graph-style coauthors questions without the smoke-test control",
+   "modes": {
+    "fused": {
+     "binaryNdcg@1": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 14
+     },
+     "binaryNdcg@10": {
+      "bootstrap95": {
+       "lower": 0.91073,
+       "upper": 0.917764
+      },
+      "mean": 0.914643,
+      "n": 14
+     },
+     "binaryNdcg@3": {
+      "bootstrap95": {
+       "lower": 0.78099,
+       "upper": 0.888892
+      },
+      "mean": 0.842648,
+      "n": 14
+     },
+     "binaryNdcg@5": {
+      "bootstrap95": {
+       "lower": 0.91073,
+       "upper": 0.917764
+      },
+      "mean": 0.914643,
+      "n": 14
+     },
+     "precision@1": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 14
+     },
+     "precision@10": {
+      "bootstrap95": {
+       "lower": 0.214286,
+       "upper": 0.292857
+      },
+      "mean": 0.25,
+      "n": 14
+     },
+     "precision@3": {
+      "bootstrap95": {
+       "lower": 0.666667,
+       "upper": 0.666667
+      },
+      "mean": 0.666667,
+      "n": 14
+     },
+     "precision@5": {
+      "bootstrap95": {
+       "lower": 0.428571,
+       "upper": 0.585714
+      },
+      "mean": 0.5,
+      "n": 14
+     },
+     "queriesWithEmptyList": 0,
+     "recall@1": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 14
+     },
+     "recall@10": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 14
+     },
+     "recall@3": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 14
+     },
+     "recall@5": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 14
+     },
+     "recallAll": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 14
+     },
+     "rr": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 14
+     }
+    },
+    "graph-only": {
+     "binaryNdcg@1": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 14
+     },
+     "binaryNdcg@10": {
+      "bootstrap95": {
+       "lower": 0.91073,
+       "upper": 0.917764
+      },
+      "mean": 0.914643,
+      "n": 14
+     },
+     "binaryNdcg@3": {
+      "bootstrap95": {
+       "lower": 0.78099,
+       "upper": 0.888892
+      },
+      "mean": 0.842648,
+      "n": 14
+     },
+     "binaryNdcg@5": {
+      "bootstrap95": {
+       "lower": 0.91073,
+       "upper": 0.917764
+      },
+      "mean": 0.914643,
+      "n": 14
+     },
+     "precision@1": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 14
+     },
+     "precision@10": {
+      "bootstrap95": {
+       "lower": 0.214286,
+       "upper": 0.292857
+      },
+      "mean": 0.25,
+      "n": 14
+     },
+     "precision@3": {
+      "bootstrap95": {
+       "lower": 0.666667,
+       "upper": 0.666667
+      },
+      "mean": 0.666667,
+      "n": 14
+     },
+     "precision@5": {
+      "bootstrap95": {
+       "lower": 0.428571,
+       "upper": 0.585714
+      },
+      "mean": 0.5,
+      "n": 14
+     },
+     "queriesWithEmptyList": 0,
+     "recall@1": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 14
+     },
+     "recall@10": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 14
+     },
+     "recall@3": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 14
+     },
+     "recall@5": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 14
+     },
+     "recallAll": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 14
+     },
+     "rr": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 14
+     }
+    },
+    "vectors-only": {
+     "binaryNdcg@1": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 14
+     },
+     "binaryNdcg@10": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 14
+     },
+     "binaryNdcg@3": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 14
+     },
+     "binaryNdcg@5": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 14
+     },
+     "precision@1": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 14
+     },
+     "precision@10": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 14
+     },
+     "precision@3": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 14
+     },
+     "precision@5": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 14
+     },
+     "queriesWithEmptyList": 13,
+     "recall@1": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 14
+     },
+     "recall@10": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 14
+     },
+     "recall@3": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 14
+     },
+     "recall@5": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 14
+     },
+     "recallAll": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 14
+     },
+     "rr": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 14
+     }
+    }
+   },
+   "queries": 14
+  },
+  "connection": {
+   "label": "connection questions (p01-p08 and the control c02): their labels are the two subjects named in the question (experiments/retrieval/build_queryset.py), so a hit means the subjects' evidence was retrieved, not that a connection was found; near-true by construction and kept out of the headline",
+   "modes": {
+    "fused": {
+     "binaryNdcg@1": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 9
+     },
+     "binaryNdcg@10": {
+      "bootstrap95": {
+       "lower": 0.940188,
+       "upper": 0.946902
+      },
+      "mean": 0.944664,
+      "n": 9
+     },
+     "binaryNdcg@3": {
+      "bootstrap95": {
+       "lower": 0.765361,
+       "upper": 0.765361
+      },
+      "mean": 0.765361,
+      "n": 9
+     },
+     "binaryNdcg@5": {
+      "bootstrap95": {
+       "lower": 0.893836,
+       "upper": 0.946902
+      },
+      "mean": 0.929213,
+      "n": 9
+     },
+     "precision@1": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 9
+     },
+     "precision@10": {
+      "bootstrap95": {
+       "lower": 0.3,
+       "upper": 0.333333
+      },
+      "mean": 0.311111,
+      "n": 9
+     },
+     "precision@3": {
+      "bootstrap95": {
+       "lower": 0.666667,
+       "upper": 0.666667
+      },
+      "mean": 0.666667,
+      "n": 9
+     },
+     "precision@5": {
+      "bootstrap95": {
+       "lower": 0.6,
+       "upper": 0.6
+      },
+      "mean": 0.6,
+      "n": 9
+     },
+     "queriesWithEmptyList": 0,
+     "recall@1": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 9
+     },
+     "recall@10": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 9
+     },
+     "recall@3": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 9
+     },
+     "recall@5": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 9
+     },
+     "recallAll": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 9
+     },
+     "rr": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 9
+     }
+    },
+    "graph-only": {
+     "binaryNdcg@1": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 9
+     },
+     "binaryNdcg@10": {
+      "bootstrap95": {
+       "lower": 0.946902,
+       "upper": 0.946902
+      },
+      "mean": 0.946902,
+      "n": 9
+     },
+     "binaryNdcg@3": {
+      "bootstrap95": {
+       "lower": 0.765361,
+       "upper": 0.765361
+      },
+      "mean": 0.765361,
+      "n": 9
+     },
+     "binaryNdcg@5": {
+      "bootstrap95": {
+       "lower": 0.946902,
+       "upper": 0.946902
+      },
+      "mean": 0.946902,
+      "n": 9
+     },
+     "precision@1": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 9
+     },
+     "precision@10": {
+      "bootstrap95": {
+       "lower": 0.3,
+       "upper": 0.3
+      },
+      "mean": 0.3,
+      "n": 9
+     },
+     "precision@3": {
+      "bootstrap95": {
+       "lower": 0.666667,
+       "upper": 0.666667
+      },
+      "mean": 0.666667,
+      "n": 9
+     },
+     "precision@5": {
+      "bootstrap95": {
+       "lower": 0.6,
+       "upper": 0.6
+      },
+      "mean": 0.6,
+      "n": 9
+     },
+     "queriesWithEmptyList": 0,
+     "recall@1": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 9
+     },
+     "recall@10": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 9
+     },
+     "recall@3": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 9
+     },
+     "recall@5": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 9
+     },
+     "recallAll": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 9
+     },
+     "rr": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 9
+     }
+    },
+    "vectors-only": {
+     "binaryNdcg@1": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.333333
+      },
+      "mean": 0.111111,
+      "n": 9
+     },
+     "binaryNdcg@10": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.333333
+      },
+      "mean": 0.111111,
+      "n": 9
+     },
+     "binaryNdcg@3": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.333333
+      },
+      "mean": 0.111111,
+      "n": 9
+     },
+     "binaryNdcg@5": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.333333
+      },
+      "mean": 0.111111,
+      "n": 9
+     },
+     "precision@1": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.333333
+      },
+      "mean": 0.111111,
+      "n": 9
+     },
+     "precision@10": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.033333
+      },
+      "mean": 0.011111,
+      "n": 9
+     },
+     "precision@3": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.111111
+      },
+      "mean": 0.037037,
+      "n": 9
+     },
+     "precision@5": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.066667
+      },
+      "mean": 0.022222,
+      "n": 9
+     },
+     "queriesWithEmptyList": 8,
+     "recall@1": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.166667
+      },
+      "mean": 0.055556,
+      "n": 9
+     },
+     "recall@10": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.166667
+      },
+      "mean": 0.055556,
+      "n": 9
+     },
+     "recall@3": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.166667
+      },
+      "mean": 0.055556,
+      "n": 9
+     },
+     "recall@5": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.166667
+      },
+      "mean": 0.055556,
+      "n": 9
+     },
+     "recallAll": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.166667
+      },
+      "mean": 0.055556,
+      "n": 9
+     },
+     "rr": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.333333
+      },
+      "mean": 0.111111,
+      "n": 9
+     }
+    }
+   },
+   "queries": 9
+  },
+  "graph-style-coauthors": {
+   "label": "graph-style coauthors questions (headline)",
+   "modes": {
+    "fused": {
+     "binaryNdcg@1": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 15
+     },
+     "binaryNdcg@10": {
+      "bootstrap95": {
+       "lower": 0.911242,
+       "upper": 0.917895
+      },
+      "mean": 0.914981,
+      "n": 15
+     },
+     "binaryNdcg@3": {
+      "bootstrap95": {
+       "lower": 0.790239,
+       "upper": 0.890947
+      },
+      "mean": 0.847787,
+      "n": 15
+     },
+     "binaryNdcg@5": {
+      "bootstrap95": {
+       "lower": 0.911242,
+       "upper": 0.917895
+      },
+      "mean": 0.914981,
+      "n": 15
+     },
+     "precision@1": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 15
+     },
+     "precision@10": {
+      "bootstrap95": {
+       "lower": 0.213333,
+       "upper": 0.286667
+      },
+      "mean": 0.246667,
+      "n": 15
+     },
+     "precision@3": {
+      "bootstrap95": {
+       "lower": 0.666667,
+       "upper": 0.666667
+      },
+      "mean": 0.666667,
+      "n": 15
+     },
+     "precision@5": {
+      "bootstrap95": {
+       "lower": 0.426667,
+       "upper": 0.573333
+      },
+      "mean": 0.493333,
+      "n": 15
+     },
+     "queriesWithEmptyList": 0,
+     "recall@1": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 15
+     },
+     "recall@10": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 15
+     },
+     "recall@3": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 15
+     },
+     "recall@5": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 15
+     },
+     "recallAll": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 15
+     },
+     "rr": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 15
+     }
+    },
+    "graph-only": {
+     "binaryNdcg@1": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 15
+     },
+     "binaryNdcg@10": {
+      "bootstrap95": {
+       "lower": 0.911242,
+       "upper": 0.917895
+      },
+      "mean": 0.914981,
+      "n": 15
+     },
+     "binaryNdcg@3": {
+      "bootstrap95": {
+       "lower": 0.790239,
+       "upper": 0.890947
+      },
+      "mean": 0.847787,
+      "n": 15
+     },
+     "binaryNdcg@5": {
+      "bootstrap95": {
+       "lower": 0.911242,
+       "upper": 0.917895
+      },
+      "mean": 0.914981,
+      "n": 15
+     },
+     "precision@1": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 15
+     },
+     "precision@10": {
+      "bootstrap95": {
+       "lower": 0.213333,
+       "upper": 0.286667
+      },
+      "mean": 0.246667,
+      "n": 15
+     },
+     "precision@3": {
+      "bootstrap95": {
+       "lower": 0.666667,
+       "upper": 0.666667
+      },
+      "mean": 0.666667,
+      "n": 15
+     },
+     "precision@5": {
+      "bootstrap95": {
+       "lower": 0.426667,
+       "upper": 0.573333
+      },
+      "mean": 0.493333,
+      "n": 15
+     },
+     "queriesWithEmptyList": 0,
+     "recall@1": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 15
+     },
+     "recall@10": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 15
+     },
+     "recall@3": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 15
+     },
+     "recall@5": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 15
+     },
+     "recallAll": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 15
+     },
+     "rr": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 15
+     }
+    },
+    "vectors-only": {
+     "binaryNdcg@1": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 15
+     },
+     "binaryNdcg@10": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 15
+     },
+     "binaryNdcg@3": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 15
+     },
+     "binaryNdcg@5": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 15
+     },
+     "precision@1": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 15
+     },
+     "precision@10": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 15
+     },
+     "precision@3": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 15
+     },
+     "precision@5": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 15
+     },
+     "queriesWithEmptyList": 14,
+     "recall@1": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 15
+     },
+     "recall@10": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 15
+     },
+     "recall@3": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 15
+     },
+     "recall@5": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 15
+     },
+     "recallAll": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 15
+     },
+     "rr": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 15
+     }
+    }
+   },
+   "queries": 15
+  },
+  "headline-all": {
+   "label": "labelled questions without the connection form (the headline)",
+   "modes": {
+    "fused": {
+     "binaryNdcg@1": {
+      "bootstrap95": {
+       "lower": 0.4,
+       "upper": 0.8
+      },
+      "mean": 0.6,
+      "n": 25
+     },
+     "binaryNdcg@10": {
+      "bootstrap95": {
+       "lower": 0.366193,
+       "upper": 0.731237
+      },
+      "mean": 0.548989,
+      "n": 25
+     },
+     "binaryNdcg@3": {
+      "bootstrap95": {
+       "lower": 0.341992,
+       "upper": 0.675352
+      },
+      "mean": 0.508672,
+      "n": 25
+     },
+     "binaryNdcg@5": {
+      "bootstrap95": {
+       "lower": 0.366193,
+       "upper": 0.731237
+      },
+      "mean": 0.548989,
+      "n": 25
+     },
+     "precision@1": {
+      "bootstrap95": {
+       "lower": 0.4,
+       "upper": 0.8
+      },
+      "mean": 0.6,
+      "n": 25
+     },
+     "precision@10": {
+      "bootstrap95": {
+       "lower": 0.096,
+       "upper": 0.2
+      },
+      "mean": 0.148,
+      "n": 25
+     },
+     "precision@3": {
+      "bootstrap95": {
+       "lower": 0.266667,
+       "upper": 0.533333
+      },
+      "mean": 0.4,
+      "n": 25
+     },
+     "precision@5": {
+      "bootstrap95": {
+       "lower": 0.192,
+       "upper": 0.4
+      },
+      "mean": 0.296,
+      "n": 25
+     },
+     "queriesWithEmptyList": 10,
+     "recall@1": {
+      "bootstrap95": {
+       "lower": 0.4,
+       "upper": 0.8
+      },
+      "mean": 0.6,
+      "n": 25
+     },
+     "recall@10": {
+      "bootstrap95": {
+       "lower": 0.4,
+       "upper": 0.8
+      },
+      "mean": 0.6,
+      "n": 25
+     },
+     "recall@3": {
+      "bootstrap95": {
+       "lower": 0.4,
+       "upper": 0.8
+      },
+      "mean": 0.6,
+      "n": 25
+     },
+     "recall@5": {
+      "bootstrap95": {
+       "lower": 0.4,
+       "upper": 0.8
+      },
+      "mean": 0.6,
+      "n": 25
+     },
+     "recallAll": {
+      "bootstrap95": {
+       "lower": 0.4,
+       "upper": 0.8
+      },
+      "mean": 0.6,
+      "n": 25
+     },
+     "rr": {
+      "bootstrap95": {
+       "lower": 0.4,
+       "upper": 0.8
+      },
+      "mean": 0.6,
+      "n": 25
+     }
+    },
+    "graph-only": {
+     "binaryNdcg@1": {
+      "bootstrap95": {
+       "lower": 0.4,
+       "upper": 0.8
+      },
+      "mean": 0.6,
+      "n": 25
+     },
+     "binaryNdcg@10": {
+      "bootstrap95": {
+       "lower": 0.366193,
+       "upper": 0.731237
+      },
+      "mean": 0.548989,
+      "n": 25
+     },
+     "binaryNdcg@3": {
+      "bootstrap95": {
+       "lower": 0.341992,
+       "upper": 0.675352
+      },
+      "mean": 0.508672,
+      "n": 25
+     },
+     "binaryNdcg@5": {
+      "bootstrap95": {
+       "lower": 0.366193,
+       "upper": 0.731237
+      },
+      "mean": 0.548989,
+      "n": 25
+     },
+     "precision@1": {
+      "bootstrap95": {
+       "lower": 0.4,
+       "upper": 0.8
+      },
+      "mean": 0.6,
+      "n": 25
+     },
+     "precision@10": {
+      "bootstrap95": {
+       "lower": 0.096,
+       "upper": 0.2
+      },
+      "mean": 0.148,
+      "n": 25
+     },
+     "precision@3": {
+      "bootstrap95": {
+       "lower": 0.266667,
+       "upper": 0.533333
+      },
+      "mean": 0.4,
+      "n": 25
+     },
+     "precision@5": {
+      "bootstrap95": {
+       "lower": 0.192,
+       "upper": 0.4
+      },
+      "mean": 0.296,
+      "n": 25
+     },
+     "queriesWithEmptyList": 10,
+     "recall@1": {
+      "bootstrap95": {
+       "lower": 0.4,
+       "upper": 0.8
+      },
+      "mean": 0.6,
+      "n": 25
+     },
+     "recall@10": {
+      "bootstrap95": {
+       "lower": 0.4,
+       "upper": 0.8
+      },
+      "mean": 0.6,
+      "n": 25
+     },
+     "recall@3": {
+      "bootstrap95": {
+       "lower": 0.4,
+       "upper": 0.8
+      },
+      "mean": 0.6,
+      "n": 25
+     },
+     "recall@5": {
+      "bootstrap95": {
+       "lower": 0.4,
+       "upper": 0.8
+      },
+      "mean": 0.6,
+      "n": 25
+     },
+     "recallAll": {
+      "bootstrap95": {
+       "lower": 0.4,
+       "upper": 0.8
+      },
+      "mean": 0.6,
+      "n": 25
+     },
+     "rr": {
+      "bootstrap95": {
+       "lower": 0.4,
+       "upper": 0.8
+      },
+      "mean": 0.6,
+      "n": 25
+     }
+    },
+    "vectors-only": {
+     "binaryNdcg@1": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 25
+     },
+     "binaryNdcg@10": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 25
+     },
+     "binaryNdcg@3": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 25
+     },
+     "binaryNdcg@5": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 25
+     },
+     "precision@1": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 25
+     },
+     "precision@10": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 25
+     },
+     "precision@3": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 25
+     },
+     "precision@5": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 25
+     },
+     "queriesWithEmptyList": 24,
+     "recall@1": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 25
+     },
+     "recall@10": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 25
+     },
+     "recall@3": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 25
+     },
+     "recall@5": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 25
+     },
+     "recallAll": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 25
+     },
+     "rr": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 25
+     }
+    }
+   },
+   "queries": 25
+  },
+  "pooled-all-including-connection": {
+   "label": "POOLED, including the connection questions (near-true by construction; not a headline figure)",
+   "modes": {
+    "fused": {
+     "binaryNdcg@1": {
+      "bootstrap95": {
+       "lower": 0.558824,
+       "upper": 0.852941
+      },
+      "mean": 0.705882,
+      "n": 34
+     },
+     "binaryNdcg@10": {
+      "bootstrap95": {
+       "lower": 0.512039,
+       "upper": 0.789941
+      },
+      "mean": 0.653726,
+      "n": 34
+     },
+     "binaryNdcg@3": {
+      "bootstrap95": {
+       "lower": 0.442437,
+       "upper": 0.697371
+      },
+      "mean": 0.576619,
+      "n": 34
+     },
+     "binaryNdcg@5": {
+      "bootstrap95": {
+       "lower": 0.500816,
+       "upper": 0.785093
+      },
+      "mean": 0.649636,
+      "n": 34
+     },
+     "precision@1": {
+      "bootstrap95": {
+       "lower": 0.558824,
+       "upper": 0.852941
+      },
+      "mean": 0.705882,
+      "n": 34
+     },
+     "precision@10": {
+      "bootstrap95": {
+       "lower": 0.144118,
+       "upper": 0.235294
+      },
+      "mean": 0.191176,
+      "n": 34
+     },
+     "precision@3": {
+      "bootstrap95": {
+       "lower": 0.372549,
+       "upper": 0.568627
+      },
+      "mean": 0.470588,
+      "n": 34
+     },
+     "precision@5": {
+      "bootstrap95": {
+       "lower": 0.282353,
+       "upper": 0.464706
+      },
+      "mean": 0.376471,
+      "n": 34
+     },
+     "queriesWithEmptyList": 10,
+     "recall@1": {
+      "bootstrap95": {
+       "lower": 0.558824,
+       "upper": 0.852941
+      },
+      "mean": 0.705882,
+      "n": 34
+     },
+     "recall@10": {
+      "bootstrap95": {
+       "lower": 0.558824,
+       "upper": 0.852941
+      },
+      "mean": 0.705882,
+      "n": 34
+     },
+     "recall@3": {
+      "bootstrap95": {
+       "lower": 0.558824,
+       "upper": 0.852941
+      },
+      "mean": 0.705882,
+      "n": 34
+     },
+     "recall@5": {
+      "bootstrap95": {
+       "lower": 0.558824,
+       "upper": 0.852941
+      },
+      "mean": 0.705882,
+      "n": 34
+     },
+     "recallAll": {
+      "bootstrap95": {
+       "lower": 0.558824,
+       "upper": 0.852941
+      },
+      "mean": 0.705882,
+      "n": 34
+     },
+     "rr": {
+      "bootstrap95": {
+       "lower": 0.558824,
+       "upper": 0.852941
+      },
+      "mean": 0.705882,
+      "n": 34
+     }
+    },
+    "graph-only": {
+     "binaryNdcg@1": {
+      "bootstrap95": {
+       "lower": 0.558824,
+       "upper": 0.852941
+      },
+      "mean": 0.705882,
+      "n": 34
+     },
+     "binaryNdcg@10": {
+      "bootstrap95": {
+       "lower": 0.512632,
+       "upper": 0.79073
+      },
+      "mean": 0.654319,
+      "n": 34
+     },
+     "binaryNdcg@3": {
+      "bootstrap95": {
+       "lower": 0.442437,
+       "upper": 0.697371
+      },
+      "mean": 0.576619,
+      "n": 34
+     },
+     "binaryNdcg@5": {
+      "bootstrap95": {
+       "lower": 0.512632,
+       "upper": 0.79073
+      },
+      "mean": 0.654319,
+      "n": 34
+     },
+     "precision@1": {
+      "bootstrap95": {
+       "lower": 0.558824,
+       "upper": 0.852941
+      },
+      "mean": 0.705882,
+      "n": 34
+     },
+     "precision@10": {
+      "bootstrap95": {
+       "lower": 0.141176,
+       "upper": 0.232353
+      },
+      "mean": 0.188235,
+      "n": 34
+     },
+     "precision@3": {
+      "bootstrap95": {
+       "lower": 0.372549,
+       "upper": 0.568627
+      },
+      "mean": 0.470588,
+      "n": 34
+     },
+     "precision@5": {
+      "bootstrap95": {
+       "lower": 0.282353,
+       "upper": 0.464706
+      },
+      "mean": 0.376471,
+      "n": 34
+     },
+     "queriesWithEmptyList": 10,
+     "recall@1": {
+      "bootstrap95": {
+       "lower": 0.558824,
+       "upper": 0.852941
+      },
+      "mean": 0.705882,
+      "n": 34
+     },
+     "recall@10": {
+      "bootstrap95": {
+       "lower": 0.558824,
+       "upper": 0.852941
+      },
+      "mean": 0.705882,
+      "n": 34
+     },
+     "recall@3": {
+      "bootstrap95": {
+       "lower": 0.558824,
+       "upper": 0.852941
+      },
+      "mean": 0.705882,
+      "n": 34
+     },
+     "recall@5": {
+      "bootstrap95": {
+       "lower": 0.558824,
+       "upper": 0.852941
+      },
+      "mean": 0.705882,
+      "n": 34
+     },
+     "recallAll": {
+      "bootstrap95": {
+       "lower": 0.558824,
+       "upper": 0.852941
+      },
+      "mean": 0.705882,
+      "n": 34
+     },
+     "rr": {
+      "bootstrap95": {
+       "lower": 0.558824,
+       "upper": 0.852941
+      },
+      "mean": 0.705882,
+      "n": 34
+     }
+    },
+    "vectors-only": {
+     "binaryNdcg@1": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.088235
+      },
+      "mean": 0.029412,
+      "n": 34
+     },
+     "binaryNdcg@10": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.088235
+      },
+      "mean": 0.029412,
+      "n": 34
+     },
+     "binaryNdcg@3": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.088235
+      },
+      "mean": 0.029412,
+      "n": 34
+     },
+     "binaryNdcg@5": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.088235
+      },
+      "mean": 0.029412,
+      "n": 34
+     },
+     "precision@1": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.088235
+      },
+      "mean": 0.029412,
+      "n": 34
+     },
+     "precision@10": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.008824
+      },
+      "mean": 0.002941,
+      "n": 34
+     },
+     "precision@3": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.029412
+      },
+      "mean": 0.009804,
+      "n": 34
+     },
+     "precision@5": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.017647
+      },
+      "mean": 0.005882,
+      "n": 34
+     },
+     "queriesWithEmptyList": 32,
+     "recall@1": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.044118
+      },
+      "mean": 0.014706,
+      "n": 34
+     },
+     "recall@10": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.044118
+      },
+      "mean": 0.014706,
+      "n": 34
+     },
+     "recall@3": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.044118
+      },
+      "mean": 0.014706,
+      "n": 34
+     },
+     "recall@5": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.044118
+      },
+      "mean": 0.014706,
+      "n": 34
+     },
+     "recallAll": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.044118
+      },
+      "mean": 0.014706,
+      "n": 34
+     },
+     "rr": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.088235
+      },
+      "mean": 0.029412,
+      "n": 34
+     }
+    }
+   },
+   "queries": 34
+  },
+  "pooled-graph-style-including-connection": {
+   "label": "POOLED graph-style, including the connection questions (near-true by construction; not a headline figure)",
+   "modes": {
+    "fused": {
+     "binaryNdcg@1": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 24
+     },
+     "binaryNdcg@10": {
+      "bootstrap95": {
+       "lower": 0.919912,
+       "upper": 0.932464
+      },
+      "mean": 0.926112,
+      "n": 24
+     },
+     "binaryNdcg@3": {
+      "bootstrap95": {
+       "lower": 0.78091,
+       "upper": 0.852844
+      },
+      "mean": 0.816877,
+      "n": 24
+     },
+     "binaryNdcg@5": {
+      "bootstrap95": {
+       "lower": 0.90591,
+       "upper": 0.930975
+      },
+      "mean": 0.920318,
+      "n": 24
+     },
+     "precision@1": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 24
+     },
+     "precision@10": {
+      "bootstrap95": {
+       "lower": 0.245833,
+       "upper": 0.3
+      },
+      "mean": 0.270833,
+      "n": 24
+     },
+     "precision@3": {
+      "bootstrap95": {
+       "lower": 0.666667,
+       "upper": 0.666667
+      },
+      "mean": 0.666667,
+      "n": 24
+     },
+     "precision@5": {
+      "bootstrap95": {
+       "lower": 0.483333,
+       "upper": 0.583333
+      },
+      "mean": 0.533333,
+      "n": 24
+     },
+     "queriesWithEmptyList": 0,
+     "recall@1": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 24
+     },
+     "recall@10": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 24
+     },
+     "recall@3": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 24
+     },
+     "recall@5": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 24
+     },
+     "recallAll": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 24
+     },
+     "rr": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 24
+     }
+    },
+    "graph-only": {
+     "binaryNdcg@1": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 24
+     },
+     "binaryNdcg@10": {
+      "bootstrap95": {
+       "lower": 0.920592,
+       "upper": 0.933303
+      },
+      "mean": 0.926952,
+      "n": 24
+     },
+     "binaryNdcg@3": {
+      "bootstrap95": {
+       "lower": 0.78091,
+       "upper": 0.852844
+      },
+      "mean": 0.816877,
+      "n": 24
+     },
+     "binaryNdcg@5": {
+      "bootstrap95": {
+       "lower": 0.920592,
+       "upper": 0.933303
+      },
+      "mean": 0.926952,
+      "n": 24
+     },
+     "precision@1": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 24
+     },
+     "precision@10": {
+      "bootstrap95": {
+       "lower": 0.241667,
+       "upper": 0.291667
+      },
+      "mean": 0.266667,
+      "n": 24
+     },
+     "precision@3": {
+      "bootstrap95": {
+       "lower": 0.666667,
+       "upper": 0.666667
+      },
+      "mean": 0.666667,
+      "n": 24
+     },
+     "precision@5": {
+      "bootstrap95": {
+       "lower": 0.483333,
+       "upper": 0.583333
+      },
+      "mean": 0.533333,
+      "n": 24
+     },
+     "queriesWithEmptyList": 0,
+     "recall@1": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 24
+     },
+     "recall@10": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 24
+     },
+     "recall@3": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 24
+     },
+     "recall@5": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 24
+     },
+     "recallAll": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 24
+     },
+     "rr": {
+      "bootstrap95": {
+       "lower": 1.0,
+       "upper": 1.0
+      },
+      "mean": 1.0,
+      "n": 24
+     }
+    },
+    "vectors-only": {
+     "binaryNdcg@1": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.125
+      },
+      "mean": 0.041667,
+      "n": 24
+     },
+     "binaryNdcg@10": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.125
+      },
+      "mean": 0.041667,
+      "n": 24
+     },
+     "binaryNdcg@3": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.125
+      },
+      "mean": 0.041667,
+      "n": 24
+     },
+     "binaryNdcg@5": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.125
+      },
+      "mean": 0.041667,
+      "n": 24
+     },
+     "precision@1": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.125
+      },
+      "mean": 0.041667,
+      "n": 24
+     },
+     "precision@10": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0125
+      },
+      "mean": 0.004167,
+      "n": 24
+     },
+     "precision@3": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.041667
+      },
+      "mean": 0.013889,
+      "n": 24
+     },
+     "precision@5": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.025
+      },
+      "mean": 0.008333,
+      "n": 24
+     },
+     "queriesWithEmptyList": 22,
+     "recall@1": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0625
+      },
+      "mean": 0.020833,
+      "n": 24
+     },
+     "recall@10": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0625
+      },
+      "mean": 0.020833,
+      "n": 24
+     },
+     "recall@3": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0625
+      },
+      "mean": 0.020833,
+      "n": 24
+     },
+     "recall@5": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0625
+      },
+      "mean": 0.020833,
+      "n": 24
+     },
+     "recallAll": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0625
+      },
+      "mean": 0.020833,
+      "n": 24
+     },
+     "rr": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.125
+      },
+      "mean": 0.041667,
+      "n": 24
+     }
+    }
+   },
+   "queries": 24
+  },
+  "text-style": {
+   "label": "text-style (title) questions",
+   "modes": {
+    "fused": {
+     "binaryNdcg@1": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 10
+     },
+     "binaryNdcg@10": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 10
+     },
+     "binaryNdcg@3": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 10
+     },
+     "binaryNdcg@5": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 10
+     },
+     "precision@1": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 10
+     },
+     "precision@10": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 10
+     },
+     "precision@3": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 10
+     },
+     "precision@5": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 10
+     },
+     "queriesWithEmptyList": 10,
+     "recall@1": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 10
+     },
+     "recall@10": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 10
+     },
+     "recall@3": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 10
+     },
+     "recall@5": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 10
+     },
+     "recallAll": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 10
+     },
+     "rr": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 10
+     }
+    },
+    "graph-only": {
+     "binaryNdcg@1": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 10
+     },
+     "binaryNdcg@10": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 10
+     },
+     "binaryNdcg@3": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 10
+     },
+     "binaryNdcg@5": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 10
+     },
+     "precision@1": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 10
+     },
+     "precision@10": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 10
+     },
+     "precision@3": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 10
+     },
+     "precision@5": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 10
+     },
+     "queriesWithEmptyList": 10,
+     "recall@1": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 10
+     },
+     "recall@10": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 10
+     },
+     "recall@3": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 10
+     },
+     "recall@5": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 10
+     },
+     "recallAll": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 10
+     },
+     "rr": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 10
+     }
+    },
+    "vectors-only": {
+     "binaryNdcg@1": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 10
+     },
+     "binaryNdcg@10": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 10
+     },
+     "binaryNdcg@3": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 10
+     },
+     "binaryNdcg@5": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 10
+     },
+     "precision@1": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 10
+     },
+     "precision@10": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 10
+     },
+     "precision@3": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 10
+     },
+     "precision@5": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 10
+     },
+     "queriesWithEmptyList": 10,
+     "recall@1": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 10
+     },
+     "recall@10": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 10
+     },
+     "recall@3": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 10
+     },
+     "recall@5": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 10
+     },
+     "recallAll": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 10
+     },
+     "rr": {
+      "bootstrap95": {
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "mean": 0.0,
+      "n": 10
+     }
+    }
+   },
+   "queries": 10
+  }
+ },
+ "openSearchComparison": {
+  "reason": "OpenSearch was not built (optional in the README); no comparison exists",
+  "value": "missing"
+ },
+ "perQuery": [
+  {
+   "control": true,
+   "form": "coauthors",
+   "id": "c01",
+   "kind": "graph-style",
+   "labels": 1,
+   "modes": {
+    "fused": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9197207891481876,
+     "binaryNdcg@3": 0.9197207891481876,
+     "binaryNdcg@5": 0.9197207891481876,
+     "items": 3,
+     "precision@1": 1.0,
+     "precision@10": 0.2,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.4,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 2,
+     "rr": 1.0
+    },
+    "graph-only": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9197207891481876,
+     "binaryNdcg@3": 0.9197207891481876,
+     "binaryNdcg@5": 0.9197207891481876,
+     "items": 3,
+     "precision@1": 1.0,
+     "precision@10": 0.2,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.4,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 2,
+     "rr": 1.0
+    },
+    "vectors-only": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    }
+   }
+  },
+  {
+   "control": true,
+   "form": "connection",
+   "id": "c02",
+   "kind": "graph-style",
+   "labels": 2,
+   "modes": {
+    "fused": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9469024295259745,
+     "binaryNdcg@3": 0.7653606369886217,
+     "binaryNdcg@5": 0.9469024295259745,
+     "items": 5,
+     "precision@1": 1.0,
+     "precision@10": 0.3,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.6,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 3,
+     "rr": 1.0
+    },
+    "graph-only": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9469024295259745,
+     "binaryNdcg@3": 0.7653606369886217,
+     "binaryNdcg@5": 0.9469024295259745,
+     "items": 5,
+     "precision@1": 1.0,
+     "precision@10": 0.3,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.6,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 3,
+     "rr": 1.0
+    },
+    "vectors-only": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    }
+   }
+  },
+  {
+   "control": false,
+   "form": "coauthors",
+   "id": "g01",
+   "kind": "graph-style",
+   "labels": 1,
+   "modes": {
+    "fused": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9197207891481876,
+     "binaryNdcg@3": 0.9197207891481876,
+     "binaryNdcg@5": 0.9197207891481876,
+     "items": 3,
+     "precision@1": 1.0,
+     "precision@10": 0.2,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.4,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 2,
+     "rr": 1.0
+    },
+    "graph-only": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9197207891481876,
+     "binaryNdcg@3": 0.9197207891481876,
+     "binaryNdcg@5": 0.9197207891481876,
+     "items": 3,
+     "precision@1": 1.0,
+     "precision@10": 0.2,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.4,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 2,
+     "rr": 1.0
+    },
+    "vectors-only": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    }
+   }
+  },
+  {
+   "control": false,
+   "form": "coauthors",
+   "id": "g02",
+   "kind": "graph-style",
+   "labels": 1,
+   "modes": {
+    "fused": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9197207891481876,
+     "binaryNdcg@3": 0.9197207891481876,
+     "binaryNdcg@5": 0.9197207891481876,
+     "items": 3,
+     "precision@1": 1.0,
+     "precision@10": 0.2,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.4,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 2,
+     "rr": 1.0
+    },
+    "graph-only": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9197207891481876,
+     "binaryNdcg@3": 0.9197207891481876,
+     "binaryNdcg@5": 0.9197207891481876,
+     "items": 3,
+     "precision@1": 1.0,
+     "precision@10": 0.2,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.4,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 2,
+     "rr": 1.0
+    },
+    "vectors-only": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    }
+   }
+  },
+  {
+   "control": false,
+   "form": "coauthors",
+   "id": "g03",
+   "kind": "graph-style",
+   "labels": 1,
+   "modes": {
+    "fused": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9197207891481876,
+     "binaryNdcg@3": 0.9197207891481876,
+     "binaryNdcg@5": 0.9197207891481876,
+     "items": 3,
+     "precision@1": 1.0,
+     "precision@10": 0.2,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.4,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 2,
+     "rr": 1.0
+    },
+    "graph-only": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9197207891481876,
+     "binaryNdcg@3": 0.9197207891481876,
+     "binaryNdcg@5": 0.9197207891481876,
+     "items": 3,
+     "precision@1": 1.0,
+     "precision@10": 0.2,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.4,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 2,
+     "rr": 1.0
+    },
+    "vectors-only": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    }
+   }
+  },
+  {
+   "control": false,
+   "form": "coauthors",
+   "id": "g04",
+   "kind": "graph-style",
+   "labels": 1,
+   "modes": {
+    "fused": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9197207891481876,
+     "binaryNdcg@3": 0.9197207891481876,
+     "binaryNdcg@5": 0.9197207891481876,
+     "items": 4,
+     "precision@1": 1.0,
+     "precision@10": 0.2,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.4,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 2,
+     "rr": 1.0
+    },
+    "graph-only": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9197207891481876,
+     "binaryNdcg@3": 0.9197207891481876,
+     "binaryNdcg@5": 0.9197207891481876,
+     "items": 3,
+     "precision@1": 1.0,
+     "precision@10": 0.2,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.4,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 2,
+     "rr": 1.0
+    },
+    "vectors-only": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 1,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    }
+   }
+  },
+  {
+   "control": false,
+   "form": "coauthors",
+   "id": "g05",
+   "kind": "graph-style",
+   "labels": 1,
+   "modes": {
+    "fused": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9197207891481876,
+     "binaryNdcg@3": 0.9197207891481876,
+     "binaryNdcg@5": 0.9197207891481876,
+     "items": 3,
+     "precision@1": 1.0,
+     "precision@10": 0.2,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.4,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 2,
+     "rr": 1.0
+    },
+    "graph-only": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9197207891481876,
+     "binaryNdcg@3": 0.9197207891481876,
+     "binaryNdcg@5": 0.9197207891481876,
+     "items": 3,
+     "precision@1": 1.0,
+     "precision@10": 0.2,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.4,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 2,
+     "rr": 1.0
+    },
+    "vectors-only": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    }
+   }
+  },
+  {
+   "control": false,
+   "form": "coauthors",
+   "id": "g06",
+   "kind": "graph-style",
+   "labels": 1,
+   "modes": {
+    "fused": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9197207891481876,
+     "binaryNdcg@3": 0.9197207891481876,
+     "binaryNdcg@5": 0.9197207891481876,
+     "items": 3,
+     "precision@1": 1.0,
+     "precision@10": 0.2,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.4,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 2,
+     "rr": 1.0
+    },
+    "graph-only": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9197207891481876,
+     "binaryNdcg@3": 0.9197207891481876,
+     "binaryNdcg@5": 0.9197207891481876,
+     "items": 3,
+     "precision@1": 1.0,
+     "precision@10": 0.2,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.4,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 2,
+     "rr": 1.0
+    },
+    "vectors-only": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    }
+   }
+  },
+  {
+   "control": false,
+   "form": "coauthors",
+   "id": "g07",
+   "kind": "graph-style",
+   "labels": 1,
+   "modes": {
+    "fused": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9197207891481876,
+     "binaryNdcg@3": 0.9197207891481876,
+     "binaryNdcg@5": 0.9197207891481876,
+     "items": 3,
+     "precision@1": 1.0,
+     "precision@10": 0.2,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.4,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 2,
+     "rr": 1.0
+    },
+    "graph-only": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9197207891481876,
+     "binaryNdcg@3": 0.9197207891481876,
+     "binaryNdcg@5": 0.9197207891481876,
+     "items": 3,
+     "precision@1": 1.0,
+     "precision@10": 0.2,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.4,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 2,
+     "rr": 1.0
+    },
+    "vectors-only": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    }
+   }
+  },
+  {
+   "control": false,
+   "form": "coauthors",
+   "id": "g08",
+   "kind": "graph-style",
+   "labels": 2,
+   "modes": {
+    "fused": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9060254355346823,
+     "binaryNdcg@3": 0.7039180890341347,
+     "binaryNdcg@5": 0.9060254355346823,
+     "items": 4,
+     "precision@1": 1.0,
+     "precision@10": 0.3,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.6,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 3,
+     "rr": 1.0
+    },
+    "graph-only": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9060254355346823,
+     "binaryNdcg@3": 0.7039180890341347,
+     "binaryNdcg@5": 0.9060254355346823,
+     "items": 4,
+     "precision@1": 1.0,
+     "precision@10": 0.3,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.6,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 3,
+     "rr": 1.0
+    },
+    "vectors-only": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    }
+   }
+  },
+  {
+   "control": false,
+   "form": "coauthors",
+   "id": "g09",
+   "kind": "graph-style",
+   "labels": 1,
+   "modes": {
+    "fused": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9197207891481876,
+     "binaryNdcg@3": 0.9197207891481876,
+     "binaryNdcg@5": 0.9197207891481876,
+     "items": 3,
+     "precision@1": 1.0,
+     "precision@10": 0.2,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.4,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 2,
+     "rr": 1.0
+    },
+    "graph-only": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9197207891481876,
+     "binaryNdcg@3": 0.9197207891481876,
+     "binaryNdcg@5": 0.9197207891481876,
+     "items": 3,
+     "precision@1": 1.0,
+     "precision@10": 0.2,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.4,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 2,
+     "rr": 1.0
+    },
+    "vectors-only": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    }
+   }
+  },
+  {
+   "control": false,
+   "form": "coauthors",
+   "id": "g10",
+   "kind": "graph-style",
+   "labels": 2,
+   "modes": {
+    "fused": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9060254355346823,
+     "binaryNdcg@3": 0.7039180890341347,
+     "binaryNdcg@5": 0.9060254355346823,
+     "items": 4,
+     "precision@1": 1.0,
+     "precision@10": 0.3,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.6,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 3,
+     "rr": 1.0
+    },
+    "graph-only": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9060254355346823,
+     "binaryNdcg@3": 0.7039180890341347,
+     "binaryNdcg@5": 0.9060254355346823,
+     "items": 4,
+     "precision@1": 1.0,
+     "precision@10": 0.3,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.6,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 3,
+     "rr": 1.0
+    },
+    "vectors-only": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    }
+   }
+  },
+  {
+   "control": false,
+   "form": "coauthors",
+   "id": "g11",
+   "kind": "graph-style",
+   "labels": 3,
+   "modes": {
+    "fused": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9047172294870751,
+     "binaryNdcg@3": 0.7039180890341347,
+     "binaryNdcg@5": 0.9047172294870751,
+     "items": 5,
+     "precision@1": 1.0,
+     "precision@10": 0.4,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.8,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 4,
+     "rr": 1.0
+    },
+    "graph-only": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9047172294870751,
+     "binaryNdcg@3": 0.7039180890341347,
+     "binaryNdcg@5": 0.9047172294870751,
+     "items": 5,
+     "precision@1": 1.0,
+     "precision@10": 0.4,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.8,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 4,
+     "rr": 1.0
+    },
+    "vectors-only": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    }
+   }
+  },
+  {
+   "control": false,
+   "form": "coauthors",
+   "id": "g12",
+   "kind": "graph-style",
+   "labels": 1,
+   "modes": {
+    "fused": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9197207891481876,
+     "binaryNdcg@3": 0.9197207891481876,
+     "binaryNdcg@5": 0.9197207891481876,
+     "items": 3,
+     "precision@1": 1.0,
+     "precision@10": 0.2,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.4,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 2,
+     "rr": 1.0
+    },
+    "graph-only": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9197207891481876,
+     "binaryNdcg@3": 0.9197207891481876,
+     "binaryNdcg@5": 0.9197207891481876,
+     "items": 3,
+     "precision@1": 1.0,
+     "precision@10": 0.2,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.4,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 2,
+     "rr": 1.0
+    },
+    "vectors-only": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    }
+   }
+  },
+  {
+   "control": false,
+   "form": "coauthors",
+   "id": "g13",
+   "kind": "graph-style",
+   "labels": 3,
+   "modes": {
+    "fused": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9047172294870751,
+     "binaryNdcg@3": 0.7039180890341347,
+     "binaryNdcg@5": 0.9047172294870751,
+     "items": 5,
+     "precision@1": 1.0,
+     "precision@10": 0.4,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.8,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 4,
+     "rr": 1.0
+    },
+    "graph-only": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9047172294870751,
+     "binaryNdcg@3": 0.7039180890341347,
+     "binaryNdcg@5": 0.9047172294870751,
+     "items": 5,
+     "precision@1": 1.0,
+     "precision@10": 0.4,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.8,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 4,
+     "rr": 1.0
+    },
+    "vectors-only": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    }
+   }
+  },
+  {
+   "control": false,
+   "form": "coauthors",
+   "id": "g14",
+   "kind": "graph-style",
+   "labels": 2,
+   "modes": {
+    "fused": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9060254355346823,
+     "binaryNdcg@3": 0.7039180890341347,
+     "binaryNdcg@5": 0.9060254355346823,
+     "items": 4,
+     "precision@1": 1.0,
+     "precision@10": 0.3,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.6,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 3,
+     "rr": 1.0
+    },
+    "graph-only": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9060254355346823,
+     "binaryNdcg@3": 0.7039180890341347,
+     "binaryNdcg@5": 0.9060254355346823,
+     "items": 4,
+     "precision@1": 1.0,
+     "precision@10": 0.3,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.6,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 3,
+     "rr": 1.0
+    },
+    "vectors-only": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    }
+   }
+  },
+  {
+   "control": false,
+   "form": "connection",
+   "id": "p01",
+   "kind": "graph-style",
+   "labels": 2,
+   "modes": {
+    "fused": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9469024295259745,
+     "binaryNdcg@3": 0.7653606369886217,
+     "binaryNdcg@5": 0.9469024295259745,
+     "items": 5,
+     "precision@1": 1.0,
+     "precision@10": 0.3,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.6,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 3,
+     "rr": 1.0
+    },
+    "graph-only": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9469024295259745,
+     "binaryNdcg@3": 0.7653606369886217,
+     "binaryNdcg@5": 0.9469024295259745,
+     "items": 5,
+     "precision@1": 1.0,
+     "precision@10": 0.3,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.6,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 3,
+     "rr": 1.0
+    },
+    "vectors-only": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    }
+   }
+  },
+  {
+   "control": false,
+   "form": "connection",
+   "id": "p02",
+   "kind": "graph-style",
+   "labels": 2,
+   "modes": {
+    "fused": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9469024295259745,
+     "binaryNdcg@3": 0.7653606369886217,
+     "binaryNdcg@5": 0.9469024295259745,
+     "items": 5,
+     "precision@1": 1.0,
+     "precision@10": 0.3,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.6,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 3,
+     "rr": 1.0
+    },
+    "graph-only": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9469024295259745,
+     "binaryNdcg@3": 0.7653606369886217,
+     "binaryNdcg@5": 0.9469024295259745,
+     "items": 5,
+     "precision@1": 1.0,
+     "precision@10": 0.3,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.6,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 3,
+     "rr": 1.0
+    },
+    "vectors-only": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    }
+   }
+  },
+  {
+   "control": false,
+   "form": "connection",
+   "id": "p03",
+   "kind": "graph-style",
+   "labels": 2,
+   "modes": {
+    "fused": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9469024295259745,
+     "binaryNdcg@3": 0.7653606369886217,
+     "binaryNdcg@5": 0.9469024295259745,
+     "items": 5,
+     "precision@1": 1.0,
+     "precision@10": 0.3,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.6,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 3,
+     "rr": 1.0
+    },
+    "graph-only": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9469024295259745,
+     "binaryNdcg@3": 0.7653606369886217,
+     "binaryNdcg@5": 0.9469024295259745,
+     "items": 5,
+     "precision@1": 1.0,
+     "precision@10": 0.3,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.6,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 3,
+     "rr": 1.0
+    },
+    "vectors-only": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    }
+   }
+  },
+  {
+   "control": false,
+   "form": "connection",
+   "id": "p04",
+   "kind": "graph-style",
+   "labels": 2,
+   "modes": {
+    "fused": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9469024295259745,
+     "binaryNdcg@3": 0.7653606369886217,
+     "binaryNdcg@5": 0.9469024295259745,
+     "items": 5,
+     "precision@1": 1.0,
+     "precision@10": 0.3,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.6,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 3,
+     "rr": 1.0
+    },
+    "graph-only": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9469024295259745,
+     "binaryNdcg@3": 0.7653606369886217,
+     "binaryNdcg@5": 0.9469024295259745,
+     "items": 5,
+     "precision@1": 1.0,
+     "precision@10": 0.3,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.6,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 3,
+     "rr": 1.0
+    },
+    "vectors-only": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    }
+   }
+  },
+  {
+   "control": false,
+   "form": "connection",
+   "id": "p05",
+   "kind": "graph-style",
+   "labels": 2,
+   "modes": {
+    "fused": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9469024295259745,
+     "binaryNdcg@3": 0.7653606369886217,
+     "binaryNdcg@5": 0.9469024295259745,
+     "items": 5,
+     "precision@1": 1.0,
+     "precision@10": 0.3,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.6,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 3,
+     "rr": 1.0
+    },
+    "graph-only": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9469024295259745,
+     "binaryNdcg@3": 0.7653606369886217,
+     "binaryNdcg@5": 0.9469024295259745,
+     "items": 5,
+     "precision@1": 1.0,
+     "precision@10": 0.3,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.6,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 3,
+     "rr": 1.0
+    },
+    "vectors-only": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    }
+   }
+  },
+  {
+   "control": false,
+   "form": "connection",
+   "id": "p06",
+   "kind": "graph-style",
+   "labels": 2,
+   "modes": {
+    "fused": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9469024295259745,
+     "binaryNdcg@3": 0.7653606369886217,
+     "binaryNdcg@5": 0.9469024295259745,
+     "items": 5,
+     "precision@1": 1.0,
+     "precision@10": 0.3,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.6,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 3,
+     "rr": 1.0
+    },
+    "graph-only": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9469024295259745,
+     "binaryNdcg@3": 0.7653606369886217,
+     "binaryNdcg@5": 0.9469024295259745,
+     "items": 5,
+     "precision@1": 1.0,
+     "precision@10": 0.3,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.6,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 3,
+     "rr": 1.0
+    },
+    "vectors-only": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    }
+   }
+  },
+  {
+   "control": false,
+   "form": "connection",
+   "id": "p07",
+   "kind": "graph-style",
+   "labels": 2,
+   "modes": {
+    "fused": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9469024295259745,
+     "binaryNdcg@3": 0.7653606369886217,
+     "binaryNdcg@5": 0.9469024295259745,
+     "items": 5,
+     "precision@1": 1.0,
+     "precision@10": 0.3,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.6,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 3,
+     "rr": 1.0
+    },
+    "graph-only": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9469024295259745,
+     "binaryNdcg@3": 0.7653606369886217,
+     "binaryNdcg@5": 0.9469024295259745,
+     "items": 5,
+     "precision@1": 1.0,
+     "precision@10": 0.3,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.6,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 3,
+     "rr": 1.0
+    },
+    "vectors-only": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    }
+   }
+  },
+  {
+   "control": false,
+   "form": "connection",
+   "id": "p08",
+   "kind": "graph-style",
+   "labels": 2,
+   "modes": {
+    "fused": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9267582364714126,
+     "binaryNdcg@3": 0.7653606369886217,
+     "binaryNdcg@5": 0.787702056960637,
+     "items": 6,
+     "precision@1": 1.0,
+     "precision@10": 0.4,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.6,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 4,
+     "rr": 1.0
+    },
+    "graph-only": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 0.9469024295259745,
+     "binaryNdcg@3": 0.7653606369886217,
+     "binaryNdcg@5": 0.9469024295259745,
+     "items": 5,
+     "precision@1": 1.0,
+     "precision@10": 0.3,
+     "precision@3": 0.6666666666666666,
+     "precision@5": 0.6,
+     "recall@1": 1.0,
+     "recall@10": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "recallAll": 1.0,
+     "relevantItems": 3,
+     "rr": 1.0
+    },
+    "vectors-only": {
+     "binaryNdcg@1": 1.0,
+     "binaryNdcg@10": 1.0,
+     "binaryNdcg@3": 1.0,
+     "binaryNdcg@5": 1.0,
+     "items": 1,
+     "precision@1": 1.0,
+     "precision@10": 0.1,
+     "precision@3": 0.3333333333333333,
+     "precision@5": 0.2,
+     "recall@1": 0.5,
+     "recall@10": 0.5,
+     "recall@3": 0.5,
+     "recall@5": 0.5,
+     "recallAll": 0.5,
+     "relevantItems": 1,
+     "rr": 1.0
+    }
+   }
+  },
+  {
+   "control": false,
+   "form": "title",
+   "id": "t01",
+   "kind": "text-style",
+   "labels": 1,
+   "modes": {
+    "fused": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    },
+    "graph-only": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    },
+    "vectors-only": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    }
+   }
+  },
+  {
+   "control": false,
+   "form": "title",
+   "id": "t02",
+   "kind": "text-style",
+   "labels": 1,
+   "modes": {
+    "fused": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    },
+    "graph-only": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    },
+    "vectors-only": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    }
+   }
+  },
+  {
+   "control": false,
+   "form": "title",
+   "id": "t03",
+   "kind": "text-style",
+   "labels": 1,
+   "modes": {
+    "fused": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    },
+    "graph-only": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    },
+    "vectors-only": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    }
+   }
+  },
+  {
+   "control": false,
+   "form": "title",
+   "id": "t04",
+   "kind": "text-style",
+   "labels": 1,
+   "modes": {
+    "fused": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    },
+    "graph-only": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    },
+    "vectors-only": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    }
+   }
+  },
+  {
+   "control": false,
+   "form": "title-loaded",
+   "id": "v01",
+   "kind": "text-style",
+   "labels": 1,
+   "modes": {
+    "fused": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    },
+    "graph-only": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    },
+    "vectors-only": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    }
+   }
+  },
+  {
+   "control": false,
+   "form": "title-loaded",
+   "id": "v02",
+   "kind": "text-style",
+   "labels": 3,
+   "modes": {
+    "fused": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    },
+    "graph-only": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    },
+    "vectors-only": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    }
+   }
+  },
+  {
+   "control": false,
+   "form": "title-loaded",
+   "id": "v03",
+   "kind": "text-style",
+   "labels": 2,
+   "modes": {
+    "fused": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    },
+    "graph-only": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    },
+    "vectors-only": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    }
+   }
+  },
+  {
+   "control": false,
+   "form": "title-loaded",
+   "id": "v04",
+   "kind": "text-style",
+   "labels": 1,
+   "modes": {
+    "fused": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    },
+    "graph-only": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    },
+    "vectors-only": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    }
+   }
+  },
+  {
+   "control": false,
+   "form": "title-loaded",
+   "id": "v05",
+   "kind": "text-style",
+   "labels": 1,
+   "modes": {
+    "fused": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    },
+    "graph-only": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    },
+    "vectors-only": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    }
+   }
+  },
+  {
+   "control": false,
+   "form": "title-loaded",
+   "id": "v06",
+   "kind": "text-style",
+   "labels": 1,
+   "modes": {
+    "fused": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    },
+    "graph-only": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    },
+    "vectors-only": {
+     "binaryNdcg@1": 0.0,
+     "binaryNdcg@10": 0.0,
+     "binaryNdcg@3": 0.0,
+     "binaryNdcg@5": 0.0,
+     "items": 0,
+     "precision@1": 0.0,
+     "precision@10": 0.0,
+     "precision@3": 0.0,
+     "precision@5": 0.0,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "recall@3": 0.0,
+     "recall@5": 0.0,
+     "recallAll": 0.0,
+     "relevantItems": 0,
+     "rr": 0.0
+    }
+   }
+  }
+ ],
+ "queriesInSet": 42,
+ "recordedByPhase15": "not recorded",
+ "relevanceConsistency": {
+  "disagreements": 0,
+  "itemsChecked": 202,
+  "perQuery": [
+   {
+    "disagreements": [],
+    "id": "c01",
+    "itemsChecked": 6
+   },
+   {
+    "disagreements": [],
+    "id": "c02",
+    "itemsChecked": 10
+   },
+   {
+    "disagreements": [],
+    "id": "g01",
+    "itemsChecked": 6
+   },
+   {
+    "disagreements": [],
+    "id": "g02",
+    "itemsChecked": 6
+   },
+   {
+    "disagreements": [],
+    "id": "g03",
+    "itemsChecked": 6
+   },
+   {
+    "disagreements": [],
+    "id": "g04",
+    "itemsChecked": 8
+   },
+   {
+    "disagreements": [],
+    "id": "g05",
+    "itemsChecked": 6
+   },
+   {
+    "disagreements": [],
+    "id": "g06",
+    "itemsChecked": 6
+   },
+   {
+    "disagreements": [],
+    "id": "g07",
+    "itemsChecked": 6
+   },
+   {
+    "disagreements": [],
+    "id": "g08",
+    "itemsChecked": 8
+   },
+   {
+    "disagreements": [],
+    "id": "g09",
+    "itemsChecked": 6
+   },
+   {
+    "disagreements": [],
+    "id": "g10",
+    "itemsChecked": 8
+   },
+   {
+    "disagreements": [],
+    "id": "g11",
+    "itemsChecked": 10
+   },
+   {
+    "disagreements": [],
+    "id": "g12",
+    "itemsChecked": 6
+   },
+   {
+    "disagreements": [],
+    "id": "g13",
+    "itemsChecked": 10
+   },
+   {
+    "disagreements": [],
+    "id": "g14",
+    "itemsChecked": 8
+   },
+   {
+    "disagreements": [],
+    "id": "p01",
+    "itemsChecked": 10
+   },
+   {
+    "disagreements": [],
+    "id": "p02",
+    "itemsChecked": 10
+   },
+   {
+    "disagreements": [],
+    "id": "p03",
+    "itemsChecked": 10
+   },
+   {
+    "disagreements": [],
+    "id": "p04",
+    "itemsChecked": 10
+   },
+   {
+    "disagreements": [],
+    "id": "p05",
+    "itemsChecked": 10
+   },
+   {
+    "disagreements": [],
+    "id": "p06",
+    "itemsChecked": 10
+   },
+   {
+    "disagreements": [],
+    "id": "p07",
+    "itemsChecked": 10
+   },
+   {
+    "disagreements": [],
+    "id": "p08",
+    "itemsChecked": 12
+   },
+   {
+    "disagreements": [],
+    "id": "t01",
+    "itemsChecked": 0
+   },
+   {
+    "disagreements": [],
+    "id": "t02",
+    "itemsChecked": 0
+   },
+   {
+    "disagreements": [],
+    "id": "t03",
+    "itemsChecked": 0
+   },
+   {
+    "disagreements": [],
+    "id": "t04",
+    "itemsChecked": 0
+   },
+   {
+    "disagreements": [],
+    "id": "v01",
+    "itemsChecked": 0
+   },
+   {
+    "disagreements": [],
+    "id": "v02",
+    "itemsChecked": 0
+   },
+   {
+    "disagreements": [],
+    "id": "v03",
+    "itemsChecked": 0
+   },
+   {
+    "disagreements": [],
+    "id": "v04",
+    "itemsChecked": 0
+   },
+   {
+    "disagreements": [],
+    "id": "v05",
+    "itemsChecked": 0
+   },
+   {
+    "disagreements": [],
+    "id": "v06",
+    "itemsChecked": 0
+   },
+   {
+    "disagreements": [],
+    "id": "u01",
+    "itemsChecked": 0
+   },
+   {
+    "disagreements": [],
+    "id": "u02",
+    "itemsChecked": 2
+   },
+   {
+    "disagreements": [],
+    "id": "u03",
+    "itemsChecked": 0
+   },
+   {
+    "disagreements": [],
+    "id": "u04",
+    "itemsChecked": 0
+   },
+   {
+    "disagreements": [],
+    "id": "u05",
+    "itemsChecked": 0
+   },
+   {
+    "disagreements": [],
+    "id": "u06",
+    "itemsChecked": 2
+   },
+   {
+    "disagreements": [],
+    "id": "u07",
+    "itemsChecked": 0
+   },
+   {
+    "disagreements": [],
+    "id": "u08",
+    "itemsChecked": 0
+   }
+  ],
+  "rule": "relevance re-derived from queries.jsonl evidence, the fetched sources and the query-set labels by the experiment-retrieval-modes/5 rule; the frozen flag is scored"
+ },
+ "rule": "p16-retrieval/2",
+ "scoredQueries": 34,
+ "unscoredQueries": [
+  {
+   "id": "u01",
+   "kind": "unsupported",
+   "reason": "no labels (unsupported by design)"
+  },
+  {
+   "id": "u02",
+   "kind": "unsupported",
+   "reason": "no labels (unsupported by design)"
+  },
+  {
+   "id": "u03",
+   "kind": "unsupported",
+   "reason": "no labels (unsupported by design)"
+  },
+  {
+   "id": "u04",
+   "kind": "unsupported",
+   "reason": "no labels (unsupported by design)"
+  },
+  {
+   "id": "u05",
+   "kind": "unsupported",
+   "reason": "no labels (unsupported by design)"
+  },
+  {
+   "id": "u06",
+   "kind": "unsupported",
+   "reason": "no labels (unsupported by design)"
+  },
+  {
+   "id": "u07",
+   "kind": "unsupported",
+   "reason": "no labels (unsupported by design)"
+  },
+  {
+   "id": "u08",
+   "kind": "unsupported",
+   "reason": "no labels (unsupported by design)"
+  }
+ ]
+}

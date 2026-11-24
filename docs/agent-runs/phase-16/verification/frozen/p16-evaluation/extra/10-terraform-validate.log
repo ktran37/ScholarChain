@@ -1,0 +1,3 @@
+terraform validate in infra/terraform/envs/course
+Success! The configuration is valid.
+

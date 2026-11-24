@@ -1,0 +1,13 @@
+queryGroup,queries,answered,abstained,withClaims,abstentionNotRecorded
+answerable,34,21,13,,
+controls,2,2,0,,
+form:coauthors,15,13,2,,
+form:connection,9,8,1,,
+form:title,4,0,4,,
+form:title-loaded,6,0,6,,
+graph-style,24,21,3,,
+non-controls,32,19,13,,
+text-style,10,0,10,,
+text-style:targetLoaded,6,0,6,,
+text-style:targetNotLoaded,4,0,4,,
+unsupported,8,,8,0,0
