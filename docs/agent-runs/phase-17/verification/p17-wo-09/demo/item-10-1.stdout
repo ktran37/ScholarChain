@@ -1,0 +1,2 @@
+["components",{"components/1960-1995":22,"components/1996-2009":7199,"components/2010-2029":21747,"iterations/1960-1995":2,"iterations/1996-2009":3,"iterations/2010-2029":18,"largestComponent/1960-1995":7,"largestComponent/1996-2009":48,"largestComponent/2010-2029":4864,"singletons/1960-1995":7,"singletons/1996-2009":4277,"singletons/2010-2029":11958}]
+["bridges",{"betweennessSources/1960-1995":48,"betweennessSources/1996-2009":64,"betweennessSources/2010-2029":64,"bridgingResearchers/1996-2009":105,"bridgingResearchers/2010-2029":8356}]

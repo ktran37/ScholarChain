@@ -1,0 +1,10 @@
+per-test times of RepairR2Spec, JUnit XML of the last passing run (check.sh sbt-check step, timestamp="2026-11-24T16:19:01")
+testcase classname="org.scholarchain.spark.RepairR2Spec" name="F1: the coreness distribution counter is bucketed: 14 distinct corenesses run under driverRowLimit 10" time="4.383"
+testcase classname="org.scholarchain.spark.RepairR2Spec" name="F2: ExactSum is order-independent where a floating-point sum is not" time="0.01"
+testcase classname="org.scholarchain.spark.RepairR2Spec" name="F2: window-summary means, PC and betweenness are identical with 1 and 8 partitions" time="7.009"
+testcase classname="org.scholarchain.spark.RepairR2Spec" name="F3: a resolver run with zero WORK decisions completes; WORK is disclosed with noDecisions" time="13.135"
+testcase classname="org.scholarchain.spark.RepairR2Spec" name="F3: an invalid disclosure is refused by the preflight before ANY output is written" time="2.119"
+testcase classname="org.scholarchain.spark.RepairR2Spec" name="F4: a completely empty input (no works, empty resolver run) completes with empty outputs" time="8.318"
+testcase classname="org.scholarchain.spark.RepairR2Spec" name="F4: two different identity-link policy versions are still refused" time="0.069"
+testcase classname="org.scholarchain.spark.RepairR2Spec" name="driver bound: countByKey and takeAll bring at most driverRowLimit rows, as recorded" time="0.03"
+munitTimeout override in RepairR2Spec.scala: 0

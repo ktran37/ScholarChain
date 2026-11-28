@@ -1,0 +1,323 @@
+{
+  "schemaVersion": "services-explain-v1",
+  "queryId": "qry-179556909694319442c7d28aaeb80",
+  "jobId": "job-179556909694319442c7d28aaeb80",
+  "createdAt": "2026-11-25T01:11:36.943Z",
+  "workflowVersion": "rag-workflow/11",
+  "queryRunId": "run-7637af9777ee9b229d96301d1b793e42",
+  "questionHash": "sha256:ce0b4dde401636ce5e4ed8dedf707afc44549f6ca58b7b28d34b9f7b990b673f",
+  "plan": {
+    "queryId": "qry-179556909694319442c7d28aaeb80",
+    "question": "Who are the coauthors of Randal E. Bryant between 1996 and 2009?",
+    "operations": [
+      "DIRECT_COAUTHORS"
+    ],
+    "researcherNames": [
+      "Randal E. Bryant"
+    ],
+    "constraints": {
+      "yearFrom": 1996,
+      "yearTo": 2009,
+      "topics": [],
+      "institutions": [],
+      "venues": []
+    },
+    "analysis": {
+      "rankingMetric": null,
+      "includeTeamSize": false,
+      "includeBridgeMetrics": false,
+      "includeCommunities": false,
+      "includePaths": false
+    },
+    "retrieval": {
+      "graphLimit": 10,
+      "vectorLimit": 5,
+      "maxPathDepth": 2
+    },
+    "output": {
+      "includeEvidence": true,
+      "includeScores": true,
+      "includeUncertainty": true
+    },
+    "promptVersion": "rag-planner-prompt-v2",
+    "provenance": {
+      "schemaVersion": "query-plan-v1",
+      "sourceDataset": "derived",
+      "sourceVersion": "snapshot-2026-11-05",
+      "sourceRecordId": "qry-179556909694319442c7d28aaeb80",
+      "inputPath": "query:qry-179556909694319442c7d28aaeb80",
+      "ruleVersion": "rag-workflow/11",
+      "runId": "run-7637af9777ee9b229d96301d1b793e42",
+      "outputPath": null,
+      "counters": {},
+      "textHash": null
+    }
+  },
+  "plannerFailure": null,
+  "retrievalModes": [
+    "graph",
+    "semantic"
+  ],
+  "stagesExecuted": [
+    "activeRun",
+    "audit",
+    "coauthors",
+    "coverage",
+    "evidence",
+    "metrics",
+    "planner",
+    "request",
+    "resolver",
+    "semantic",
+    "synthesis",
+    "verification"
+  ],
+  "graphTemplates": [
+    "coauthor-context/2",
+    "coauthor-edges/1",
+    "researcher-affiliations/1",
+    "researchers-by-name/1"
+  ],
+  "graphCalls": [
+    {
+      "template": "researchers-by-name/1",
+      "rows": 1,
+      "truncated": false,
+      "elapsedMs": 3,
+      "outcome": "OK"
+    },
+    {
+      "template": "researcher-affiliations/1",
+      "rows": 0,
+      "truncated": false,
+      "elapsedMs": 0,
+      "outcome": "OK"
+    },
+    {
+      "template": "coauthor-context/2",
+      "rows": 2,
+      "truncated": false,
+      "elapsedMs": 1,
+      "outcome": "OK"
+    },
+    {
+      "template": "coauthor-edges/1",
+      "rows": 2,
+      "truncated": false,
+      "elapsedMs": 1,
+      "outcome": "OK"
+    }
+  ],
+  "prompts": [
+    {
+      "id": "rag-planner-prompt-v2",
+      "sha256": "sha256:8b75ea6ac5d06e9df16a13f6c2e49df7c7e87efbce5d0b283a1ce3a901f2e357"
+    },
+    {
+      "id": "rag-synthesis-prompt-v8",
+      "sha256": "sha256:8bb3f46c19146fe018d0d48b9fa0cc8ce9766216dea849a6145a89813a4ac2da"
+    }
+  ],
+  "models": [
+    {
+      "stage": "planner",
+      "task": "PLAN_QUERY",
+      "modelId": "local.scholarchain-deterministic-lm-v2+local-planner-rules/3+local-synthesis-rules/4",
+      "promptId": "rag-planner-prompt-v2",
+      "inputSchema": "rag-planner-input-v1",
+      "outputSchema": "rag-plan-output-v1",
+      "attempts": 1,
+      "succeeded": true
+    },
+    {
+      "stage": "synthesis",
+      "task": "SYNTHESIZE_ANSWER",
+      "modelId": "local.scholarchain-deterministic-lm-v2+local-planner-rules/3+local-synthesis-rules/4",
+      "promptId": "rag-synthesis-prompt-v8",
+      "inputSchema": "rag-synthesis-input-v4",
+      "outputSchema": "rag-synthesis-output-v1",
+      "attempts": 1,
+      "succeeded": true
+    }
+  ],
+  "evidenceIds": {
+    "bundleId": "eb-012927cbd10c6113352e30cfc4fe0e55",
+    "graph": [
+      "ev-identity-resolution-21b51d6454d2f79520434307e3af9d33",
+      "ev-metric-record-4b51c6de8eda2e5aaa87f52dd8f5a5ad",
+      "ev-coauthor-edge-d6d61083e3a8ebcba9f3251c5d65577a",
+      "ev-coauthor-edge-6a68767bc51adbe674c0c180d9315998"
+    ],
+    "semantic": [
+      "ev-profile-summary-e5c5009d2662c5c1fc69d486c22fcb7f"
+    ]
+  },
+  "scoreComponents": {
+    "fusionPolicy": "fusion-v1",
+    "weights": {
+      "graph": "graph facts score 1.0",
+      "semantic": "a semantic hit at cosine distance d scores clamp(1 - d / 2, 0, 1)"
+    },
+    "items": [
+      {
+        "evidenceId": "ev-identity-resolution-21b51d6454d2f79520434307e3af9d33",
+        "evidenceType": "IDENTITY_RESOLUTION",
+        "channel": "graph",
+        "score": 1
+      },
+      {
+        "evidenceId": "ev-metric-record-4b51c6de8eda2e5aaa87f52dd8f5a5ad",
+        "evidenceType": "METRIC_RECORD",
+        "channel": "graph",
+        "score": 1
+      },
+      {
+        "evidenceId": "ev-coauthor-edge-d6d61083e3a8ebcba9f3251c5d65577a",
+        "evidenceType": "COAUTHOR_EDGE",
+        "channel": "graph",
+        "score": 1
+      },
+      {
+        "evidenceId": "ev-coauthor-edge-6a68767bc51adbe674c0c180d9315998",
+        "evidenceType": "COAUTHOR_EDGE",
+        "channel": "graph",
+        "score": 1
+      },
+      {
+        "evidenceId": "ev-profile-summary-e5c5009d2662c5c1fc69d486c22fcb7f",
+        "evidenceType": "PROFILE_SUMMARY",
+        "channel": "semantic",
+        "score": 0.8069375
+      }
+    ]
+  },
+  "verification": {
+    "abstained": false,
+    "abstentionReason": null,
+    "counts": {
+      "PARTIALLY_SUPPORTED": 1,
+      "VERIFIED": 4
+    },
+    "claims": [
+      {
+        "claimId": "claim-1",
+        "status": "VERIFIED",
+        "evidenceIds": [
+          "ev-identity-resolution-21b51d6454d2f79520434307e3af9d33"
+        ],
+        "reasons": []
+      },
+      {
+        "claimId": "claim-2",
+        "status": "VERIFIED",
+        "evidenceIds": [
+          "ev-metric-record-4b51c6de8eda2e5aaa87f52dd8f5a5ad",
+          "ev-identity-resolution-21b51d6454d2f79520434307e3af9d33"
+        ],
+        "reasons": []
+      },
+      {
+        "claimId": "claim-3",
+        "status": "VERIFIED",
+        "evidenceIds": [
+          "ev-coauthor-edge-d6d61083e3a8ebcba9f3251c5d65577a",
+          "ev-identity-resolution-21b51d6454d2f79520434307e3af9d33"
+        ],
+        "reasons": []
+      },
+      {
+        "claimId": "claim-4",
+        "status": "VERIFIED",
+        "evidenceIds": [
+          "ev-coauthor-edge-6a68767bc51adbe674c0c180d9315998",
+          "ev-identity-resolution-21b51d6454d2f79520434307e3af9d33"
+        ],
+        "reasons": []
+      },
+      {
+        "claimId": "claim-5",
+        "status": "PARTIALLY_SUPPORTED",
+        "evidenceIds": [
+          "ev-profile-summary-e5c5009d2662c5c1fc69d486c22fcb7f"
+        ],
+        "reasons": [
+          "descriptive context label: the cited semantic summaries are not checked against graph facts"
+        ]
+      }
+    ]
+  },
+  "counters": {
+    "inputTokens": 6322,
+    "outputTokens": 1103,
+    "modelCalls": 2,
+    "modelAttempts": 2,
+    "modelRetries": 0,
+    "graphCalls": 4,
+    "graphRowsRead": 5,
+    "storeFaults": 0,
+    "totalLatencyMs": 131,
+    "cacheHits": 0
+  },
+  "stageLatencyMs": {
+    "activeRun": 1,
+    "audit": 1,
+    "coauthors": 9,
+    "coverage": 1,
+    "evidence": 17,
+    "metrics": 2,
+    "planner": 16,
+    "request": 0,
+    "resolver": 18,
+    "semantic": 18,
+    "synthesis": 12,
+    "verification": 6
+  },
+  "versions": {
+    "rules": [
+      "rag-workflow/11",
+      "rag-question-coverage/9",
+      "common-words-v1",
+      "places-v1",
+      "rag-claim-text/3",
+      "rag-claim-render/4",
+      "rag-ranking/3",
+      "rag-identity-resolution/3",
+      "rag-name-fold/1",
+      "rag-evidence-builder/2",
+      "rag-claim-verifier/6",
+      "rag-graph-templates/2",
+      "fusion-v1",
+      "rag-token-estimate/1",
+      "rag-untrusted-text/1",
+      "rag-safe-text/2",
+      "rag-gap-notes/1",
+      "local-planner-rules/3",
+      "local-synthesis-rules/4"
+    ],
+    "schemas": [
+      "rag-planner-input-v1",
+      "rag-plan-output-v1",
+      "rag-synthesis-input-v4",
+      "rag-synthesis-output-v1",
+      "rag-evidence-fact-v4",
+      "rag-query-audit-v1",
+      "query-plan-v1",
+      "evidence-v1",
+      "evidence-bundle-v1",
+      "answer-claim-v1",
+      "answer-response-v1",
+      "rag-semantic-context-v2"
+    ],
+    "metrics": [
+      "collaboration-metrics/1",
+      "researcher-identity-policy/2"
+    ],
+    "graphRunId": "run-9e35908d2405e70f02d7e11b7fb56137",
+    "activeSourceVersion": "snapshot-2026-11-05",
+    "graphElementRunIds": [
+      "run-9e35908d2405e70f02d7e11b7fb56137"
+    ]
+  },
+  "answerHash": "sha256:0929f458d37d4e736cfc58f0729698e7ca2931b759c1f0cf9e64caffeaa62730",
+  "hiddenReasoning": "not recorded and not returned"
+}

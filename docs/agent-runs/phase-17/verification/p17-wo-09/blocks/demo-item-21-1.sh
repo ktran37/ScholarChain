@@ -1,0 +1,1 @@
+jq -c '{status, messagesSent, observedWorkerTotals, dlqVisibleBaseline, dlqVisibleAtEnd, scaleOutEvents, scaleInEvents}' docs/agent-runs/phase-15/verification/experiments/p15-f-failure-recovery/summary.json

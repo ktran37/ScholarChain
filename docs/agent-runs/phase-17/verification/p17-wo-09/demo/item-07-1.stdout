@@ -1,0 +1,3 @@
+check.sh: script-tests PASSED (158 s; log target/check/20261124T184237Z/13-script-tests.log)
+check.sh: ALL GATES PASSED (13 steps; logs target/check/20261124T184237Z)
+exit 0

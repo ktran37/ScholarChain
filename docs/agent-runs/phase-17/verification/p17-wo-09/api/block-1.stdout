@@ -1,0 +1,7 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project clone-build from plugins.sbt...
+[info] loading project definition from <WO09>/clone/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:<WO09>/clone/)
+[info] Assembly jar up to date: <WO09>/clone/modules/services/target/scala-3.3.9/scholarchain-services-assembly-0.1.0-SNAPSHOT.jar
+[success] Total time: 1 s, completed Nov 24, 2026, 7:11:26 PM

@@ -1,0 +1,18 @@
+2026-11-24 14:49:36 -0600 Sleep               	Entering Sleep state due to 'Clamshell Sleep':TCPKeepAlive=acti
+2026-11-24 14:50:19 -0600 DarkWake            	DarkWake from Deep Idle [CDNP] : due to smc.sysState.Wake(0x700
+2026-11-24 14:50:32 -0600 Sleep               	Entering Sleep state due to 'Maintenance Sleep':TCPKeepAlive=ac
+2026-11-24 14:59:32 -0600 DarkWake            	DarkWake from Deep Idle [CDNP] : due to NUB.SPMI0Sw3IRQ nub-spm
+2026-11-24 14:59:37 -0600 Sleep               	Entering Sleep state due to 'Maintenance Sleep':TCPKeepAlive=ac
+2026-11-24 15:12:59 -0600 DarkWake            	DarkWake from Deep Idle [CDNP] : due to smc.sysState.Wake(0x700
+2026-11-24 15:13:18 -0600 Sleep               	Entering Sleep state due to 'Maintenance Sleep':TCPKeepAlive=ac
+2026-11-24 15:14:04 -0600 DarkWake            	DarkWake from Deep Idle [CDNP] : due to smc.sysState.Wake(0x700
+2026-11-24 15:14:15 -0600 Sleep               	Entering Sleep state due to 'Maintenance Sleep':TCPKeepAlive=ac
+2026-11-24 15:15:10 -0600 DarkWake            	DarkWake from Deep Idle [CDNP] : due to smc.sysState.Wake(0x700
+2026-11-24 15:15:24 -0600 Sleep               	Entering Sleep state due to 'Maintenance Sleep':TCPKeepAlive=ac
+2026-11-24 15:15:31 -0600 DarkWake            	DarkWake from Deep Idle [CDNP] : due to smc.sysState.Wake(0x700
+2026-11-24 15:15:42 -0600 Sleep               	Entering Sleep state due to 'Maintenance Sleep':TCPKeepAlive=ac
+2026-11-24 15:16:52 -0600 DarkWake            	DarkWake from Deep Idle [CDNP] : due to smc.sysState.Wake(0x700
+2026-11-24 15:17:03 -0600 Sleep               	Entering Sleep state due to 'Maintenance Sleep':TCPKeepAlive=ac
+2026-11-24 15:18:18 -0600 DarkWake            	DarkWake from Deep Idle [CDNP] : due to smc.sysState.Wake(0x700
+2026-11-24 15:18:31 -0600 Sleep               	Entering Sleep state due to 'Maintenance Sleep':TCPKeepAlive=ac
+2026-11-24 15:22:37 -0600 Wake                	Wake from Deep Idle [CDNVA] : due to smc.sysState.Wake(0x700700

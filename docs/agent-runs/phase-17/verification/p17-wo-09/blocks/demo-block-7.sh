@@ -1,0 +1,1 @@
+curl -s -H @"$AUTH" "$BASE/v1/evidence/ev-coauthor-edge-d6d61083e3a8ebcba9f3251c5d65577a" | jq -c '{evidenceType, inputPath: .provenance.inputPath, textHash: .provenance.textHash, runId: .provenance.runId}'

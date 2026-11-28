@@ -1,0 +1,24 @@
+block-5 rc=0 stdout_bytes=439 stderr=HTTP 200 GET http://127.0.0.1:8080/readyz|
+item-01-1 rc=0 stdout_bytes=830 stderr=
+item-01-2 rc=0 stdout_bytes=160 stderr=
+item-03-1 rc=0 stdout_bytes=364 stderr=
+item-05-1 rc=0 stdout_bytes=1762 stderr=
+item-07-1 rc=0 stdout_bytes=174 stderr=
+item-07-2 rc=0 stdout_bytes=594 stderr=
+item-08-1 rc=0 stdout_bytes=2670 stderr=
+item-08-2 rc=0 stdout_bytes=602 stderr=
+item-09-1 rc=0 stdout_bytes=180 stderr=
+item-10-1 rc=0 stdout_bytes=544 stderr=
+item-14-1 rc=0 stdout_bytes=3068 stderr=
+block-6 rc=0 stdout_bytes=510 stderr=HTTP 200 POST http://127.0.0.1:8080/v1/query|
+block-7 rc=0 stdout_bytes=225 stderr=HTTP 200 GET http://127.0.0.1:8080/v1/evidence/ev-coauthor-edge-d6d61083e3a8ebcba9f3251c5d65577a|
+block-8 rc=0 stdout_bytes=459 stderr=HTTP 200 GET http://127.0.0.1:8080/v1/explain/qry-1795569184061bf51893480d9cc4f|
+block-9 rc=0 stdout_bytes=309 stderr=HTTP 200 POST http://127.0.0.1:8080/v1/query|HTTP 200 POST http://127.0.0.1:8080/v1/query|
+block-10 rc=0 stdout_bytes=430 stderr=
+item-11-1 rc=0 stdout_bytes=788 stderr=
+item-11-2 rc=0 stdout_bytes=894 stderr=HTTP 200 GET http://127.0.0.1:8080/v1/graph/nodes/orcid%3A0000-0001-5024-6613/neighbors?limit=5|
+item-12-1 rc=0 stdout_bytes=369 stderr=
+item-13-1 rc=0 stdout_bytes=269 stderr=
+item-18-1 rc=0 stdout_bytes=187 stderr=
+item-20-1 rc=0 stdout_bytes=1213 stderr=
+item-21-1 rc=0 stdout_bytes=372 stderr=

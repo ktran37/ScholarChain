@@ -1,0 +1,3 @@
+{"step":"neptune#nodes","status":"LOADED","updatedAt":"2026-11-23T00:39:18.258562566Z","detail":"Neptune COMPLETED, 455790 records"}
+{"step":"neptune#relationships","status":"LOADED","updatedAt":"2026-11-23T00:39:18.326057397Z","detail":"Neptune COMPLETED, 4158154 records"}
+{"step":"run","status":"COMPLETED","updatedAt":"2026-11-23T00:39:18.557408993Z","detail":"-"}

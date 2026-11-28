@@ -1,0 +1,1 @@
+{"status":"POISON_DEAD_LETTERED_AND_RECOVERED","messagesSent":5,"observedWorkerTotals":{"alreadyStored":1,"conflicts":0,"deleteFailed":0,"embedFailed":0,"embedRefused":0,"embedRequests":2,"invalid":3,"receiveErrors":0,"received":7,"receives":24,"workerErrors":0,"writeFailed":0,"written":3},"dlqVisibleBaseline":0,"dlqVisibleAtEnd":1,"scaleOutEvents":1,"scaleInEvents":1}

@@ -1,0 +1,14 @@
+NONZERO rc=1 line=978
+NONZERO rc=1 line=992
+{"event":"fixture_load","rule":"services-fixture-load/2","runId":"run-9e35908d2405e70f02d7e11b7fb56137","sourceVersion":"snapshot-2026-11-05","nodes":631,"relationships":750,"items":1619,"semanticRule":"services-semantic-load/1","semanticSummaries":368,"semanticObjects":368}
+{"event":"started","port":8080,"probePort":null}
+{"event":"http_request","method":"GET","route":"readyz","status":200,"latencyMs":38,"requestId":"req-40cce09bceee886665db1863f5400a96","traceId":"trace-6aee91afdcd4305a7dc40c4715e9ecac","principal":null,"error":null}
+{"event":"evidence_lookup_write","rule":"services-evidence-lookup/2","schemaVersion":"evidence-lookup-v1","table":"EvidenceLookup","jobId":"job-179556909694319442c7d28aaeb80","bundleId":"eb-012927cbd10c6113352e30cfc4fe0e55","expiresAt":1795655496,"evidenceIds":5,"created":5,"unchanged":0,"replaced":0,"kept":0,"invalid":0,"failed":0,"skipped":0}
+{"event":"http_request","method":"POST","route":"query.v1","status":200,"latencyMs":177,"requestId":"req-ed1dca9ab2ff7f9fee22cf80ff5e9e14","traceId":"trace-11a25f295bafb15bf9fe4f3ea308494a","principal":"local-developer","error":null}
+{"event":"http_request","method":"GET","route":"evidence.get.v1","status":200,"latencyMs":2,"requestId":"req-1e9ba3c3b82db3943f395f5808d468fc","traceId":"trace-a746acfd8127fb6edddc670d642d2bfa","principal":"local-developer","error":null}
+{"event":"http_request","method":"GET","route":"queries.evidence.v1","status":200,"latencyMs":2,"requestId":"req-ceb6c64a4760e192ad25ed4224e800e8","traceId":"trace-380b2194dc66e28296b92112197a6657","principal":"local-developer","error":null}
+{"event":"http_request","method":"GET","route":"explain.v1","status":200,"latencyMs":4,"requestId":"req-8a57fa735f35365fbc443c2c53a1867c","traceId":"trace-d7b232646ae25fa555b769cdbce4f00e","principal":"local-developer","error":null}
+{"event":"http_request","method":"GET","route":"graph.neighbors.v1","status":200,"latencyMs":7,"requestId":"req-097994e7a458a68b060c8de4e5989703","traceId":"trace-e190b9e4f7692203e7c4628da7d63f51","principal":"local-developer","error":null}
+{"event":"http_request","method":"GET","route":"graph.neighbors.v1","status":401,"latencyMs":2,"requestId":"req-ee996f94460be356695bf438776607ca","traceId":"trace-db207ac30c2c7e272112993a78cfe3c3","principal":null,"error":"UNAUTHENTICATED"}
+{"event":"http_request","method":"POST","route":"query.v1","status":401,"latencyMs":0,"requestId":"req-d84d00227efdfb764dc6e8d2319fc7b4","traceId":"trace-c6940e78109652eba0dde714e9fb42b3","principal":null,"error":"UNAUTHENTICATED"}
+NONZERO rc=143 line=6

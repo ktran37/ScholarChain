@@ -1,0 +1,1 @@
+HTTP 200 GET http://127.0.0.1:8080/v1/graph/nodes/orcid%3A0000-0001-5024-6613/neighbors?limit=5

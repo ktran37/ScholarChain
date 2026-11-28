@@ -1,0 +1,8 @@
+b84f7ba phase-17 documentation-engineer, incident-responder: submission documentation and evidence (P17-WO-01 to WO-08)
+ad262f3 phase-16 human: record accepted commit hash
+7ab9d62 phase-16 experiment-engineer, documentation-engineer: frozen results, evaluation report, phase reports, gate record (P16-WO-03 to WO-05)
+313fc0f phase-16 human: sign the replay experiment record (P16-WO-03b)
+d1fe6fd phase-16 experiment-engineer: fix the local replay, replay-only manifest, freeze script (P16-WO-03b)
+1020cc9 phase-16 orchestrator: held-out run claim (P16-WO-03; run 2026-11-24 13:09Z, D2b window closed)
+fa940f0 phase-16 human: sign the deploy, experiment and cleanup records (D2b window)
+dbd4633 phase-16 storage-engineer, service-engineer, experiment-engineer: held-out run with only the key store (P16-WO-01d to WO-01e, Review C)

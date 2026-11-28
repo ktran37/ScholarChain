@@ -1,0 +1,1 @@
+jq -c 'select(.queryRef=="c01") | [.question, (.explain.verification.claims[] | {claimId, status, reasons}), .answer.claims[0].text]' docs/agent-runs/phase-15/verification/experiments/p15-e-retrieval-modes-r2/queries.jsonl

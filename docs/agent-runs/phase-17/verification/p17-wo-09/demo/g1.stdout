@@ -1,0 +1,8 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project clone-build from plugins.sbt...
+[info] loading project definition from <HOME>/sc-demo/clone/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:<HOME>/sc-demo/clone/)
+[info] running (fork) org.scholarchain.hadoop.PipelineDriver --local --output-root /tmp/scholarchain-demo-out --snapshot snapshot-2026-11-05 --dtd ../../datasets/schemas/dblp/dblp-2023-06-28.dtd --dblp ../../datasets/samples/dblp/dblp-2026-11-01-sample.xml --openalex-works ../../datasets/samples/openalex/openalex-works-sample.jsonl --openalex-authors ../../datasets/samples/openalex/openalex-authors-sample.jsonl --crossref-works ../../datasets/samples/crossref/crossref-works-sample.jsonl --orcid-xml ../../datasets/samples/orcid/orcid-synthetic-9999-0000-0000-00*.xml --sv dblp=2026-11-01 --sv openalex=2026-11-04 --sv crossref=2026-11-04 --sv orcid=SYNTHETIC --reducers 2 --max-team-size 100 --max-block-size 500 --attempt 1
+[info] complete: /tmp/scholarchain-demo-out/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650/_run-manifest.json
+[success] Total time: 8 s, completed Nov 24, 2026, 7:50:20 PM

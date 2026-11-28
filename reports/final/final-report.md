@@ -2,7 +2,7 @@
 
 Temporal coauthorship analytics with evidence-backed Graph-RAG, built by a controlled agentic software factory.
 
-Student: Kim Ngan Tran. Course: CS 441. Written under P17-WO-05 on 2026-11-24, at commit `ad262f3`. The report adds no new AWS measurement. Phase 15 results come from [experiments.md][exp]; Phase 16 results come from [evaluation.md][eval]; other numbers name the file they come from. Times are UTC unless stated.
+Student: Kim Ngan Tran. Course: CS 441. Written under P17-WO-05 on 2026-11-24, at commit `ad262f3`; the final test run at `b84f7ba` was added under P17-WO-11. The report adds no new AWS measurement. Phase 15 results come from [experiments.md][exp]; Phase 16 results come from [evaluation.md][eval]; other numbers name the file they come from. Times are UTC unless stated.
 
 Every claim about the system is in one of three classes, and the words are used in this sense throughout:
 
@@ -121,7 +121,7 @@ The boundaries were exercised in this phase too: the incident agent returned `BL
 
 ## 6. Human gates and repair loops
 
-Nothing moved to the next phase without a human decision. The `--execute` runs that apply a plan, stage input, or run the pipeline, a batch task, an experiment or a cleanup each needed a signed record committed before the run; Phase 15 alone has 72 such records ([Phase 15 gate][g15]). **Other AWS activity ran without one**: plans and read-only reads, smoke tests (which call the paid model), two extra smoke queries recorded as "exploration, not a recorded experiment" ([run log][rs] line 196), and the human's hand changes in Phase 14, including the upload of the sample run and the secret values ([Phase 14 gate][g14]). Agents never ran `--execute` on AWS; the human did.
+Nothing moved to the next phase without a human decision. The `--execute` runs that apply a plan, stage input, or run the pipeline, a batch task, an experiment or a cleanup each needed a signed record committed before the run; Phase 15 alone has 72 such records ([Phase 15 gate][g15]). **Other AWS activity ran without one**: plans and read-only reads, smoke tests (which call the paid model), two extra smoke queries recorded as "exploration, not a recorded experiment" ([run log][rs] line 196), and the human's hand changes in Phase 14, including the upload of the sample run and the secret values ([Phase 14 gate][g14]), and the human's hand uploads of the other pipeline inputs in Phase 15 ([staging steps][scr]; [run log][rs] lines 102, 125, 142 and 224). Agents never ran `--execute` on AWS; the human did.
 
 | Phase | Decision | Accepted commit |
 |---|---|---|
@@ -291,7 +291,7 @@ Everything on AWS came from one Terraform root and 12 modules ([Terraform README
 
 ## 15. Build, deployment, experiment, and reproduction automation
 
-The scripts are the interface; there is no CI server ([scripts/README.md][scr]). `scripts/check.sh` runs 13 gates; a fresh clone at `ad262f3` ended "ALL GATES PASSED (13 steps)", with `sbt check` taking 1,748 s ([baseline log][base]). The Phase 16 fresh clone recorded 4,977 tests, 0 failed, 2 skipped ([frozen log][flog]; the total is the sum of its ten summary lines). `deploy.sh`, `rollback.sh`, `stage-dblp-prefix.sh`, `run-bounded-pipeline.sh`, `run-batch-task.sh` and `run-experiment.sh` are dry runs without `--execute`, `cleanup.sh` without it only lists, and with it each refuses without a matching record. `check.sh`, `package.sh`, `plan.sh`, `smoke-test.sh` and `archive-evidence.sh` need no record: they build or check locally, plan under a read-only role, send a query, or archive evidence ([scripts/README.md][scr], "Human approval" of each script). `rollback.sh` is **designed** and was never exercised on AWS, because no rollback was needed ([Phase 14 gate][g14], process notes).
+The scripts are the interface; there is no CI server ([scripts/README.md][scr]). `scripts/check.sh` runs 13 gates; a fresh clone at `ad262f3` ended "ALL GATES PASSED (13 steps)", with `sbt check` taking 1,748 s ([baseline log][base]). The final run used a fresh clone of `b84f7ba`, whose code is the same (git diff check, [run status][rs17]). There `sbt clean check` **attempt 1 FAILED** (exit 1): 1 of 4,850 tests, `RepairR2Spec` F3, ran into its 30 s limit, and `VersionLedgerSpec` did not run. The machine slept during the run, which is the likely cause and not proven. **Attempt 2 passed** (4,977 tests, 4,975 passed, 0 failed, 2 skipped), and `scripts/check.sh` passed all 13 gates ([totals][wo09t], [report][wo09]). The Phase 16 fresh clone recorded 4,977 tests, 0 failed, 2 skipped ([frozen log][flog]; the total is the sum of its ten summary lines). `deploy.sh`, `rollback.sh`, `stage-dblp-prefix.sh`, `run-bounded-pipeline.sh`, `run-batch-task.sh` and `run-experiment.sh` are dry runs without `--execute`, `cleanup.sh` without it only lists, and with it each refuses without a matching record. `check.sh`, `package.sh`, `plan.sh`, `smoke-test.sh` and `archive-evidence.sh` need no record: they build or check locally, plan under a read-only role, send a query, or archive evidence ([scripts/README.md][scr], "Human approval" of each script). `rollback.sh` is **designed** and was never exercised on AWS, because no rollback was needed ([Phase 14 gate][g14], process notes).
 
 Reproducibility evidence: the derived tables regenerate byte for byte (56 of 56 files), the evaluation tables do too (27 of 27), and two local replays of the 10k pipeline ended with equal counts ([evaluation.md][eval] section 8). For this report `derive_all.py` was replayed offline: 54 files and an `INDEX.json`, and `diff -r` against the committed set was empty. The raw inputs exist only in the checkout that ran the experiments.
 
@@ -471,7 +471,7 @@ scripts/check.sh
 scripts/test/smoke-local.sh --build
 ```
 
-`check.sh` runs every non-cloud gate and ends with `ALL GATES PASSED (13 steps; ...)`. It was run from a fresh clone at `ad262f3` on 2026-11-24 ([baseline log][base]) and takes about half an hour. `smoke-local.sh --build` builds the services jar and runs the local API flow; it is a step of that run.
+`check.sh` runs every non-cloud gate and ends with `ALL GATES PASSED (13 steps; ...)`. It was run from a fresh clone at `ad262f3` on 2026-11-24 ([baseline log][base]) and takes about half an hour. At `b84f7ba` it passed again (exit 0, 2,408 s); section 15 gives both `sbt clean check` attempts there, of which the first failed. `smoke-local.sh --build` builds the services jar and runs the local API flow; it is a step of both runs.
 
 The other local commands were replayed the same day in clean clones at `ad262f3` (P17-WO-09a, [report][wo09a], [evidence][wo09ae]):
 
@@ -479,7 +479,7 @@ The other local commands were replayed the same day in clean clones at `ad262f3`
 |---|---|
 | `sbt fmt`; `sbt Test/compile` | exit 0 each; no file changed |
 | the local Hadoop pipeline on the committed samples, twice | exit 0 each; the same run ID `run-b0a79192d40ed5333bdd078e11be8650` and 4,531 decoded records. The records are equal after masking the output root; without masking they are not byte-identical |
-| `sbt services/assembly`, then the service by hand with query, evidence, bundle, explain and neighbours | HTTP 200; without a token, 401 |
+| `sbt services/assembly`, then the service by hand with query, evidence, bundle, explain and neighbours | HTTP 200; without a token, 401. At `b84f7ba` the README's two API blocks, run as printed, gave the same codes ([codes][wo09c]) |
 | the bounded agent replay (`7399653`, tests of `a909a40`) | 17 of 78 failed before the fix and 78 of 78 passed after it, as archived. The model step was not replayed |
 | `scripts/package.sh`, no push | exit 0; the services jar equals the one from the other clone |
 
@@ -489,7 +489,7 @@ To regenerate the result tables, make the derived tables with `python3 -I experi
 
 **With AWS (human only).** Packaging, plan, deploy, smoke, pipeline and experiments are in the [runbook][rb] and [scripts/README.md][scr]. Each live command needs a signed record and cost bound; none was run for this report, and they are documented from archived runs.
 
-**Cleanup.** List mode, then execute, under a record that counts the resources: `scripts/cleanup.sh --env course`. The run of record destroyed 242 resources and left only the free read-only role ([inventory][inv15], [runbook][rb] section 8). The final release manifest and the final test run are the orchestrator's and are not claimed here.
+**Cleanup.** List mode, then execute, under a record that counts the resources: `scripts/cleanup.sh --env course`. The run of record destroyed 242 resources and left only the free read-only role ([inventory][inv15], [runbook][rb] section 8). Revisions, digests and run IDs are in the [release manifest][relman]; the final test run is in section 15.
 
 [readme]: ../../README.md
 [exp]: ../../docs/experiments.md
@@ -526,6 +526,11 @@ To regenerate the result tables, make the derived tables with `python3 -I experi
 [wo04r1]: ../../docs/agent-runs/phase-17/agent-reports/P17-WO-04-incident-responder-round-1.md
 [wo09a]: ../../docs/agent-runs/phase-17/agent-reports/P17-WO-09a-test-engineer.md
 [wo09ae]: ../../docs/agent-runs/phase-17/verification/p17-wo-09a/
+[wo09]: ../../docs/agent-runs/phase-17/agent-reports/P17-WO-09-test-engineer.md
+[wo09t]: ../../docs/agent-runs/phase-17/verification/p17-wo-09/08-test-totals.txt
+[wo09c]: ../../docs/agent-runs/phase-17/verification/p17-wo-09/api/api-http-status.txt
+[rs17]: ../../docs/agent-runs/phase-17/run-status.md
+[relman]: ../../releases/release-manifest.json
 [flog]: ../../docs/agent-runs/phase-16/verification/frozen/p16-evaluation/raw/logs/fresh-clone-sbt-clean-check.stdout
 [rs]: ../../docs/agent-runs/phase-15/run-status.md
 [rs12]: ../../docs/agent-runs/phase-12/run-status.md

@@ -1,0 +1,62 @@
+== 03-sbt-clean-check-attempt-1.log
+start 2026-11-24T20:39:26Z
+[success] Total time: 0 s, completed Nov 24, 2026, 2:39:32 PM
+[success] Total time: 11 s, completed Nov 24, 2026, 2:39:43 PM
+[success] Total time: 0 s, completed Nov 24, 2026, 2:39:44 PM
+[success] Total time: 43 s, completed Nov 24, 2026, 2:40:26 PM
+[success] Total time: 0 s, completed Nov 24, 2026, 2:40:26 PM
+[info] Passed: Total 84, Failed 0, Errors 0, Passed 84
+[info] Passed: Total 855, Failed 0, Errors 0, Passed 854, Skipped 1
+[info] Passed: Total 344, Failed 0, Errors 0, Passed 344
+[info] Passed: Total 1000, Failed 0, Errors 0, Passed 1000
+[info] Passed: Total 426, Failed 0, Errors 0, Passed 426
+[info] Passed: Total 424, Failed 0, Errors 0, Passed 424
+[error] Failed: Total 116, Failed 1, Errors 0, Passed 114, Skipped 1
+[info] Passed: Total 284, Failed 0, Errors 0, Passed 284
+[info] Passed: Total 1317, Failed 0, Errors 0, Passed 1317
+[error] Failed tests:
+[error] 	org.scholarchain.spark.RepairR2Spec
+[error] (sparkAnalytics / Test / test) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 3624 s (01:00:24.0), completed Nov 24, 2026, 3:40:50 PM
+end 2026-11-24T21:40:51Z
+exit 1
+seconds 3685
+== 04-sbt-clean-check-attempt-2.log
+start 2026-11-24T21:41:29Z
+[success] Total time: 0 s, completed Nov 24, 2026, 3:41:32 PM
+[success] Total time: 10 s, completed Nov 24, 2026, 3:41:41 PM
+[success] Total time: 0 s, completed Nov 24, 2026, 3:41:42 PM
+[success] Total time: 40 s, completed Nov 24, 2026, 3:42:22 PM
+[success] Total time: 0 s, completed Nov 24, 2026, 3:42:22 PM
+[info] Passed: Total 855, Failed 0, Errors 0, Passed 854, Skipped 1
+[info] Passed: Total 1000, Failed 0, Errors 0, Passed 1000
+[info] Passed: Total 84, Failed 0, Errors 0, Passed 84
+[info] Passed: Total 116, Failed 0, Errors 0, Passed 115, Skipped 1
+[info] Passed: Total 344, Failed 0, Errors 0, Passed 344
+[info] Passed: Total 424, Failed 0, Errors 0, Passed 424
+[info] Passed: Total 426, Failed 0, Errors 0, Passed 426
+[info] Passed: Total 284, Failed 0, Errors 0, Passed 284
+[info] Passed: Total 1317, Failed 0, Errors 0, Passed 1317
+[success] Total time: 1693 s (0:28:13.0), completed Nov 24, 2026, 4:10:35 PM
+[info] Passed: Total 127, Failed 0, Errors 0, Passed 127
+[success] Total time: 4 s, completed Nov 24, 2026, 4:10:39 PM
+end 2026-11-24T22:10:40Z
+exit 0
+seconds 1751
+== steps/05-sbt-check.log
+[success] Total time: 1 s, completed Nov 24, 2026, 4:11:04 PM
+[success] Total time: 1 s, completed Nov 24, 2026, 4:11:05 PM
+[success] Total time: 1 s, completed Nov 24, 2026, 4:11:06 PM
+[success] Total time: 0 s, completed Nov 24, 2026, 4:11:06 PM
+[info] Passed: Total 84, Failed 0, Errors 0, Passed 84
+[info] Passed: Total 1000, Failed 0, Errors 0, Passed 1000
+[info] Passed: Total 855, Failed 0, Errors 0, Passed 854, Skipped 1
+[info] Passed: Total 116, Failed 0, Errors 0, Passed 115, Skipped 1
+[info] Passed: Total 344, Failed 0, Errors 0, Passed 344
+[info] Passed: Total 426, Failed 0, Errors 0, Passed 426
+[info] Passed: Total 284, Failed 0, Errors 0, Passed 284
+[info] Passed: Total 424, Failed 0, Errors 0, Passed 424
+[info] Passed: Total 1317, Failed 0, Errors 0, Passed 1317
+[success] Total time: 1698 s (0:28:18.0), completed Nov 24, 2026, 4:39:24 PM
+[info] Passed: Total 127, Failed 0, Errors 0, Passed 127
+[success] Total time: 1 s, completed Nov 24, 2026, 4:39:25 PM
