@@ -67,3 +67,5 @@ From `docs/agent-runs/phase-04/handoff-phase5.md`:
 Use `drafts/PREPARED-closure-steps.md` (not run). Exclude: `docs/agent-runs/phase-04/ratification.md`, everything under `docs/agent-runs/phase-03/`, the test marker file, and build outputs (`target/`). After the commit, I write the hash into the existing empty `commit.txt` myself.
 
 Signature: KNT
+
+Accepted commit: `5d6506a5c89db396e5f0872bd30e5d9ea210edcb` (the hash in `commit.txt`, added to this gate by the human on 2026-11-28 because a commit cannot contain its own hash)

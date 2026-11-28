@@ -148,3 +148,5 @@ than reformatted; no application/build whitespace defect was reported.
 No constitutional files changed in Phase 3 implementation; no ratification or restart
 is required. Record the accepted implementation hash afterward in [commit.txt](commit.txt).
 A separate bookkeeping commit may record it without attempting a self-referential hash.
+
+Accepted commit: `a7c24ad10e777949b5b98aa5670c38c0799ba86d`, `6e6a5d3afcea2aaba24e21c702edbf613ddcbf43` (the hash in `commit.txt`, added to this gate by the human on 2026-11-28 because a commit cannot contain its own hash)

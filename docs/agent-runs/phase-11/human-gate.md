@@ -69,3 +69,5 @@ Date: 2026-11-16
 
 ## Commit
 - One commit, staged by path (`drafts/commit-plan.md`), then I record the hash in `commit.txt`.
+
+Accepted commit: `46955da10f29320cdd74ed4f4c5ac8a915888988` (the hash in `commit.txt`, added to this gate by the human on 2026-11-28 because a commit cannot contain its own hash)

@@ -94,3 +94,5 @@ Non-owner probe (fresh session, after restart): test-engineer's Edit to CLAUDE.m
 Item 5 (code-reviewer read-only Bash), partly verified: git status was allowed. Four forbidden commands were tried (git log --output=x.txt, echo probe > x.txt, git log --ext-diff -1, and a repeat of the redirect). In each case code-reviewer refused under its own instructions before the guard ran, so the guard's enforcement for code-reviewer is untested. Read-only Bash is enforced by the agent's instructions for now. Decision: grant scoped read-only Bash, with this gap accepted for Phase 1.
 
 Accepted commit: recorded in `commit.txt` in Phase 2.
+
+Accepted commit: `b37c1e0a7539146f6e324bcd5e91727948f841c0` (the hash in `commit.txt`, added to this gate by the human on 2026-11-28 because a commit cannot contain its own hash)

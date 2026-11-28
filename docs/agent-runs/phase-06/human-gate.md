@@ -27,3 +27,5 @@ Date: 2026-11-11
 ## Accepted residual risks
 Sample is small (communities equal components; 0 cross-community edges); scale unverified;
 contentHash not reproducible across JVMs (use recordDigest); results inherit entity-resolution uncertainty.
+
+Accepted commit: `eb65008` (the hash in `commit.txt`, added to this gate by the human on 2026-11-28 because a commit cannot contain its own hash)

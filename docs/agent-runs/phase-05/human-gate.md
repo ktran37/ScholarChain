@@ -110,3 +110,5 @@ Do not stage group D (earlier phases' records). After the commit, create `docs/a
 Name: Kim Ngan Tran
 Date: Nov 10
 Signature: KNT
+
+Accepted commit: `37bf476` (the hash in `commit.txt`, added to this gate by the human on 2026-11-28 because a commit cannot contain its own hash)

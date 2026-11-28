@@ -92,3 +92,5 @@ Items 11 and 14 decided above. Checked by the orchestrator, not by me by hand, a
 
 ## Accepted residual risks
 Everything is shown only against in-memory fakes and a deterministic local keyword planner. There are no live Neptune, S3 Vectors or Bedrock calls, and prompt v6 is untested with a real model. The sample is small (the Phase 7 sample run). The person-reference rule is a keyword heuristic with known edge cases in both directions; none states a false claim.
+
+Accepted commit: `820ee3d` (the hash in `commit.txt`, added to this gate by the human on 2026-11-28 because a commit cannot contain its own hash)

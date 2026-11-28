@@ -75,3 +75,5 @@ Constitutional changes take effect only in a fresh Claude Code session. Restart 
 ## Commit
 
 Recorded in `commit.txt` after the commit exists.
+
+Accepted commit: `7e4fd009377be865f21d7e5e775035acc2eac564` (the hash in `commit.txt`, added to this gate by the human on 2026-11-28 because a commit cannot contain its own hash)

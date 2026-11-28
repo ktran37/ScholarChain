@@ -18,3 +18,5 @@ Gate checklist:
 - [x] Session restart. Pending: Phase 1 must start in a new `claude` session so this agent is loaded.
 
 Accepted commit: recorded in `commit.txt` in Phase 1, since a commit cannot contain its own hash.
+
+Accepted commit: `597741246654360d24a265f51a3980b27cbbf79f` (the hash in `commit.txt`, added to this gate by the human on 2026-11-28 because a commit cannot contain its own hash)

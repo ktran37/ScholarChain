@@ -35,3 +35,5 @@ Date: 2026-11-13
 
 ## Accepted residual risks
 Everything is proven against in-memory fakes with a lexical local embedder; no real S3 Vectors, Bedrock or Titan behaviour is shown, and the timings do not predict AWS. The sample is small (368 summaries) and the 10,000 run is synthetic. Real-data researcher and community text is a name and a time window only.
+
+Accepted commit: `8e5fdd4` (the hash in `commit.txt`, added to this gate by the human on 2026-11-28 because a commit cannot contain its own hash)

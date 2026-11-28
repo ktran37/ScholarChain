@@ -37,3 +37,5 @@ Date: 2026-11-12
 
 ## Accepted residual risks
 Storage behaviour is proven only against in-memory fakes (live Neptune RESUME and queue order, DynamoDB conditions and S3 Vectors unverified until Part B); the loader holds a whole run in memory; the sample is small, as in Phase 6.
+
+Accepted commit: `6ca2361` (the hash in `commit.txt`, added to this gate by the human on 2026-11-28 because a commit cannot contain its own hash)
