@@ -1,0 +1,3 @@
+module.foundation.aws_iam_role.readonly
+module.foundation.aws_iam_role_policy_attachment.readonly
+module.foundation.aws_iam_role_policy.readonly_s3vectors
