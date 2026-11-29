@@ -17,6 +17,12 @@ import org.scholarchain.core.config.*
   */
 class CourseCloudConfigSpec extends SparkSuite {
 
+  // the entry-point test runs the whole production pipeline: 10.341 s
+  // (docs/agent-runs/phase-17/verification/p17-late/spark-test-reports/), about a third of the
+  // 30 s default; Phase 17 attempt 1 slowed tests 5 to 8 times (RepairR2Spec failed at 75.8 s)
+  override val munitTimeout: scala.concurrent.duration.Duration =
+    scala.concurrent.duration.Duration(300, "s")
+
   /** The repository root, found from the working directory (a forked test may start in the module
     * directory or in the root).
     */

@@ -9,6 +9,12 @@ import org.scholarchain.core.*
   */
 class RepairR11Spec extends SparkSuite {
 
+  // both finding-1 tests run the whole production pipeline, each near 10 s: maximum 10.087 s
+  // (docs/agent-runs/phase-17/verification/p17-late/spark-test-reports/), about a third of the
+  // 30 s default; Phase 17 attempt 1 slowed tests 5 to 8 times (RepairR2Spec failed at 75.8 s)
+  override val munitTimeout: scala.concurrent.duration.Duration =
+    scala.concurrent.duration.Duration(300, "s")
+
   private def config(name: String) =
     Paths.get(getClass.getResource(s"/config/$name").toURI).toString
 

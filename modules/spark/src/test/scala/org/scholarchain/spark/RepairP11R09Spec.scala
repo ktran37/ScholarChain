@@ -19,6 +19,12 @@ import org.scholarchain.core.*
   */
 class RepairP11R09Spec extends SparkSuite {
 
+  // three task-1 tests run the whole production pipeline, each near 10 s: maximum 9.891 s
+  // (docs/agent-runs/phase-17/verification/p17-late/spark-test-reports/), about a third of the
+  // 30 s default; Phase 17 attempt 1 slowed tests 5 to 8 times (RepairR2Spec failed at 75.8 s)
+  override val munitTimeout: scala.concurrent.duration.Duration =
+    scala.concurrent.duration.Duration(300, "s")
+
   private val V1 = "canonical-link-v1"
   private val V2 = "canonical-link-v2"
   private val Table = "resolution-non-linked-links"

@@ -1,0 +1,40 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuite hostname="REDACTED-HOST" name="org.scholarchain.spark.GraphFixturesSpec" tests="15" errors="0" failures="0" skipped="0" time="10.295" timestamp="2026-11-28T21:24:31">
+          <properties>
+      <property name="java.specification.version" value="17"/><property name="sun.jnu.encoding" value="UTF-8"/><property name="sun.arch.data.model" value="64"/><property name="java.vendor.url" value="https://github.com/Homebrew/homebrew-core/issues"/><property name="sun.boot.library.path" value="/opt/homebrew/Cellar/openjdk@17/17.0.20.1/libexec/openjdk.jdk/Contents/Home/lib"/><property name="sun.java.command" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt-launch.jar check"/><property name="jdk.debug" value="release"/><property name="java.specification.vendor" value="Oracle Corporation"/><property name="java.version.date" value="2026-08-18"/><property name="java.home" value="/opt/homebrew/Cellar/openjdk@17/17.0.20.1/libexec/openjdk.jdk/Contents/Home"/><property name="file.separator" value="/"/><property name="java.vm.compressedOopsMode" value="Non-zero disjoint base"/><property name="line.separator" value="
+"/><property name="java.vm.specification.vendor" value="Oracle Corporation"/><property name="java.specification.name" value="Java Platform API Specification"/><property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/><property name="java.runtime.version" value="17.0.20.1+0"/><property name="user.name" value="REDACTED-USER"/><property name="log4j.ignoreTCL" value="true"/><property name="file.encoding" value="UTF-8"/><property name="java.vendor.version" value="Homebrew"/><property name="java.io.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/"/><property name="java.version" value="17.0.20.1"/><property name="java.vm.specification.name" value="Java Virtual Machine Specification"/><property name="native.encoding" value="UTF-8"/><property name="java.library.path" value="REDACTED-HOME/Library/Java/Extensions:/Library/Java/Extensions:/Network/Library/Java/Extensions:/System/Library/Java/Extensions:/usr/lib/java:."/><property name="java.vendor" value="Homebrew"/><property name="java.specification.maintenance.version" value="1"/><property name="scala.ext.dirs" value="REDACTED-HOME/.sbt/1.0/java9-rt-ext-homebrew_17_0_20_1"/><property name="sun.io.unicode.encoding" value="UnicodeBig"/><property name="socksNonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="java.class.path" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt-launch.jar"/><property name="java.vm.vendor" value="Homebrew"/><property name="jline.shutdownhook" value="false"/><property name="user.timezone" value="America/Chicago"/><property name="java.vm.specification.version" value="17"/><property name="os.name" value="Mac OS X"/><property name="sun.java.launcher" value="SUN_STANDARD"/><property name="user.country" value="US"/><property name="http.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="sun.cpu.endian" value="little"/><property name="user.home" value="REDACTED-HOME"/><property name="user.language" value="en"/><property name="sbt.script" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt"/><property name="sbt.ipcsocket.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/.sbt3fd33f1e/ipcsocket"/><property name="swoval.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/.sbt3fd33f1e/swoval"/><property name="jline.esc.timeout" value="0"/><property name="ftp.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="path.separator" value=":"/><property name="os.version" value="27.2.1"/><property name="jna.nosys" value="true"/><property name="java.runtime.name" value="OpenJDK Runtime Environment"/><property name="java.vm.name" value="OpenJDK 64-Bit Server VM"/><property name="java.vendor.url.bug" value="https://github.com/Homebrew/homebrew-core/issues"/><property name="user.dir" value="REDACTED-HOME/Downloads/cs441/ScholarChain"/><property name="os.arch" value="aarch64"/><property name="java.vm.info" value="mixed mode, sharing"/><property name="java.vm.version" value="17.0.20.1+0"/><property name="java.class.version" value="61.0"/>
+    </properties>
+          <testcase classname="org.scholarchain.spark.GraphFixturesSpec" name="triangle plus pendant: C_r, W_r, T_r, A_r, M_r and pair weights" time="0.587">
+                      
+                    </testcase><testcase classname="org.scholarchain.spark.GraphFixturesSpec" name="star with a single-author work: P_r counts single-author works, M_r ties list every work" time="0.577">
+                      
+                    </testcase><testcase classname="org.scholarchain.spark.GraphFixturesSpec" name="large team (12 authors): 66 pairs; above maxTeamSize no pair but P/T/A/M still count" time="1.146">
+                      
+                    </testcase><testcase classname="org.scholarchain.spark.GraphFixturesSpec" name="repeated pair across years spanning two windows (inclusive window ends)" time="0.613">
+                      
+                    </testcase><testcase classname="org.scholarchain.spark.GraphFixturesSpec" name="representativeWorkIds are bounded and sorted; the support set keeps every work" time="0.583">
+                      
+                    </testcase><testcase classname="org.scholarchain.spark.GraphFixturesSpec" name="F1 self-pair (R8, R11): the mapping is rejected, both positions stay singletons; their mutual pair is dropped and counted" time="0.574">
+                      
+                    </testcase><testcase classname="org.scholarchain.spark.GraphFixturesSpec" name="F1 (R8, R11): two positions of one record mapped to one researcher keep their singletons, AUTHORED rows and pairs with others" time="0.575">
+                      
+                    </testcase><testcase classname="org.scholarchain.spark.GraphFixturesSpec" name="unresolved endpoint stays its own node, labelled UNRESOLVED, never merged" time="0.568">
+                      
+                    </testcase><testcase classname="org.scholarchain.spark.GraphFixturesSpec" name="conflict, singleton and unlinked endpoints: labelled, separate, and in the uncertainty table" time="0.577">
+                      
+                    </testcase><testcase classname="org.scholarchain.spark.GraphFixturesSpec" name="a work without a year is counted and left out of every window" time="0.557">
+                      
+                    </testcase><testcase classname="org.scholarchain.spark.GraphFixturesSpec" name="work ID in several sources and a resolver-merged work: each work counts once" time="0.566">
+                      
+                    </testcase><testcase classname="org.scholarchain.spark.GraphFixturesSpec" name="dangling and inconsistent references go to rejected-integrity with counters" time="0.588">
+                      
+                    </testcase><testcase classname="org.scholarchain.spark.GraphFixturesSpec" name="ResearcherMetrics assembly from the statistics and a component membership (job 4 stand-in)" time="0.584">
+                      
+                    </testcase><testcase classname="org.scholarchain.spark.GraphFixturesSpec" name="a record that fails its contract is a SCHEMA_INVALID row, not a silent drop" time="0.549">
+                      
+                    </testcase><testcase classname="org.scholarchain.spark.GraphFixturesSpec" name="same inputs give the same outputs under different partition counts" time="1.651">
+                      
+                    </testcase>
+          <system-out><![CDATA[]]></system-out>
+          <system-err><![CDATA[]]></system-err>
+        </testsuite>

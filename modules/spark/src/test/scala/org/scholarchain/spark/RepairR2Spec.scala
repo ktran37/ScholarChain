@@ -12,6 +12,14 @@ import org.scholarchain.spark.jobs.*
   */
 class RepairR2Spec extends SparkSuite {
 
+  // most tests here (F1, F2 partitions, F3, F4) run the whole production pipeline (Pipeline.run
+  // plus the analytics). Measured maxima: F3 13.625 s
+  // (docs/agent-runs/phase-17/verification/p17-late/spark-test-reports/), suite total 37.5 s
+  // (Phase 17 attempt 2). Phase 17 attempt 1 failed F3 at 75.8 s on a sleeping host against the
+  // 30 s default. 300 s is about 22 times the per-test maximum and 4 times the 75.8 s case.
+  override val munitTimeout: scala.concurrent.duration.Duration =
+    scala.concurrent.duration.Duration(300, "s")
+
   private val W1 = TimeWindow(2000, 2005)
 
   // ---- F1: a counter key space bounded independently of the graph ---------------------------
