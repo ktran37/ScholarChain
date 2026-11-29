@@ -1,0 +1,154 @@
+{
+  "candidatesSatisfyingRule": 22,
+  "queries": [
+    {
+      "coauthors1996to2009": 2,
+      "id": "g-01",
+      "kind": "graph-style",
+      "nameUniqueInRun": true,
+      "question": "Who are the coauthors of Randal E. Bryant between 1996 and 2009?",
+      "subject": "Randal E. Bryant",
+      "subjectId": "orcid:0000-0001-5024-6613",
+      "yearFrom": 1996,
+      "yearTo": 2009
+    },
+    {
+      "coauthors1996to2009": 7,
+      "id": "g-02",
+      "kind": "graph-style",
+      "nameUniqueInRun": true,
+      "question": "Who are the coauthors of S.P. Khatri between 1996 and 2009?",
+      "subject": "S.P. Khatri",
+      "subjectId": "orcid:0000-0001-7134-9929",
+      "yearFrom": 1996,
+      "yearTo": 2009
+    },
+    {
+      "coauthors1996to2009": 7,
+      "id": "g-03",
+      "kind": "graph-style",
+      "nameUniqueInRun": true,
+      "question": "Who are the coauthors of R.K. Brayton between 1996 and 2009?",
+      "subject": "R.K. Brayton",
+      "subjectId": "orcid:0000-0002-3861-1718",
+      "yearFrom": 1996,
+      "yearTo": 2009
+    },
+    {
+      "coauthors1996to2009": 5,
+      "id": "g-04",
+      "kind": "graph-style",
+      "nameUniqueInRun": true,
+      "question": "Who are the coauthors of H. Yalcin between 1996 and 2009?",
+      "subject": "H. Yalcin",
+      "subjectId": "openalex:A5007195763",
+      "yearFrom": 1996,
+      "yearTo": 2009
+    },
+    {
+      "coauthors1996to2009": 5,
+      "id": "g-05",
+      "kind": "graph-style",
+      "nameUniqueInRun": true,
+      "question": "Who are the coauthors of R. Palermo between 1996 and 2009?",
+      "subject": "R. Palermo",
+      "subjectId": "openalex:A5055630527",
+      "yearFrom": 1996,
+      "yearTo": 2009
+    },
+    {
+      "coauthors1996to2009": 5,
+      "id": "g-06",
+      "kind": "graph-style",
+      "nameUniqueInRun": true,
+      "question": "Who are the coauthors of V. Nookala between 1996 and 2009?",
+      "subject": "V. Nookala",
+      "subjectId": "openalex:A5071709691",
+      "yearFrom": 1996,
+      "yearTo": 2009
+    },
+    {
+      "coauthors1996to2009": 5,
+      "id": "g-07",
+      "kind": "graph-style",
+      "nameUniqueInRun": true,
+      "question": "Who are the coauthors of S. Sapatnekar between 1996 and 2009?",
+      "subject": "S. Sapatnekar",
+      "subjectId": "orcid:0000-0002-5353-2364",
+      "yearFrom": 1996,
+      "yearTo": 2009
+    },
+    {
+      "coauthors1996to2009": 5,
+      "id": "g-08",
+      "kind": "graph-style",
+      "nameUniqueInRun": true,
+      "question": "Who are the coauthors of K. Sakallah between 1996 and 2009?",
+      "subject": "K. Sakallah",
+      "subjectId": "orcid:0000-0002-5819-9089",
+      "yearFrom": 1996,
+      "yearTo": 2009
+    },
+    {
+      "coauthors1996to2009": 5,
+      "id": "g-09",
+      "kind": "graph-style",
+      "nameUniqueInRun": true,
+      "question": "Who are the coauthors of M. Mortazavi between 1996 and 2009?",
+      "subject": "M. Mortazavi",
+      "subjectId": "orcid:0000-0002-6551-0007",
+      "yearFrom": 1996,
+      "yearTo": 2009
+    },
+    {
+      "coauthors1996to2009": 4,
+      "id": "g-10",
+      "kind": "graph-style",
+      "nameUniqueInRun": true,
+      "question": "Who are the coauthors of Alberto Sangiovanni-Vincentelli between 1996 and 2009?",
+      "subject": "Alberto Sangiovanni-Vincentelli",
+      "subjectId": "scid-v1:08509124b503d9d95ec0ac0436a989a4",
+      "yearFrom": 1996,
+      "yearTo": 2009
+    },
+    {
+      "coauthors1996to2009": 4,
+      "id": "g-11",
+      "kind": "graph-style",
+      "nameUniqueInRun": true,
+      "question": "Who are the coauthors of Ralf H. J. M. Otten between 1996 and 2009?",
+      "subject": "Ralf H. J. M. Otten",
+      "subjectId": "scid-v1:089194f8c033dbc8c8dd2c09cbae9ffb",
+      "yearFrom": 1996,
+      "yearTo": 2009
+    },
+    {
+      "coauthors1996to2009": 4,
+      "id": "g-12",
+      "kind": "graph-style",
+      "nameUniqueInRun": true,
+      "question": "Who are the coauthors of A. Mehrotra between 1996 and 2009?",
+      "subject": "A. Mehrotra",
+      "subjectId": "scid-v1:0e9ac55b39ca0dc0b8f2849f6f638d0c",
+      "yearFrom": 1996,
+      "yearTo": 2009
+    }
+  ],
+  "researcherRows": 205,
+  "rule": "experiment-queryset-p17g/1",
+  "schema": "experiment-queryset-v1",
+  "selection": "known smoke question first; then researchers with a unique normalizedName and at least 4 distinct coauthors on COAUTHORED_WITH edges of window 1996-2009, by that count descending then node ID; first 12",
+  "servedRun": "run-9e35908d2405e70f02d7e11b7fb56137",
+  "snapshot": "snapshot-2026-11-05",
+  "source": {
+    "builder": "experiments/p17-g-elasticity/build_queryset.py",
+    "coauthoredWith": {
+      "path": "modules/storage/src/test/resources/fixtures/p7-wo-02b/run-9e35908d2405e70f02d7e11b7fb56137/neptune/COAUTHORED_WITH/part-00000.csv",
+      "sha256": "eb1cdc3295292ac254e62797d58633a873757d6947858fde45fdb624d59173c3"
+    },
+    "researchers": {
+      "path": "modules/storage/src/test/resources/fixtures/p7-wo-02b/run-9e35908d2405e70f02d7e11b7fb56137/neptune/Researcher/part-00000.csv",
+      "sha256": "df7dd9c32eb0b64f3bd9314fbeb270b6d8094e1452273b13a2fe1f89f3d73540"
+    }
+  }
+}

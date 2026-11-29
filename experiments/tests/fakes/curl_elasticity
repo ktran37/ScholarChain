@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""Fake curl for the offline Experiment G tests (load-tests/elasticity_load.py; never calls a network).
+
+Like the deployed services (modules/services QueryService.scala:252-255, :292, :711-731,
+Views.scala:20-22): a POST /v1/query with an Idempotency-Key that was already used with the SAME
+body digest is a replay: no workflow, the stored answer, header `Idempotency-Replayed: true`; the
+same key with another body is 409 IDEMPOTENCY_CONFLICT; a new key is a real query (a workflow).
+Files in SC_FAKE_CURL_DIR (all O_APPEND, one line per call, so a test counts exactly):
+  calls.log    every call: method and path
+  posts.log    every REAL query (a new key)
+  replays.log  every replay (a known key), whatever the mode answers
+  keys/<sha256 of the key>.json  the stored digest and queryId (created once, O_EXCL)
+It checks that an '@<file>' header was passed and never reads that file.
+SC_FAKE_CURL_MODE, comma-separated: 'unmarked' (a replay answers 200 WITHOUT the header),
+'replay503' (a replay answers 503), 'explain403', 'graph503', 'graph429', 'api503' (evidence and
+explain reads answer 503), 'graphslow' (graph calls sleep SC_FAKE_CURL_SLEEP_MS, default 50, and
+report it: curl's elapsed time is measured by the caller), 'replayslow' and 'queryslow' (a replay or a
+real query sleeps SC_FAKE_CURL_SLEEP_MS first), 'noresearchers' (answers name no researcher).
+"""
+import hashlib
+import json
+import os
+import sys
+import time
+
+argv = sys.argv[1:]
+url = argv[-1]
+method = argv[argv.index("--request") + 1]
+headers = [argv[i + 1] for i, a in enumerate(argv) if a == "--header"]
+d = os.environ["SC_FAKE_CURL_DIR"]
+modes = set(filter(None, os.environ.get("SC_FAKE_CURL_MODE", "").split(",")))
+path = "/" + url.split("/", 3)[3]
+route = path.split("?", 1)[0]
+
+
+def append(name, obj):
+    fd = os.open(os.path.join(d, name), os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o644)
+    os.write(fd, (json.dumps(obj, sort_keys=True) + "\n").encode())
+    os.close(fd)
+
+
+def header(name):
+    for h in headers:
+        k, sep, v = h.partition(":")
+        if sep and k.strip().lower() == name.lower():
+            return v.strip()
+    return None
+
+
+def answer(qid):
+    people = [] if "noresearchers" in modes else [{"researcherId": "orcid:0000-0001-5024-6613"},
+                                                   {"researcherId": "openalex:A5007195763"}]
+    return {"queryId": qid, "mode": "synchronous", "claims": [{"claimId": "c1", "evidenceIds": ["ev-%s-1" % qid,
+                                                                                              "ev-%s-2" % qid]}],
+            "answer": {"abstained": False, "researchers": people}}
+
+
+append("calls.log", {"method": method, "path": path})
+status, body, extra = 404, {"error": "fake: no route"}, []
+if not any(h.startswith("@") for h in headers):
+    status, body = 401, {"error": "no auth header file"}
+elif method == "POST" and route == "/v1/query":
+    raw = sys.stdin.read()
+    doc = json.loads(raw)
+    digest = hashlib.sha256(json.dumps(doc, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    key = header("Idempotency-Key") or ""
+    os.makedirs(os.path.join(d, "keys"), exist_ok=True)
+    kp = os.path.join(d, "keys", hashlib.sha256(key.encode()).hexdigest() + ".json")
+    if key and os.path.exists(kp):
+        if "replayslow" in modes:
+            time.sleep(int(os.environ.get("SC_FAKE_CURL_SLEEP_MS", "50")) / 1000.0)
+        stored = json.load(open(kp))
+        append("replays.log", {"key": key, "sameBody": stored["digest"] == digest})
+        if stored["digest"] != digest:
+            status, body = 409, {"error": "IDEMPOTENCY_CONFLICT"}
+        elif "replay503" in modes:
+            status, body = 503, {"error": "fake: unavailable"}
+        else:
+            status, body = 200, answer(stored["queryId"])
+            if "unmarked" not in modes:
+                extra.append("idempotency-replayed: true")
+    else:
+        if "queryslow" in modes:
+            time.sleep(int(os.environ.get("SC_FAKE_CURL_SLEEP_MS", "50")) / 1000.0)
+        append("posts.log", {"question": doc["question"], "key": key})
+        n = sum(1 for _ in open(os.path.join(d, "posts.log")))
+        qid = "qry-fake-%04d" % n
+        if key:
+            fd = os.open(kp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
+            os.write(fd, json.dumps({"digest": digest, "queryId": qid}).encode())
+            os.close(fd)
+        status, body = 200, answer(qid)
+elif method == "GET" and route.startswith("/v1/graph/nodes/"):
+    if "graphslow" in modes:
+        time.sleep(int(os.environ.get("SC_FAKE_CURL_SLEEP_MS", "50")) / 1000.0)
+    if "graph503" in modes:
+        status, body = 503, {"error": "fake: unavailable"}
+    elif "graph429" in modes:
+        status, body = 429, {"error": "QUEUE_FULL"}
+    elif route.endswith("/neighbors"):
+        status, body = 200, {"nodeId": route.split("/")[4], "neighbors": [], "limit": path.split("limit=")[-1]}
+    else:
+        status, body = 200, {"nodeId": route.split("/")[4], "label": "Researcher", "links": {"neighbors": "x"}}
+elif method == "GET" and route.startswith("/v1/queries/") and route.endswith("/evidence"):
+    status, body = 200, {"graphEvidence": [{"evidenceId": "ev-g1"}], "semanticContext": []}
+elif method == "GET" and route.startswith("/v1/evidence/"):
+    status, body = (503, {"error": "fake"}) if "api503" in modes else (200, {"evidenceId": route.split("/")[3]})
+elif method == "GET" and route.startswith("/v1/explain/"):
+    if "api503" in modes:
+        status, body = 503, {"error": "fake"}
+    elif "explain403" in modes:
+        status, body = 403, {"error": "FORBIDDEN"}
+    else:
+        status, body = 200, {"counters": {"inputTokens": 2000, "outputTokens": 400, "modelCalls": 2, "modelAttempts": 2,
+                                          "modelRetries": 0},
+                             "models": [{"stage": "planner", "attempts": 1, "succeeded": True},
+                                        {"stage": "synthesis", "attempts": 1, "succeeded": True}],
+                             "plannerFailure": None, "versions": {"graphRunId": "run-9e35908d2405e70f02d7e11b7fb56137"},
+                             "stageLatencyMs": {"synthesis": 900}, "graphCalls": [{"elapsedMs": 25}]}
+head = "HTTP/2 %d\r\ncontent-type: application/json\r\n%s\r\n" % (status, "".join(h + "\r\n" for h in extra))
+sys.stdout.write("%s%s\n__SC_STATUS__%d" % (head, json.dumps(body), status))
