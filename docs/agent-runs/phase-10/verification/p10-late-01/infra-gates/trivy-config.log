@@ -1,0 +1,61 @@
+2026-11-28T19:56:03-06:00	INFO	[misconfig] Misconfiguration scanning is enabled
+2026-11-28T19:56:03-06:00	INFO	[checks-client] No downloadable checks were loaded as --skip-check-update is enabled, loading from existing cache...
+2026-11-28T19:56:03-06:00	INFO	[terraform scanner] Scanning root module	file_path="envs/course"
+2026-11-28T19:56:03-06:00	WARN	[terraform parser] Variable values were not found in the environment or variable files. Evaluating may not work correctly.	module="root" variables="app_config, environment, expires_on, image_tag, owner"
+2026-11-28T19:56:03-06:00	INFO	[terraform executor] Ignore finding	rule="aws-s3-encryption-customer-key" range="modules/data-lake/main.tf:87-95"
+2026-11-28T19:56:03-06:00	INFO	[terraform executor] Ignore finding	rule="aws-ssm-secret-use-customer-key" range="modules/identity/main.tf:61-66"
+2026-11-28T19:56:03-06:00	INFO	[terraform executor] Ignore finding	rule="aws-ssm-secret-use-customer-key" range="modules/identity/main.tf:61-66"
+2026-11-28T19:56:03-06:00	INFO	[terraform executor] Ignore finding	rule="aws-ssm-secret-use-customer-key" range="modules/identity/main.tf:61-66"
+2026-11-28T19:56:03-06:00	INFO	[terraform executor] Ignore finding	rule="aws-elb-http-not-used" range="modules/runtime/main.tf:751-760"
+2026-11-28T19:56:03-06:00	INFO	[terraform executor] Ignore finding	rule="aws-s3-enable-versioning" range="modules/data-lake/main.tf:104"
+2026-11-28T19:56:03-06:00	INFO	[terraform executor] Ignore finding	rule="aws-ecr-repository-customer-key" range="modules/runtime/main.tf:117"
+2026-11-28T19:56:03-06:00	INFO	[terraform executor] Ignore finding	rule="aws-ecr-repository-customer-key" range="modules/runtime/main.tf:117"
+2026-11-28T19:56:03-06:00	INFO	[terraform executor] Ignore finding	rule="aws-cloudfront-enable-waf" range="modules/runtime/main.tf:816-866"
+2026-11-28T19:56:03-06:00	INFO	[terraform executor] Ignore finding	rule="aws-sns-enable-topic-encryption" range="modules/foundation/main.tf:25-27"
+2026-11-28T19:56:03-06:00	INFO	[terraform executor] Ignore finding	rule="aws-cloudwatch-log-group-customer-key" range="modules/neptune/main.tf:58-61"
+2026-11-28T19:56:03-06:00	INFO	[terraform executor] Ignore finding	rule="aws-cloudwatch-log-group-customer-key" range="modules/observability/main.tf:98-101"
+2026-11-28T19:56:03-06:00	INFO	[terraform executor] Ignore finding	rule="aws-cloudwatch-log-group-customer-key" range="modules/runtime/main.tf:150-154"
+2026-11-28T19:56:03-06:00	INFO	[terraform executor] Ignore finding	rule="aws-cloudwatch-log-group-customer-key" range="modules/runtime/main.tf:150-154"
+2026-11-28T19:56:03-06:00	INFO	[terraform executor] Ignore finding	rule="aws-cloudwatch-log-group-customer-key" range="modules/runtime/main.tf:150-154"
+2026-11-28T19:56:03-06:00	INFO	[terraform executor] Ignore finding	rule="aws-cloudwatch-log-group-customer-key" range="modules/runtime/main.tf:150-154"
+2026-11-28T19:56:03-06:00	INFO	[terraform executor] Ignore finding	rule="aws-cloudwatch-log-group-customer-key" range="modules/batch-runner/main.tf:341-344"
+2026-11-28T19:56:03-06:00	INFO	[terraform executor] Ignore finding	rule="aws-cloudwatch-log-group-customer-key" range="modules/embedding-worker/main.tf:355-358"
+2026-11-28T19:56:03-06:00	INFO	[terraform executor] Ignore finding	rule="aws-cloudwatch-log-group-customer-key" range="modules/workflow/main.tf:403-406"
+2026-11-28T19:56:03-06:00	INFO	[terraform executor] Ignore finding	rule="aws-neptune-encryption-customer-key" range="modules/neptune/main.tf:102-122"
+2026-11-28T19:56:03-06:00	INFO	[terraform executor] Ignore finding	rule="aws-ecs-enable-container-insight" range="modules/runtime/main.tf:396"
+2026-11-28T19:56:03-06:00	INFO	[terraform executor] Ignore finding	rule="aws-cloudfront-enable-logging" range="modules/runtime/main.tf:816-866"
+2026-11-28T19:56:03-06:00	INFO	[terraform executor] Ignore finding	rule="aws-dynamodb-table-customer-key" range="modules/dynamodb/main.tf:101"
+2026-11-28T19:56:03-06:00	INFO	[terraform executor] Ignore finding	rule="aws-ecs-no-plaintext-secrets" range="modules/embedding-worker/main.tf:383-431"
+2026-11-28T19:56:03-06:00	INFO	Detected config files	num=11
+
+Report Summary
+
+┌──────────────────────────────────┬───────────┬───────────────────┐
+│              Target              │   Type    │ Misconfigurations │
+├──────────────────────────────────┼───────────┼───────────────────┤
+│ envs/course                      │ terraform │         0         │
+├──────────────────────────────────┼───────────┼───────────────────┤
+│ modules/batch-runner/main.tf     │ terraform │         0         │
+├──────────────────────────────────┼───────────┼───────────────────┤
+│ modules/data-lake/main.tf        │ terraform │         0         │
+├──────────────────────────────────┼───────────┼───────────────────┤
+│ modules/dynamodb/main.tf         │ terraform │         0         │
+├──────────────────────────────────┼───────────┼───────────────────┤
+│ modules/embedding-worker/main.tf │ terraform │         0         │
+├──────────────────────────────────┼───────────┼───────────────────┤
+│ modules/foundation/main.tf       │ terraform │         0         │
+├──────────────────────────────────┼───────────┼───────────────────┤
+│ modules/identity/main.tf         │ terraform │         0         │
+├──────────────────────────────────┼───────────┼───────────────────┤
+│ modules/neptune/main.tf          │ terraform │         0         │
+├──────────────────────────────────┼───────────┼───────────────────┤
+│ modules/observability/main.tf    │ terraform │         0         │
+├──────────────────────────────────┼───────────┼───────────────────┤
+│ modules/runtime/main.tf          │ terraform │         0         │
+├──────────────────────────────────┼───────────┼───────────────────┤
+│ modules/workflow/main.tf         │ terraform │         0         │
+└──────────────────────────────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+

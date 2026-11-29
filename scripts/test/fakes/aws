@@ -6,6 +6,9 @@
 #   ecr-tags              one image per line that "exists" in ECR: "<tag>" (in every repository) or
 #                         "<repository name>:<tag>" (in that repository only; docker push adds these)
 #   live-task-definition  ecs describe-services ... services[0].taskDefinition
+#   live-task-definition-<service>  the same for --services <service> only (P10-LATE-01b: the API
+#                         and the graph service answer differently); $FAKE_ECS_WAIT_FAIL_SERVICE=<name>
+#                         makes `ecs wait services-stable --services <name>` fail (exit 255)
 #   live-image            ecs describe-task-definition ... image
 #   running-tasks-<fam>   ecs list-tasks --family <fam> (task ARNs)
 #   running-executions    stepfunctions list-executions --status-filter RUNNING (execution ARNs; each
@@ -110,8 +113,14 @@ case "${1:-} ${2:-}" in
     }
     cat "${FAKE_DIR}/secret-string"
     ;;
-  "ecs wait") exit "${FAKE_ECS_WAIT_RC:-0}" ;;
-  "ecs describe-services") file live-task-definition ;;
+  "ecs wait") # P10-LATE-01b: $FAKE_ECS_WAIT_FAIL_SERVICE=<name> makes only that service's wait fail
+    if [[ -n "${FAKE_ECS_WAIT_FAIL_SERVICE:-}" && "$(arg --services "$@")" == "$FAKE_ECS_WAIT_FAIL_SERVICE" ]]; then exit 255; fi
+    exit "${FAKE_ECS_WAIT_RC:-0}"
+    ;;
+  "ecs describe-services") # live-task-definition-<service> when present (P10-LATE-01b), else live-task-definition
+    svc="$(arg --services "$@")"
+    if [[ -n "$svc" && -f "${FAKE_DIR}/live-task-definition-${svc}" ]]; then file "live-task-definition-${svc}"; else file live-task-definition; fi
+    ;;
   "ecs describe-task-definition") file live-image ;;
   "ecs list-tasks")
     fam="$(arg --family "$@")"

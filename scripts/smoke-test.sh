@@ -2,13 +2,14 @@
 # smoke-test.sh - end-to-end smoke test through the CloudFront URL (owner: infra-engineer;
 # decision 21). Every route, header, request field and response field below is taken from
 # modules/services (paths relative to modules/services/src/main/scala/org/scholarchain/services/,
-# line numbers at the time of writing; re-checked in P12-REPAIR-01 finding P12-R1-02):
-#   GET /healthz -> 200 {"status":"UP"}, no auth                   api/Routes.scala:145-151
+# line numbers at the time of writing; re-checked in P12-REPAIR-01 finding P12-R1-02; the
+# api/Routes.scala ranges re-checked in P10-LATE-01b round 2 after P10-LATE-01a's role table):
+#   GET /healthz -> 200 {"status":"UP"}, no auth                   api/Routes.scala:176-182
 #   GET /readyz  -> 200 READY|DEGRADED, 503 NOT_READY; body
-#                   {"status","checks":[{name,ok,required}]}       api/Routes.scala:152-174
-#   POST /v1/query, scope query:write                               api/Routes.scala:50-69, auth/Auth.scala:16
-#     Content-Type application/json required (415 otherwise)        api/Routes.scala:36-43
-#     at most one Idempotency-Key, 1..255 of [A-Za-z0-9._~:+/=-]    api/Routes.scala:59-64, app/QueryService.scala:227-232
+#                   {"status","checks":[{name,ok,required}]}       api/Routes.scala:183-205
+#   POST /v1/query, scope query:write                               api/Routes.scala:81-101, auth/Auth.scala:16
+#     Content-Type application/json required (415 otherwise)        api/Routes.scala:48-55
+#     at most one Idempotency-Key, 1..255 of [A-Za-z0-9._~:+/=-]    api/Routes.scala:90-95, app/QueryService.scala:227-232
 #     body: unknown keys refused at every level                     app/QueryCommand.scala:76-82, 98-110
 #       mode "synchronous"                                          app/QueryCommand.scala:199-204
 #       constraints {yearFrom,yearTo,topics,institutions,venues}    app/QueryCommand.scala:205-223
@@ -24,15 +25,19 @@
 #       operations.synchronousDeadlineMs keeps running as a job)    app/QueryService.scala:318-324, 419-436
 #       body {queryId, mode "asynchronous" (exactly; app/QueryCommand.scala:10, docs/rest-api.md:596), jobId, status, statusUrl}
 #       + Location: /v1/jobs/<jobId>; jobId = "job-" + the queryId body  api/Views.scala:23-36, app/QueryService.scala:212-213
-#   GET /v1/jobs/{jobId}, scope results:read: 200 {jobId, queryId, state, ..., error}  api/Routes.scala:71-79, api/Views.scala:40-56
+#   GET /v1/jobs/{jobId}, scope results:read: 200 {jobId, queryId, state, ..., error}  api/Routes.scala:102-110, api/Views.scala:40-56
 #     state QUEUED | RUNNING | SUCCEEDED | FAILED | TIMED_OUT | CANCELLED   storage-api schema/QueryJobs.scala:19-20
-#   GET /v1/jobs/{jobId}/result, scope results:read: 200 the AnswerResponse  api/Routes.scala:80-90
+#   GET /v1/jobs/{jobId}/result, scope results:read: 200 the AnswerResponse  api/Routes.scala:111-121
 #     replay (same key, same body) -> 200 + Idempotency-Replayed: true  api/Views.scala:20-22
 #       (a synchronous key replays the job's result once it SUCCEEDED; app/QueryService.scala:696-717)
-#   GET /v1/evidence/{evidenceId}, scope results:read               api/Routes.scala:102-112, auth/Auth.scala:21
+#   GET /v1/evidence/{evidenceId}, scope results:read               api/Routes.scala:133-143, auth/Auth.scala:21
+#   GET /v1/graph/nodes/{nodeId}, scope graph:read: 200 {nodeId, label, properties, runId,
+#     links.neighbors}; a researcher ID is a Researcher node        api/Routes.scala:144-152, api/Views.scala:69-79
+#     (path segment percent-decoded)                                http/Paths.scala:38-42
 #   error body {"error","message","traceId","requestId","retryable"} http/HttpTypes.scala:157-171
 #   401 UNAUTHENTICATED + WWW-Authenticate: Bearer realm=...        auth/Auth.scala:173-183, http/HttpTypes.scala:20
-# The token therefore needs both scopes query:write and results:read. CloudFront forwards the
+# The token therefore needs the scopes query:write, results:read and graph:read (the deployed
+# SecretsManagerTokenSource and the local LocalFileTokenSource grant every scope, auth/Auth.scala). CloudFront forwards the
 # Authorization header on every method: the Managed-AllViewerExceptHostHeader origin request policy
 # includes all viewer headers except Host
 # (https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-managed-origin-request-policies.html).
@@ -88,6 +93,11 @@
 #                               most --job-max-seconds, and GET /v1/jobs/{jobId}/result gives the
 #                               answer checked as above, with the same queryId
 #   4. GET  /v1/evidence/{id}   200 for the first evidence ID of the first claim
+#   4b. GET /v1/graph/nodes/{id} 200 for the first researcher of the answer
+#                               (answer.researchers[0].researcherId): {nodeId: that ID, label
+#                               "Researcher", links.neighbors}. Deployed, /v1/graph/* is the graph
+#                               retrieval service's (ALB listener rule, P10-LATE-01b), so this
+#                               request reaches it through the same CloudFront URL
 #   5. POST /v1/query again     same Idempotency-Key and body: 200, header Idempotency-Replayed:
 #                               true, the same queryId
 #   6. expected error path      POST /v1/query without Authorization: 401 with the error body
@@ -397,6 +407,22 @@ enc="$(jq -rn --arg v "$EVIDENCE_ID" '$v | @uri')"
 code="$(req evidence GET "/v1/evidence/${enc}" auth "")"
 expect_status evidence "$code" 200
 ok "evidence ${EVIDENCE_ID} fetched"
+
+# P10-LATE-01b: the graph route. Deployed, the ALB listener rule sends /v1/graph/* to the graph
+# retrieval service (SCHOLARCHAIN_SERVICES_ROLE=graph) through the same CloudFront URL, and the API
+# service (role api) does not serve it, so a 200 here shows the request reached the graph service.
+# The node ID is the first researcher of the answer checked above (answer.researchers[].researcherId,
+# core AnswerModel ResearcherAnswer): a researcher ID is a Researcher node (docs/rest-api.md section 11).
+step "GET /v1/graph/nodes/{nodeId} (graph service)"
+NODE_ID="$(jq -r '[.answer.researchers[]?.researcherId | select(type == "string" and length > 0)][0] // empty' "${REPORT_DIR}/${ANSWER}.body")"
+[[ -n "$NODE_ID" ]] || die "query ${QUERY_ID} names no researcher (answer.researchers[].researcherId); the graph route check needs one"
+enc="$(jq -rn --arg v "$NODE_ID" '$v | @uri')"
+code="$(req graph-node GET "/v1/graph/nodes/${enc}" auth "")"
+expect_status graph-node "$code" 200
+jq -e --arg id "$NODE_ID" '.nodeId == $id and .label == "Researcher" and (.links.neighbors | type == "string")' \
+  "${REPORT_DIR}/graph-node.body" >/dev/null ||
+  die "graph-node: the 200 body is not the node ${NODE_ID} with label Researcher and a neighbors link"
+ok "graph node ${NODE_ID} (Researcher) fetched"
 
 step "Idempotency-Key replay"
 code="$(req replay POST /v1/query auth "$QUERY" "Idempotency-Key: ${KEY}")"

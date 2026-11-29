@@ -168,6 +168,7 @@ flowchart LR
 - The account's organization policy was edited by hand so that us-east-1 could be used at all, and that affects the whole organization ([run-status.md](agent-runs/phase-14/run-status.md)).
 - API and one-off tasks run in public subnets with public IPs for egress; they accept traffic only from the ALB group, or none.
 - Neptune deletion protection is off (`cleanup_mode = true`).
+- The graph service added in Terraform by late fix P10-LATE-01 (2026-11-28, not deployed) runs under the runtime task role, so a compromised graph task holds every grant of the API task, although it serves only the graph routes. A narrower role first needs the process to skip the query workflow, job store and model clients in role `graph` ([infra README](../infra/terraform/README.md), scaling table; [review](agent-runs/phase-10/reviews/P10-LATE-01-code-reviewer.md), finding 3). The same change widens the deployment role's `ecs:DescribeServices` from the API service to the API and graph services (read-only; a security change for the human's plan review, finding 2).
 
 ### 4.5 Denial of service
 

@@ -38,7 +38,9 @@ flowchart LR
   LDR --> S3[("S3")]
   subgraph Query
     U["Client"] --> CF["CloudFront, internal ALB"] --> API["ECS service: plan, retrieve, synthesise, verify"]
+    CF -->|"/v1/graph/*"| GR["ECS service graph: node and neighbour routes (Terraform only, not deployed)"]
   end
+  GR --> NEP
   API --> NEP
   API --> DDB
   API --> VEC
@@ -47,7 +49,7 @@ flowchart LR
   API --> OUT["Claims with evidence IDs, or an abstention"]
 ```
 
-Data moves between stages as versioned S3 files with provenance, so a failed stage is rerun without its predecessors. Facts come from Neptune and DynamoDB through fixed, parameterised queries; vector hits only add context and are kept apart. The module graph is `services -> core, rag, storage, entity-resolution`; `rag -> core, storage-api`; `storage -> core, storage-api`; the batch modules depend on `core` only ([build.sbt](build.sbt)). More: [architecture](docs/architecture.md), [data lineage](docs/data-lineage.md), [threat model](docs/threat-model.md).
+The graph service was added on 2026-11-28 as late fix P10-LATE-01, after Phases 15 and 16: the same services image runs with `SCHOLARCHAIN_SERVICES_ROLE=graph`, and an ALB listener rule sends `/v1/graph/*` to it ([runtime module](infra/terraform/modules/runtime/main.tf), [infra report](docs/agent-runs/phase-10/agent-reports/P10-LATE-01b-infra-engineer.md)). It is defined in Terraform and tested offline only; every AWS result on this page was measured on the earlier two-service shape. Data moves between stages as versioned S3 files with provenance, so a failed stage is rerun without its predecessors. Facts come from Neptune and DynamoDB through fixed, parameterised queries; vector hits only add context and are kept apart. The module graph is `services -> core, rag, storage, entity-resolution`; `rag -> core, storage-api`; `storage -> core, storage-api`; the batch modules depend on `core` only ([build.sbt](build.sbt)). More: [architecture](docs/architecture.md), [data lineage](docs/data-lineage.md), [threat model](docs/threat-model.md).
 
 ## Agentic workflow summary
 
@@ -74,7 +76,7 @@ No value belongs in the repository.
 
 | Use | Names |
 |---|---|
-| Local service | `SCHOLARCHAIN_SERVICES_MODE`, `SCHOLARCHAIN_API_TOKEN_FILE`, `SCHOLARCHAIN_SERVICES_HOST`, `SCHOLARCHAIN_SERVICES_PORT` |
+| Local service | `SCHOLARCHAIN_SERVICES_MODE`, `SCHOLARCHAIN_API_TOKEN_FILE`, `SCHOLARCHAIN_SERVICES_HOST`, `SCHOLARCHAIN_SERVICES_PORT`; optional `SCHOLARCHAIN_SERVICES_ROLE` (`all` when unset, `api` or `graph`; P10-LATE-01, [rest-api.md](docs/rest-api.md#2-route-table)) |
 | Packaging (optional) | `SC_PACKAGE_SBT_TIMEOUT`, `SC_PACKAGE_DOCKER_TIMEOUT`, `SCHOLARCHAIN_IMAGE_TAG` |
 | Plans and deployment | `AWS_PROFILE`, `AWS_REGION` (the scripts refuse `TF_VAR_*`, `TF_CLI_ARGS*`, `TF_WORKSPACE`, `TF_CLI_CONFIG_FILE`, `TERRAFORM_CONFIG`, `TF_DATA_DIR`) |
 | Pipeline runs | the `SC_*` names in [scripts/README.md](scripts/README.md#run-bounded-pipelinesh) |
@@ -164,7 +166,7 @@ scripts/rollback.sh --env course --to-sha "$TARGET_SHA" --approval-record "$ROLL
 
 The rollback line is a dry run; a rollback was never run live.
 
-The smoke command passed on AWS on 2026-11-22 on real pipeline output ([responses](docs/agent-runs/phase-15/verification/smoke-after-a4/)). On an empty stack the query step abstains and fails by design, so the Phase 15 deploys added `--skip-smoke` and the human ran the smoke test apart ([run status](docs/agent-runs/phase-15/run-status.md)). Deployment records: [Phase 14 report](reports/deployments/phase-14-course-2026-11-19.md), [release record](releases/course-54260c8.json).
+The smoke command passed on AWS on 2026-11-22 on real pipeline output ([responses](docs/agent-runs/phase-15/verification/smoke-after-a4/)). On an empty stack the query step abstains and fails by design, so the Phase 15 deploys added `--skip-smoke` and the human ran the smoke test apart ([run status](docs/agent-runs/phase-15/run-status.md)). Since P10-LATE-01 (2026-11-28) `deploy.sh` and `rollback.sh` also wait for and check the graph service, and the smoke test has a step 4b, `GET /v1/graph/nodes/{nodeId}` for the first researcher of the answer; these were tested offline only and have never run on AWS ([infra report](docs/agent-runs/phase-10/agent-reports/P10-LATE-01b-infra-engineer.md)). Deployment records: [Phase 14 report](reports/deployments/phase-14-course-2026-11-19.md), [release record](releases/course-54260c8.json).
 
 ### API query examples
 
@@ -274,7 +276,7 @@ A second statement by the human the same day gives about $6 billed and $8 to $10
 - **Live answers.** On AWS the system answered only questions about named researchers: coauthors and connections. No ranking was answered, and no bridge question is recorded. The course's representative query (broadest networks, largest teams and bridges in distributed systems since 2015) was therefore not answered; no recorded AWS run asks it in full.
 - **Answers.** The verifier drops any claim whose wording differs from its canonical rendering. All 19 unsupported claims failed that check; their text is not kept, so whether they were true is not known. No title-lookup operation exists.
 - **Scale.** B FAILED at B4: its Neptune loads did not complete on `db.t4g.medium`. One load recorded `OUT_OF_MEMORY_ERROR`; the error text of B4's own and r2's loads was not kept. A separate follow-up loaded B after the instance class (`db.r6g.large`) and the bulk-load parallelism (LOW) changed together, so the fix cannot be attributed to either ([incident record](docs/incidents/INC-2026-11-22-neptune-bulk-load-out-of-memory.md)). One embedding worker at most. The API never scaled out; the reason is not verified.
-- **Deployment shape.** Two long-running ECS services (API and embedding worker) plus one-off Fargate tasks. Graph retrieval, vector retrieval and synthesis run in one API service; the course asks for three independently deployable services. This is not an instructor-approved deviation.
+- **Deployment shape.** Terraform now defines three long-running ECS services: the API (`services`, role `api`), graph retrieval (`graph`, role `graph`, the two `/v1/graph/nodes` routes behind an ALB rule for `/v1/graph/*`, 1 to 2 tasks) and the embedding worker, plus one-off Fargate tasks. Vector retrieval and synthesis still run in the API service. The graph service was added on 2026-11-28 as late fix P10-LATE-01, after Phases 15 and 16, and is **not deployed**: no plan against the account, no apply and no live smoke test of it exists, and the graph service has no live scaling evidence. Every deployed run (Phases 14 and 15) and every Phase 15 and 16 result used two long-running ECS services (API and embedding worker), and those results stay as recorded. That the course's three independently deployable services run live is therefore not shown. Known limit: the graph task runs under the runtime task role and holds all of the API's grants ([runtime module](infra/terraform/modules/runtime/main.tf), [infra README](infra/terraform/README.md), scaling table; [service report](docs/agent-runs/phase-10/agent-reports/P10-LATE-01a-service-engineer.md), [infra report](docs/agent-runs/phase-10/agent-reports/P10-LATE-01b-infra-engineer.md), [review](docs/agent-runs/phase-10/reviews/P10-LATE-01-code-reviewer.md)). The earlier two-service shape was not an instructor-approved deviation.
 - **Vectors.** The 10,000-vector cap was reached; most summaries have no vector.
 - **Not implemented:** OpenSearch, a CI server, a Bedrock live call, a fifth dataset. **Never run live:** `rollback.sh`, `run-bounded-spark.sh`, `archive-evidence.sh --upload`.
 - **Factory.** Constitutional text lags the build in one line: `CLAUDE.md` says `services -> core, rag`. Retrospective evidence indexes were added in Phase 17 and are labelled so. Not all work came from the 18 agents: Codex edited files in Phase 4 and wrote the Phase 3 gate record, some subagents edited source through `Bash`, which the fences do not cover, and many human records were copied from orchestrator drafts and then completed and signed. No per-file authorship register exists.
@@ -446,7 +448,7 @@ State on 2026-11-24. "Done" means present and reviewed or test-covered in this r
 | D08 | Spark package | done; shown on EMR | [graph-analytics.md](docs/graph-analytics.md) |
 | D09 | Storage package | done; OpenSearch (optional) not implemented | [storage.md](docs/storage.md), [embeddings.md](docs/embeddings.md) |
 | D10 | Runtime analysis package | done; wording-binding and title-lookup limits are open | [runtime-agents.md](docs/runtime-agents.md), [prompts](prompts/) |
-| D11 | Microservices package | partial: the API contract and tests are done; two ECS services and one-off tasks, not three or more services | [api-reference.md](docs/api-reference.md), [rest-api.md](docs/rest-api.md) |
+| D11 | Microservices package | partial: the API contract and tests are done. Since late fix P10-LATE-01 (2026-11-28) Terraform defines three ECS services (API, graph, embedding worker), tested offline only and not deployed; vector retrieval and synthesis stay in the API service. Deployed in Phases 14 and 15: two ECS services and one-off tasks | [api-reference.md](docs/api-reference.md), [rest-api.md](docs/rest-api.md), [infra report](docs/agent-runs/phase-10/agent-reports/P10-LATE-01b-infra-engineer.md) |
 | D12 | Terraform package | done | [infra](infra/terraform/README.md), [plans](docs/agent-runs/phase-15/verification/plan-full-a41ad5c/) |
 | D13 | Reproducibility automation | done; `rollback.sh` and two smaller paths never run live; no CI workflow (optional) | [scripts](scripts/README.md) |
 | D14 | Deployment package | partial: release record, smoke evidence and the Phase 17 release manifest are written; a rollback was only tested offline; the release commit itself was never deployed | [release manifest](releases/release-manifest.json), [release record](releases/course-54260c8.json), [deployment report](reports/deployments/phase-14-course-2026-11-19.md) |

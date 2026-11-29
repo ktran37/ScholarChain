@@ -24,6 +24,8 @@ variables {
   target_group_suffix     = "targetgroup/scholarchain-course-svc/0123456789abcdef"
   ecs_cluster_name        = "scholarchain-course"
   ecs_service_name        = "services"
+  graph_service_name      = "graph"
+  graph_target_group      = "targetgroup/scholarchain-course-graph/fedcba9876543210"
   neptune_cluster_id      = "scholarchain-course"
   table_names             = { RunLedger = "scholarchain-course-run-ledger" }
   state_machine_arn       = "arn:aws:states:us-east-1:111122223333:stateMachine:scholarchain-course-bounded-pipeline"
@@ -79,6 +81,36 @@ run "task_count_widgets" {
   assert {
     condition     = strcontains(aws_cloudwatch_dashboard.runtime.dashboard_body, "\"LiveTaskCount\",\"ClusterName\",\"scholarchain-course\",\"ServiceName\",\"services\"")
     error_message = "The runtime dashboard shows the API task count (LiveTaskCount)."
+  }
+}
+
+# P10-LATE-01b: every widget and alarm that names the API service by name names the graph service
+# too: task count, CPU and memory, healthy targets and p95 of its target group, and the two
+# service alarms (CPU, memory) with the same thresholds.
+run "graph_service_widgets_and_alarms" {
+  command = plan
+  assert {
+    condition = alltrue([for m in ["LiveTaskCount", "CPUUtilization", "MemoryUtilization"] :
+    strcontains(aws_cloudwatch_dashboard.runtime.dashboard_body, "\"${m}\",\"ClusterName\",\"scholarchain-course\",\"ServiceName\",\"graph\"")])
+    error_message = "P10-LATE-01b: the runtime dashboard shows the graph service's LiveTaskCount, CPUUtilization and MemoryUtilization."
+  }
+  assert {
+    condition = (
+      strcontains(aws_cloudwatch_dashboard.runtime.dashboard_body, "\"HealthyHostCount\",\"TargetGroup\",\"targetgroup/scholarchain-course-graph/fedcba9876543210\"") &&
+      strcontains(aws_cloudwatch_dashboard.runtime.dashboard_body, "\"TargetResponseTime\",\"TargetGroup\",\"targetgroup/scholarchain-course-graph/fedcba9876543210\"")
+    )
+    error_message = "P10-LATE-01b: the runtime dashboard shows the graph target group's healthy hosts and response time."
+  }
+  assert {
+    condition = alltrue([for k, m in { "graph-ecs-cpu" = "CPUUtilization", "graph-ecs-memory" = "MemoryUtilization" } :
+      aws_cloudwatch_metric_alarm.this[k].metric_name == m && aws_cloudwatch_metric_alarm.this[k].namespace == "AWS/ECS" &&
+      length(aws_cloudwatch_metric_alarm.this[k].dimensions) == 2 &&
+      aws_cloudwatch_metric_alarm.this[k].dimensions["ClusterName"] == "scholarchain-course" &&
+      aws_cloudwatch_metric_alarm.this[k].dimensions["ServiceName"] == "graph" &&
+      aws_cloudwatch_metric_alarm.this[k].threshold == aws_cloudwatch_metric_alarm.this[trimprefix(k, "graph-")].threshold &&
+      aws_cloudwatch_metric_alarm.this[k].statistic == "Average"
+    ]) && length(aws_cloudwatch_metric_alarm.this) == 10
+    error_message = "P10-LATE-01b: graph-ecs-cpu and graph-ecs-memory alarm on the graph service as ecs-cpu and ecs-memory do on the API (ten alarms)."
   }
 }
 

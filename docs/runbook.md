@@ -130,7 +130,7 @@ AWS_PROFILE=scholarchain-tf scripts/smoke-test.sh --env course \
 
 Passed at 2026-11-22T00:26:14Z; saved responses in [smoke-after-a4/course-20261122T002614Z](agent-runs/phase-15/verification/smoke-after-a4/course-20261122T002614Z/). Six earlier attempts that night did not pass (one 504, five abstentions) and are kept beside it. Phase 14's passing run is in the [Phase 14 gate record](agent-runs/phase-14/human-gate.md).
 
-Checks, in order: HTTP redirects to HTTPS, `/healthz`, `/readyz`, one bounded query (200, or 202 and poll), one evidence item, an idempotent replay, and 401 without a token.
+Checks, in order: HTTP redirects to HTTPS, `/healthz`, `/readyz`, one bounded query (200, or 202 and poll), one evidence item, an idempotent replay, and 401 without a token. Since late fix P10-LATE-01 (2026-11-28) the script also sends `GET /v1/graph/nodes/{nodeId}` for the first researcher of the answer (step 4b), which the ALB routes to the graph service, and `deploy.sh` and `rollback.sh` wait for and check the graph service after the API service. These steps were tested offline only; the passing runs above predate them. After the first apply of that shape, `/v1/graph/*` answers 503 until the graph tasks are healthy, and the smoke test fails if the answer lists no researcher ([infra report](agent-runs/phase-10/agent-reports/P10-LATE-01b-infra-engineer.md), RISKS; [review](agent-runs/phase-10/reviews/P10-LATE-01-code-reviewer.md), findings 6 and 8).
 
 ## 4. Common failures
 

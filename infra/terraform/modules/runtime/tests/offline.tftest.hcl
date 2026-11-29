@@ -38,6 +38,25 @@ mock_provider "aws" {
   }
 }
 
+# P10-LATE-01b: the graph target group gets its own ARN, so a check that names it cannot pass on
+# the API target group's.
+override_resource {
+  target          = aws_lb_target_group.graph
+  override_during = plan
+  values = {
+    arn        = "arn:aws:elasticloadbalancing:us-east-1:111122223333:targetgroup/scholarchain-course-graph/fedcba9876543210"
+    arn_suffix = "targetgroup/scholarchain-course-graph/fedcba9876543210"
+  }
+}
+
+# P10-LATE-01b: the runtime task role gets its own ARN (every other mocked role shares one), so the
+# check that the graph task runs under it fails for any other role.
+override_resource {
+  target          = aws_iam_role.task["runtime"]
+  override_during = plan
+  values          = { arn = "arn:aws:iam::111122223333:role/scholarchain-course-runtime-task" }
+}
+
 variables {
   name_prefix        = "scholarchain-course"
   account_id         = "111122223333"
@@ -67,23 +86,30 @@ variables {
     anthropic   = "arn:aws:secretsmanager:us-east-1:111122223333:secret:b"
     voyage      = "arn:aws:secretsmanager:us-east-1:111122223333:secret:c"
   }
-  image_tag                      = "0123456789abcdef0123456789abcdef01234567"
-  service_cpu                    = 256
-  service_memory                 = 1024
-  api_min_tasks                  = 1
-  api_max_tasks                  = 3
-  api_requests_per_target        = 60
-  api_scale_in_cooldown_seconds  = 120
-  api_scale_out_cooldown_seconds = 60
-  cloudfront_vpc_origin_enabled  = true
-  services_port                  = 8080
-  services_probe_port            = 8081
-  cpu_architecture               = "ARM64"
-  config_env                     = { SCHOLARCHAIN_OPERATIONS_MAX_CONCURRENT_LLM_CALLS = "4" }
-  neptune_loader_role_arn        = "arn:aws:iam::111122223333:role/loader"
-  enable_bedrock_invoke          = false
-  bedrock_model_ids              = ["amazon.titan-embed-text-v2:0"]
-  bedrock_inference_profile_ids  = []
+  image_tag                           = "0123456789abcdef0123456789abcdef01234567"
+  service_cpu                         = 256
+  service_memory                      = 1024
+  api_min_tasks                       = 1
+  api_max_tasks                       = 3
+  api_requests_per_target             = 60
+  api_scale_in_cooldown_seconds       = 120
+  api_scale_out_cooldown_seconds      = 60
+  cloudfront_vpc_origin_enabled       = true
+  graph_cpu                           = 256
+  graph_memory                        = 1024
+  graph_min_tasks                     = 1
+  graph_max_tasks                     = 2
+  graph_cpu_target_percent            = 60
+  graph_latency_p95_threshold_seconds = 5
+  alerts_topic_arn                    = "arn:aws:sns:us-east-1:111122223333:alerts"
+  services_port                       = 8080
+  services_probe_port                 = 8081
+  cpu_architecture                    = "ARM64"
+  config_env                          = { SCHOLARCHAIN_OPERATIONS_MAX_CONCURRENT_LLM_CALLS = "4" }
+  neptune_loader_role_arn             = "arn:aws:iam::111122223333:role/loader"
+  enable_bedrock_invoke               = false
+  bedrock_model_ids                   = ["amazon.titan-embed-text-v2:0"]
+  bedrock_inference_profile_ids       = []
 }
 
 run "vpc_origin_internal_alb" {
@@ -212,6 +238,7 @@ run "task_model_env" {
   assert {
     condition = alltrue([for t in [
       { env = jsondecode(aws_ecs_task_definition.services.container_definitions)[0].environment, role = "runtime" },
+      { env = jsondecode(aws_ecs_task_definition.graph.container_definitions)[0].environment, role = "runtime" },
       { env = jsondecode(aws_ecs_task_definition.batch["loader"].container_definitions)[0].environment, role = "loader" },
       { env = jsondecode(aws_ecs_task_definition.batch["embedding"].container_definitions)[0].environment, role = "embedding" },
       { env = jsondecode(aws_ecs_task_definition.batch["entity-resolution"].container_definitions)[0].environment, role = "entity-resolution" },
@@ -222,7 +249,7 @@ run "task_model_env" {
     error_message = "A task carries exactly the key IDs of the secrets its role may read (no key ID its role cannot read)."
   }
   assert {
-    condition = alltrue([for td in concat([aws_ecs_task_definition.services], values(aws_ecs_task_definition.batch)) :
+    condition = alltrue([for td in concat([aws_ecs_task_definition.services, aws_ecs_task_definition.graph], values(aws_ecs_task_definition.batch)) :
       alltrue([for e in jsondecode(td.container_definitions)[0].environment :
         e.name != "SCHOLARCHAIN_SECRETS_MODEL_ENDPOINT_SECRET_ID" && !startswith(e.name, "SCHOLARCHAIN_AWS_ENDPOINTS_") &&
         !endswith(e.name, "_BASE_URL") && !startswith(e.name, "SCHOLARCHAIN_QUEUES_") && !contains(["EMBEDDING_QUEUE_URL", "EMBEDDING_DLQ_URL"], e.name) &&
@@ -234,7 +261,7 @@ run "task_model_env" {
   # JAVA_OPTS or JDK_JAVA_OPTIONS, and no -Daws.* property in any value. JAVA_TOOL_OPTIONS only on
   # the API task, and only the module's own value.
   assert {
-    condition = alltrue([for td in concat([aws_ecs_task_definition.services], values(aws_ecs_task_definition.batch)) :
+    condition = alltrue([for td in concat([aws_ecs_task_definition.services, aws_ecs_task_definition.graph], values(aws_ecs_task_definition.batch)) :
       alltrue([for e in jsondecode(td.container_definitions)[0].environment :
         !can(regex("(?i)^AWS_ENDPOINT_URL($|_)", e.name)) && !contains(["JAVA_OPTS", "JDK_JAVA_OPTIONS"], upper(e.name)) &&
         !can(regex("-Daws\\.", e.value))
@@ -249,8 +276,8 @@ run "task_model_env" {
     error_message = "P13B-R3-05: JAVA_TOOL_OPTIONS is the module's own -Djava.io.tmpdir=/tmp on the API task only."
   }
   assert {
-    condition     = output.task_environments["services"]["SCHOLARCHAIN_MODELS_LLM_PROVIDER"] == "anthropic" && length(output.task_environments) == 4
-    error_message = "The task_environments output lists the four task definitions."
+    condition     = output.task_environments["services"]["SCHOLARCHAIN_MODELS_LLM_PROVIDER"] == "anthropic" && length(output.task_environments) == 5 && contains(keys(output.task_environments), "graph")
+    error_message = "The task_environments output lists the five task definitions (services, graph and the three batch tasks; P10-LATE-01b)."
   }
 }
 
@@ -617,7 +644,7 @@ run "batch_task_sizes" {
     error_message = "P15-WO-39a: the loader task is 2 vCPU / 16 GB (cpu 2048, memory 16384), a valid Fargate size, with a heap of at least 2x the estimated 5.5 GB B4 peak."
   }
   assert {
-    condition = alltrue([for td in concat([aws_ecs_task_definition.services], values(aws_ecs_task_definition.batch)) :
+    condition = alltrue([for td in concat([aws_ecs_task_definition.services, aws_ecs_task_definition.graph], values(aws_ecs_task_definition.batch)) :
     one(td.runtime_platform).cpu_architecture == "ARM64" && td.requires_compatibilities == toset(["FARGATE"])])
     error_message = "P15-WO-09: every task stays on ARM64 Fargate (the cost line uses the ARM price)."
   }
@@ -629,5 +656,143 @@ run "log_group_names_output" {
   assert {
     condition     = output.log_group_names == { for k in ["services", "loader", "embedding", "entity-resolution"] : k => "/scholarchain-course/${k}" }
     error_message = "P13B-R5-07: log_group_names lists the four task log groups."
+  }
+}
+
+# P10-LATE-01b: the graph retrieval service. The same services image runs as a second ECS service
+# with SCHOLARCHAIN_SERVICES_ROLE = "graph" (the API task: "api"), behind a listener rule that
+# forwards /v1/graph/* to its own target group, under the SAME runtime task role (no IAM change; a
+# separate role is a recorded known limit), scaled graph_min..graph_max by ECS CPU target tracking,
+# with a p95 TargetResponseTime alarm on its target group.
+run "graph_service" {
+  command = plan
+
+  # The role switch on both task definitions, exactly once each.
+  assert {
+    condition = (
+      [for e in jsondecode(aws_ecs_task_definition.services.container_definitions)[0].environment : e.value if e.name == "SCHOLARCHAIN_SERVICES_ROLE"] == ["api"] &&
+      [for e in jsondecode(aws_ecs_task_definition.graph.container_definitions)[0].environment : e.value if e.name == "SCHOLARCHAIN_SERVICES_ROLE"] == ["graph"] &&
+      output.task_environments["services"]["SCHOLARCHAIN_SERVICES_ROLE"] == "api" && output.task_environments["graph"]["SCHOLARCHAIN_SERVICES_ROLE"] == "graph"
+    )
+    error_message = "P10-LATE-01b: SCHOLARCHAIN_SERVICES_ROLE is api on the services task definition and graph on the graph task definition."
+  }
+  # Otherwise the graph task's environment is the services task's.
+  assert {
+    condition = { for e in jsondecode(aws_ecs_task_definition.graph.container_definitions)[0].environment : e.name => e.value if e.name != "SCHOLARCHAIN_SERVICES_ROLE" } == {
+      for e in jsondecode(aws_ecs_task_definition.services.container_definitions)[0].environment : e.name => e.value if e.name != "SCHOLARCHAIN_SERVICES_ROLE"
+    }
+    error_message = "P10-LATE-01b: the graph task's environment equals the services task's except SCHOLARCHAIN_SERVICES_ROLE."
+  }
+  # No batch task carries the role switch (it is set on the two runtime tasks only).
+  assert {
+    condition     = alltrue([for td in values(aws_ecs_task_definition.batch) : alltrue([for e in jsondecode(td.container_definitions)[0].environment : e.name != "SCHOLARCHAIN_SERVICES_ROLE"])])
+    error_message = "P10-LATE-01b: no batch task sets SCHOLARCHAIN_SERVICES_ROLE."
+  }
+  # Same image, execution role and runtime task role; its own family, container and log stream prefix.
+  assert {
+    condition = (
+      aws_ecs_task_definition.graph.task_role_arn == aws_iam_role.task["runtime"].arn &&
+      aws_ecs_task_definition.graph.task_role_arn == "arn:aws:iam::111122223333:role/scholarchain-course-runtime-task" &&
+      aws_ecs_task_definition.graph.task_role_arn == aws_ecs_task_definition.services.task_role_arn &&
+      aws_ecs_task_definition.graph.execution_role_arn == aws_ecs_task_definition.services.execution_role_arn &&
+      jsondecode(aws_ecs_task_definition.graph.container_definitions)[0].image == jsondecode(aws_ecs_task_definition.services.container_definitions)[0].image &&
+      endswith(jsondecode(aws_ecs_task_definition.graph.container_definitions)[0].image, ":0123456789abcdef0123456789abcdef01234567") &&
+      aws_ecs_task_definition.graph.family == "scholarchain-course-graph" &&
+      jsondecode(aws_ecs_task_definition.graph.container_definitions)[0].name == "graph" &&
+      jsondecode(aws_ecs_task_definition.graph.container_definitions)[0].logConfiguration.options["awslogs-stream-prefix"] == "graph" &&
+      jsondecode(aws_ecs_task_definition.graph.container_definitions)[0].logConfiguration.options["awslogs-group"] == "/scholarchain-course/services"
+    )
+    error_message = "P10-LATE-01b: the graph task runs the services image (image_tag) under the runtime task role and the shared execution role, family scholarchain-course-graph, container graph, stream prefix graph in the services log group."
+  }
+  assert {
+    condition = (
+      aws_ecs_task_definition.graph.cpu == "256" && aws_ecs_task_definition.graph.memory == "1024" &&
+      one(aws_ecs_task_definition.graph.runtime_platform).cpu_architecture == "ARM64" &&
+      jsondecode(aws_ecs_task_definition.graph.container_definitions)[0].readonlyRootFilesystem == true &&
+      jsondecode(aws_ecs_task_definition.graph.container_definitions)[0].user == "10001:10001"
+    )
+    error_message = "P10-LATE-01b: the graph task is graph_cpu / graph_memory (256 / 1024) on ARM64, read-only root file system, non-root user."
+  }
+  # Listener rule: /v1/graph/* forwards to the graph target group; the default stays the API's.
+  assert {
+    condition = (
+      one(one(aws_lb_listener_rule.graph.condition).path_pattern).values == toset(["/v1/graph/*"]) &&
+      length(aws_lb_listener_rule.graph.condition) == 1 &&
+      one(aws_lb_listener_rule.graph.action).type == "forward" &&
+      one(aws_lb_listener_rule.graph.action).target_group_arn == aws_lb_target_group.graph.arn &&
+      aws_lb_target_group.graph.arn != aws_lb_target_group.services.arn &&
+      one(aws_ecs_service.graph.load_balancer).target_group_arn == aws_lb_target_group.graph.arn &&
+      one(aws_lb_listener.http.default_action).target_group_arn == aws_lb_target_group.services.arn
+    )
+    error_message = "P10-LATE-01b: the listener rule forwards /v1/graph/* to the graph target group; the default action stays the API target group."
+  }
+  assert {
+    condition = (
+      one(aws_lb_target_group.graph.health_check).path == "/healthz" && one(aws_lb_target_group.graph.health_check).port == "8081" &&
+      aws_lb_target_group.graph.port == 8080 && aws_lb_target_group.graph.target_type == "ip" && aws_lb_target_group.graph.name == "scholarchain-course-graph"
+    )
+    error_message = "P10-LATE-01b: the graph target group checks /healthz on the probe port and forwards to the services port."
+  }
+  # The ECS service: same cluster, subnets, security group and public-IP setting as the API.
+  assert {
+    condition = (
+      aws_ecs_service.graph.name == "graph" && aws_ecs_service.graph.desired_count == 1 &&
+      one(aws_ecs_service.graph.network_configuration).subnets == one(aws_ecs_service.services.network_configuration).subnets &&
+      one(aws_ecs_service.graph.network_configuration).security_groups == one(aws_ecs_service.services.network_configuration).security_groups &&
+      one(aws_ecs_service.graph.network_configuration).assign_public_ip == true &&
+      one(aws_ecs_service.graph.load_balancer).container_name == "graph" && one(aws_ecs_service.graph.load_balancer).container_port == 8080 &&
+      one(aws_ecs_service.graph.deployment_circuit_breaker).enable == true && one(aws_ecs_service.graph.deployment_circuit_breaker).rollback == true
+    )
+    error_message = "P10-LATE-01b: the graph service shares the API's subnets, security group and public IP, registers container graph:8080, and rolls back a failed deployment."
+  }
+  # Scaling bounds and the CPU target tracking policy.
+  assert {
+    condition = (
+      aws_appautoscaling_target.graph.min_capacity == 1 && aws_appautoscaling_target.graph.max_capacity == 2 &&
+      aws_appautoscaling_target.graph.scalable_dimension == "ecs:service:DesiredCount" &&
+      aws_appautoscaling_target.graph.resource_id == "service/scholarchain-course/graph" &&
+      one(aws_appautoscaling_policy.graph_cpu.target_tracking_scaling_policy_configuration).predefined_metric_specification[0].predefined_metric_type == "ECSServiceAverageCPUUtilization" &&
+      one(aws_appautoscaling_policy.graph_cpu.target_tracking_scaling_policy_configuration).target_value == 60
+    )
+    error_message = "P10-LATE-01b: the graph service scales 1..2 by ECSServiceAverageCPUUtilization target tracking at 60 %."
+  }
+  # The latency alarm: p95 TargetResponseTime of the graph target group on this ALB.
+  assert {
+    condition = (
+      aws_cloudwatch_metric_alarm.graph_latency_p95.namespace == "AWS/ApplicationELB" &&
+      aws_cloudwatch_metric_alarm.graph_latency_p95.metric_name == "TargetResponseTime" &&
+      aws_cloudwatch_metric_alarm.graph_latency_p95.extended_statistic == "p95" &&
+      aws_cloudwatch_metric_alarm.graph_latency_p95.statistic == null &&
+      aws_cloudwatch_metric_alarm.graph_latency_p95.threshold == 5 &&
+      length(aws_cloudwatch_metric_alarm.graph_latency_p95.dimensions) == 2 &&
+      aws_cloudwatch_metric_alarm.graph_latency_p95.dimensions["LoadBalancer"] == "app/scholarchain-course-alb/0123456789abcdef" &&
+      aws_cloudwatch_metric_alarm.graph_latency_p95.dimensions["TargetGroup"] == "targetgroup/scholarchain-course-graph/fedcba9876543210" &&
+      length(aws_cloudwatch_metric_alarm.graph_latency_p95.alarm_actions) == 1 &&
+      contains(aws_cloudwatch_metric_alarm.graph_latency_p95.alarm_actions, var.alerts_topic_arn)
+    )
+    error_message = "P10-LATE-01b: the graph latency alarm is the p95 of AWS/ApplicationELB TargetResponseTime on the graph target group (threshold 5 s), notifying the alerts topic."
+  }
+  assert {
+    condition     = output.graph_service_name == "graph" && output.graph_task_family == "scholarchain-course-graph"
+    error_message = "P10-LATE-01b: graph_service_name and graph_task_family outputs."
+  }
+}
+
+run "graph_scaling_bounds_follow_variables" {
+  command = plan
+  variables {
+    graph_min_tasks                     = 2
+    graph_max_tasks                     = 3
+    graph_cpu_target_percent            = 45
+    graph_latency_p95_threshold_seconds = 2
+  }
+  assert {
+    condition = (
+      aws_ecs_service.graph.desired_count == 2 && aws_appautoscaling_target.graph.min_capacity == 2 && aws_appautoscaling_target.graph.max_capacity == 3 &&
+      one(aws_appautoscaling_policy.graph_cpu.target_tracking_scaling_policy_configuration).target_value == 45 &&
+      aws_cloudwatch_metric_alarm.graph_latency_p95.threshold == 2 &&
+      aws_appautoscaling_target.services.min_capacity == 1 && aws_appautoscaling_target.services.max_capacity == 3
+    )
+    error_message = "P10-LATE-01b: the graph bounds, CPU target and alarm threshold follow their variables and leave the API's bounds alone."
   }
 }

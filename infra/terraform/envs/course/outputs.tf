@@ -26,6 +26,12 @@ output "ecr_repository_urls" { value = module.runtime.ecr_repository_urls }
 output "ecs_cluster_name" { value = module.runtime.ecs_cluster_name }
 output "ecs_service_name" { value = module.runtime.ecs_service_name }
 output "services_task_definition_arn" { value = module.runtime.services_task_definition_arn }
+# P10-LATE-01b: the graph retrieval service (deploy.sh and rollback.sh read these two back).
+output "graph_service_name" { value = module.runtime.graph_service_name }
+output "graph_task_definition_arn" { value = module.runtime.graph_task_definition_arn }
+output "graph_task_family" { value = module.runtime.graph_task_family }
+output "graph_target_group_arn_suffix" { value = module.runtime.graph_target_group_arn_suffix }
+output "graph_latency_alarm_name" { value = module.runtime.graph_latency_alarm_name }
 output "batch_task_definition_arns" { value = module.runtime.batch_task_definition_arns }
 output "task_role_arns" { value = module.runtime.task_role_arns }
 output "image_tag" { value = var.image_tag }

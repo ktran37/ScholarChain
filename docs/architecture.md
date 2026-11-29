@@ -183,12 +183,14 @@ flowchart TB
 | Identity | One role per task; each task gets only the secret ARNs it reads; no secret value is in state. Encryption uses AWS-managed keys | [infra README](../infra/terraform/README.md) |
 | Cost guards | Two $25 monthly budgets (cost before credits, charges after credits). Alerts as deployed in Phase 15: **$13, $19 and $22**, set by the human in the gitignored `course.local.tfvars`. The committed defaults are $10, $15 and $20, and the Phase 14 full plan used those. Time bounds on every EMR run and batch task | Phase 15 [plan log](agent-runs/phase-15/verification/plan-full-a41ad5c/course-a41ad5c276ce-infra-20261121T135256Z.plan.log) lines 3420 to 3510; [run log](agent-runs/phase-15/run-status.md) line 93; [experiments.md](experiments.md) section 4.3; [`course.tfvars`](../infra/terraform/envs/course/course.tfvars) line 15; Phase 14 [plan log](agent-runs/phase-14/verification/evidence-20261119T130329Z/plans/target/plans/course/course-3b59a0c62740-infra-20261119T044342Z.plan.log) lines 3363 to 3453 |
 
+**Defined in Terraform since 2026-11-28, not deployed [DESIGN].** Late fix P10-LATE-01, made after Phases 15 and 16, adds a third long-running ECS service, `graph` ([runtime module](../infra/terraform/modules/runtime/main.tf), resources `aws_ecs_service.graph`, `aws_lb_listener_rule.graph`, `aws_lb_target_group.graph`). It runs the same services image with `SCHOLARCHAIN_SERVICES_ROLE=graph` and serves only `GET /v1/graph/nodes/{nodeId}`, `GET /v1/graph/nodes/{nodeId}/neighbors` and the probes and metrics; the API task gets `SCHOLARCHAIN_SERVICES_ROLE=api` and no longer serves the graph routes. An ALB listener rule, priority 10, forwards `/v1/graph/*` to the graph target group; the default action stays on the API. Course values: 0.25 vCPU and 1 GB ARM64, 1 to 2 tasks ([`course.tfvars`](../infra/terraform/envs/course/course.tfvars)). Vector retrieval and synthesis stay in the API service. Tested offline only (mock-provider Terraform tests and script tests, [infra report](agent-runs/phase-10/agent-reports/P10-LATE-01b-infra-engineer.md); role tests, [service report](agent-runs/phase-10/agent-reports/P10-LATE-01a-service-engineer.md)); no plan against the account, no apply and no live smoke test of this shape exists, so the [AWS] marks on this page all refer to the two-service shape. Known limit: the graph task runs under the runtime task role and holds all of the API's grants ([infra README](../infra/terraform/README.md), scaling table).
+
 Optional or planned components:
 
 | Component | State |
 |---|---|
 | OpenSearch hybrid tier | [NOT BUILT] ([Phase 12 gate](agent-runs/phase-12/human-gate.md)) |
-| Separate retriever, ranking and synthesis services | [NOT BUILT]: one service, in-process ([experiments.md](experiments.md) section 6, item 8) |
+| Separate retriever, ranking and synthesis services | Graph retrieval: [DESIGN] since 2026-11-28 (P10-LATE-01, above; not deployed). Vector retrieval, ranking and synthesis: [NOT BUILT]: in-process in the API service ([experiments.md](experiments.md) section 6, item 8) |
 | Bedrock | [DESIGN]: client tested offline, `enable_bedrock_invoke = false`; Claude and Voyage are called through their own APIs |
 | OpenTelemetry, X-Ray | [NOT BUILT]: no such library in [`Dependencies.scala`](../project/Dependencies.scala); see section 6 |
 | NAT gateway, WAF, customer-managed KMS keys, remote Terraform state, deletion protection | [NOT BUILT], for cost or course scope ([infra README](../infra/terraform/README.md), "Deviations") |
@@ -224,7 +226,7 @@ Optional or planned components:
 - **From an answer to its run.** `GET /v1/explain/{queryId}` returns the plan, stages with latency, graph templates, prompts with sha256, models, rule versions, the active Spark run and the claim verdicts. Hidden model reasoning is neither recorded nor returned. A full example is in [data-lineage.md](data-lineage.md).
 - **Trace IDs stop at HTTP.** They are in response headers, error bodies and the JSON access log ([rest-api.md](rest-api.md) section 3). The `rag` module holds no trace ID, so the audit record is found by query ID, not by trace ID. This is correlation, not distributed tracing.
 - **Logs.** Each model request writes a `model_call` record (provider, model, tokens, estimated cost, outcome; [schema](../prompts/schemas/model-call-log-v2.schema.json)). Each batch task ends with one `batch_run` summary. Each vector query writes a `vector_call` event.
-- **Metrics.** `GET /metrics` serves Prometheus text ([rest-api.md](rest-api.md) section 12). Three CloudWatch dashboards and eight alarms cover API errors and p95 latency, unhealthy targets, ECS CPU and memory, Neptune CPU and failed or timed-out pipelines ([observability module](../infra/terraform/modules/observability/main.tf)); four more alarms drive the embedding worker.
+- **Metrics.** `GET /metrics` serves Prometheus text ([rest-api.md](rest-api.md) section 12). Three CloudWatch dashboards and eight alarms cover API errors and p95 latency, unhealthy targets, ECS CPU and memory, Neptune CPU and failed or timed-out pipelines ([observability module](../infra/terraform/modules/observability/main.tf)); four more alarms drive the embedding worker. Those counts are of the deployed stack. P10-LATE-01 (2026-11-28, not deployed) adds three alarms for the graph service in Terraform: `graph-latency-p95` (runtime module) and `graph-ecs-cpu` and `graph-ecs-memory` (observability module) ([infra report](agent-runs/phase-10/agent-reports/P10-LATE-01b-infra-engineer.md)).
 - **Batch evidence.** Every Hadoop, entity-resolution, Spark and loader run writes a manifest with inputs (sha256), versions, configuration and counters.
 
 ## 7. What scales, on which signal, and what was measured
@@ -233,6 +235,7 @@ Optional or planned components:
 |---|---|---|
 | EMR | Managed scaling on YARN load; core 1 to 2, at most 3 nodes | **B1** scaled 2 to 3 and back to 2 (both attempt 7 and 8). **B3** scaled 2 to 3 with no scale-in before the end. A was fixed at 2 nodes |
 | Embedding worker | Queue depth: start at 1 message, stop after 5 empty minutes; 0 to 1 | **C-r2, C-r3, F**: 0 to 1 to 0. 300 messages drained in 291.9 s and 267.0 s. Never more than one worker |
+| Graph retrieval service (P10-LATE-01, 2026-11-28) | ECS CPU target tracking at 60 %, 1 to 2 tasks; p95 latency alarm at 5 s ([`course.tfvars`](../infra/terraform/envs/course/course.tfvars)) [DESIGN] | not deployed; no live scaling evidence |
 | API service | ALB requests per target, 60 per minute; 1 to 3 tasks | **D**: 1, 3, 5 and 10 clients, 154 of 154 queries, 0 errors. **It never scaled out**; the cause is not verified. Throughput flattened at 0.31 queries/s while p50 rose from 13.8 s (5 clients) to 31.0 s (10 clients) |
 | DynamoDB | On demand | D: 0 write throttles. B4: 975,287 items written |
 | Neptune | Fixed instance; changed by hand | B4 **FAILED** on `db.t4g.medium` (one nodes load recorded `OUT_OF_MEMORY_ERROR`). Loaded later, outside the experiment, after the class (`db.r6g.large`) and LOW parallelism changed together; the fix cannot be attributed to either |
@@ -244,7 +247,7 @@ Sources: [experiments.md](experiments.md) sections 2 and 3, which link each raw 
 
 ## 8. Known limits
 
-- One service hosts every runtime agent; its job queue is in-process, so queued work on a lost task depends on the stored job record.
+- On AWS one service hosted every runtime agent; its job queue is in-process, so queued work on a lost task depends on the stored job record. Since P10-LATE-01 (2026-11-28, not deployed) the graph routes have their own service, but in role `graph` the process still builds the query workflow, the job store and the model clients ([service report](agent-runs/phase-10/agent-reports/P10-LATE-01a-service-engineer.md), RISKS), and it shares the runtime task role.
 - `AFFILIATED_WITH` holds 0 edges in A and B, so institution questions cannot be answered from that graph. 30.28 % of works in the local 10k graph have no author ([evaluation.md](evaluation.md) section 3).
 - No title-lookup operation exists: all 10 text-style questions abstained ([experiments.md](experiments.md) section 2.6).
 - The full list of data, scale and cost limits is in [experiments.md](experiments.md) section 6; the interpretation is in [evaluation.md](evaluation.md).

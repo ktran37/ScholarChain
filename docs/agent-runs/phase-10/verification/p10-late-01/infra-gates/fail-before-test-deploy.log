@@ -1,0 +1,38 @@
+ok - dry run: record committed after the plan (HEAD = source + record commit) is accepted; full plan shown; no AWS call, no apply
+ok - terraform init uses -lockfile=readonly (P12-R1-13)
+ok - bootstrap plan (ECR repositories only): applied without an image, a revision check or a smoke test
+ok - --push-image with the bootstrap plan: refused (--push-image goes with the full plan)
+ok - full plan before the bootstrap apply: refused (apply the bootstrap plan first (plan.sh --bootstrap))
+ok - full plan, image not in ECR, no --push-image: refused (is not in ECR; nothing was applied (pass --push-image))
+ok - full plan, only the services image in ECR, no --push-image: refused (batch image scholarchain-course/batch:cc508696344313fe9a033504ccfd3562ef2018fc is not in ECR; nothing was applied (pass --push-image))
+ok - a full plan is never applied before both of its images exist
+FAIL: expected 'service services: deployed revision cc508696344313fe9a033504ccfd3562ef2018fc (arn:aws:ecs:us-east-1:111122223333:task-definition/scholarchain-course-services:7)' in exec.out: ::ok:: image scholarchain-course/services:cc508696344313fe9a033504ccfd3562ef2018fc digest sha256:2c21318ccb4b4bd37919011e4483d7e435add1a539c86ce6146c6eb3471930b7
+::ok:: batch image scholarchain-course/batch:cc508696344313fe9a033504ccfd3562ef2018fc digest sha256:2c21318ccb4b4bd37919011e4483d7e435add1a539c86ce6146c6eb3471930b7
+::step:: terraform apply (the reviewed plan file)
+Apply complete! (fake: nothing was changed anywhere)
+::ok:: applied (full plan)
+::step:: verify the deployed revision
+::ok:: deployed revision cc508696344313fe9a033504ccfd3562ef2018fc (arn:aws:ecs:us-east-1:111122223333:task-definition/scholarchain-course-services:7)
+::step:: smoke test
+::step:: check inputs
+::ok:: target course; base URL https://d1234abcd.cloudfront.net; report /private/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/tmp.zczZOdpAmR/repo/target/smoke/course-20261129T015618Z
+::step:: read the API token from Secrets Manager (api-token secret; the value is never shown)
+::ok:: API token read into a mode-600 header file
+::step:: HTTP is redirected to HTTPS
+::ok:: http redirect 301
+::step:: GET /healthz
+::ok:: healthz UP
+::step:: GET /readyz
+[{"name":"graph","ok":true,"required":true}]
+::ok:: readyz READY
+::step:: POST /v1/query (bounded, synchronous, Idempotency-Key)
+::note:: query: {"question":"Who are the most collaborative researchers in distributed systems?","constraints":{"yearFrom":2015,"yearTo":2026,"topics":["distributed systems"]},"retrieval":{"graphLimit":10,"vectorLimit":5,"maxPathDepth":2}}
+::ok:: query qry-17633000000001a2b3c4d5e6f7a8b; first evidence ev-coauthor-edge-0123456789abcdef0123456789abcdef
+::step:: GET /v1/evidence/{evidenceId}
+::ok:: evidence ev-coauthor-edge-0123456789abcdef0123456789abcdef fetched
+::step:: Idempotency-Key replay
+::ok:: replay returned qry-17633000000001a2b3c4d5e6f7a8b with Idempotency-Replayed: true
+::step:: expected error path: POST /v1/query without a token
+::ok:: 401 UNAUTHENTICATED
+::ok:: smoke test passed against https://d1234abcd.cloudfront.net (responses in /private/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/tmp.zczZOdpAmR/repo/target/smoke/course-20261129T015618Z)
+::ok:: deployment record /private/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/tmp.zczZOdpAmR/report/deployment.json

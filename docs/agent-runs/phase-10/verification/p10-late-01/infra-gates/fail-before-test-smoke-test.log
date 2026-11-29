@@ -1,0 +1,23 @@
+ok - request contract read from QueryCommand.scala: output requires ["includeEvidence","includeScores","includeUncertainty"]
+ok - all smoke steps pass against a service that enforces QueryCommand's contract
+FAIL: expected 'graph node orcid:0000-0002-1825-0097 (Researcher) fetched' in smoke.out: ::step:: check inputs
+::ok:: target course; base URL https://d1234abcd.cloudfront.net; report /private/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/tmp.ivzUvCoEeK/report
+::step:: read the API token from Secrets Manager (api-token secret; the value is never shown)
+::ok:: API token read into a mode-600 header file
+::step:: HTTP is redirected to HTTPS
+::ok:: http redirect 301
+::step:: GET /healthz
+::ok:: healthz UP
+::step:: GET /readyz
+[{"name":"graph","ok":true,"required":true}]
+::ok:: readyz READY
+::step:: POST /v1/query (bounded, synchronous, Idempotency-Key)
+::note:: query: {"question":"Who are the most collaborative researchers in distributed systems?","constraints":{"yearFrom":2015,"yearTo":2026,"topics":["distributed systems"]},"retrieval":{"graphLimit":10,"vectorLimit":5,"maxPathDepth":2}}
+::ok:: query qry-17633000000001a2b3c4d5e6f7a8b; first evidence ev-coauthor-edge-0123456789abcdef0123456789abcdef
+::step:: GET /v1/evidence/{evidenceId}
+::ok:: evidence ev-coauthor-edge-0123456789abcdef0123456789abcdef fetched
+::step:: Idempotency-Key replay
+::ok:: replay returned qry-17633000000001a2b3c4d5e6f7a8b with Idempotency-Replayed: true
+::step:: expected error path: POST /v1/query without a token
+::ok:: 401 UNAUTHENTICATED
+::ok:: smoke test passed against https://d1234abcd.cloudfront.net (responses in /private/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/tmp.ivzUvCoEeK/report)

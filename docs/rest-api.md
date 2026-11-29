@@ -183,6 +183,22 @@ bearer token. Only `/healthz` and `/readyz` are open.
 `GET /v1/queries/{queryId}/evidence` is not in the README route list ([prompt] "Required services"). The service
 adds it so that a client can fetch the evidence bundle of a finished query ([r03] item 1).
 
+**Service role (late fix P10-LATE-01a, 2026-11-28, after this document's passes).** `SCHOLARCHAIN_SERVICES_ROLE`
+picks which routes one process serves, so one image can run as an API service and a graph service ([routes]
+`ServiceRole`, `Routes.forRole`; [p10late01a]). `all` (unset or empty) serves the table above, unchanged
+(`forRole(all)` equals `Routes.all`). `api` serves the table minus the two `/v1/graph/nodes` routes. `graph` serves
+`graph.node.v1`, `graph.neighbors.v1`, `healthz`, `readyz` and `metrics` only. A route the role does not serve is
+removed from the router, so it answers exactly like an unknown route: 404 `ROUTE_NOT_FOUND`, no `Allow` header,
+log `route: unmatched`, before any token check; a known path with another method is 404 too in a role that does
+not serve it, not 405 (`ServiceRoleSpec`, `ServiceRoleWireSpec`, local mode; [p10late01a]). Deployed, Terraform runs the API task with
+`api` and a second ECS service, `graph`, with `graph`; an ALB listener rule (priority 10) forwards `/v1/graph/*` to
+the graph target group and every other path stays on the API ([tf-runtime]; [p10late01b]). That deployment shape
+is defined in Terraform and tested offline only; it has not been deployed. The deployed composition path is covered
+by `ServiceRoleDeployedSpec` ([roledeployedspec]): it composes through `DeployedComposition.compose` with
+`Access.Stub` for `api`, `graph` and `all`, and through `Startup.compose` in deployed mode, with local stubs and no
+AWS call. It was added in round 3 and closed code review condition C1 ([p10late01a] "Round 3"; [p10late01rev]
+"Round 2 re-review").
+
 **`HEAD` of the probes (repair 03, review round 3 R3-1).** The table has 11 `GET` and `POST` routes and no `HEAD`
 route. Since repair 03 the router also answers `HEAD /healthz` and `HEAD /readyz` with the `GET` handler, because
 the composition passes `Routes.HeadAsGet` = `{healthz, readyz}` to it ([routes] `HeadAsGet`; [router] `answers`;
@@ -237,7 +253,8 @@ Sources: [host], [router], [paths], [httptypes].
   closed without being read or answered ([host] `probeOnly`; `HardeningSpec` "finding 1: the probe listener
   answers while every front thread of the main port is stalled; it serves nothing else" and "finding 1: startup
   reads an optional probe port"; R2-M03). `Main` logs the bound probe port in its `started` line (`"probePort"`,
-  null when unset). Repair 03 (review round 3 R3-2, code part) added three things ([main] `Startup.probeListener`,
+  null when unset). Since P10-LATE-01a (2026-11-28) the `started` line also carries `"role"`; its keys are exactly
+  `event`, `port`, `probePort` and `role` ([main] `Startup.startedLine`; `ServiceRoleSpec` test 5; [p10late01a]). Repair 03 (review round 3 R3-2, code part) added three things ([main] `Startup.probeListener`,
   `Startup.serve`; [host] `BindRefused`; [comp] `bind`):
   - **Probe bind host.** `SCHOLARCHAIN_SERVICES_PROBE_HOST` (optional) is the probe listener's bind address. Unset
     or empty, the listener binds the main host. It is read only together with a probe port: set without
@@ -363,9 +380,12 @@ closed"). Any other value is refused.
 | Port | `SCHOLARCHAIN_SERVICES_PORT`, default 8080 (0..65535); host `SCHOLARCHAIN_SERVICES_HOST` | same |
 | Probe port (repair 02; repair 03) | `SCHOLARCHAIN_SERVICES_PROBE_PORT`, optional, 0..65535, no default; another value refuses startup, and so does a value equal to the main port other than 0 (section 3) | same |
 | Probe bind host (repair 03) | `SCHOLARCHAIN_SERVICES_PROBE_HOST`, optional; default the main host; read only with a probe port | same |
+| Service role (P10-LATE-01a, 2026-11-28) | `SCHOLARCHAIN_SERVICES_ROLE`: `all` (default, also when empty), `api` or `graph`, case-sensitive and not trimmed; any other value refuses startup with "SCHOLARCHAIN_SERVICES_ROLE must be all, api or graph" (section 2) | same; Terraform sets `api` on the API task and `graph` on the graph task |
 
 On a refused startup, `Main` logs `{"event":"startup_refused","reason":...}` and exits with status 2 ([main]
-`Main.main`, `refuse`). Since repair 03 this also covers a listener that cannot be bound ("the probe listener could
+`Main.main`, `refuse`). Since P10-LATE-01a, `Startup.compose` checks the mode first, then the role, then
+configuration, token, bind and probe; an unknown role is refused before configuration, token and bind, and the
+reason carries no value ([main] `Startup.role`, `Startup.RoleRefusal`; [p10late01a]). Since repair 03 this also covers a listener that cannot be bound ("the probe listener could
 not be bound", "the main listener could not be bound") and equal probe and main ports (section 3). **No run of
 `Main` is recorded** in Phase 10. Every test composes the service through `ServiceComposition` or `Startup`
 directly (section 18).
@@ -3900,6 +3920,11 @@ composition against stubs on 127.0.0.1 only; nothing has been called live.
 [paths]: ../modules/services/src/main/scala/org/scholarchain/services/http/Paths.scala
 [auth]: ../modules/services/src/main/scala/org/scholarchain/services/auth/Auth.scala
 [main]: ../modules/services/src/main/scala/org/scholarchain/services/Main.scala
+[p10late01a]: agent-runs/phase-10/agent-reports/P10-LATE-01a-service-engineer.md
+[p10late01b]: agent-runs/phase-10/agent-reports/P10-LATE-01b-infra-engineer.md
+[p10late01rev]: agent-runs/phase-10/reviews/P10-LATE-01-code-reviewer.md
+[roledeployedspec]: ../modules/services/src/test/scala/org/scholarchain/services/ServiceRoleDeployedSpec.scala
+[tf-runtime]: ../infra/terraform/modules/runtime/main.tf
 [comp]: ../modules/services/src/main/scala/org/scholarchain/services/ServiceComposition.scala
 [settings]: ../modules/services/src/main/scala/org/scholarchain/services/app/ServiceSettings.scala
 [cmd]: ../modules/services/src/main/scala/org/scholarchain/services/app/QueryCommand.scala

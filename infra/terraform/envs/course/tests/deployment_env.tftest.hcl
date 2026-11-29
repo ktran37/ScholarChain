@@ -46,6 +46,10 @@ mock_provider "aws" {
   mock_resource "aws_lb_target_group" {
     defaults = { arn = "arn:aws:elasticloadbalancing:us-east-1:111122223333:targetgroup/mock/0123456789abcdef", arn_suffix = "targetgroup/mock/0123456789abcdef" }
   }
+  # P10-LATE-01b: the graph listener rule validates its listener_arn.
+  mock_resource "aws_lb_listener" {
+    defaults = { arn = "arn:aws:elasticloadbalancing:us-east-1:111122223333:listener/app/mock/0123456789abcdef/0123456789abcdef" }
+  }
   mock_resource "aws_appautoscaling_policy" {
     defaults = { arn = "arn:aws:autoscaling:us-east-1:111122223333:scalingPolicy:mock-policy-id:resource/ecs/service/scholarchain-course/mock:policyName/mock" }
   }
@@ -112,6 +116,13 @@ run "deployed_task_environments" {
         SCHOLARCHAIN_SECRETS_ANTHROPIC_API_KEY_SECRET_ID = "arn:aws:secretsmanager:us-east-1:111122223333:secret:scholarchain-course/anthropic-BBBBBB"
         SCHOLARCHAIN_SECRETS_VOYAGE_API_KEY_SECRET_ID    = "arn:aws:secretsmanager:us-east-1:111122223333:secret:scholarchain-course/voyage-CCCCCC"
       }
+      graph = {
+        SCHOLARCHAIN_MODELS_LLM_PROVIDER                 = "anthropic"
+        SCHOLARCHAIN_MODELS_EMBEDDING_PROVIDER           = "voyage"
+        SCHOLARCHAIN_SECRETS_API_TOKEN_SECRET_ID         = "arn:aws:secretsmanager:us-east-1:111122223333:secret:scholarchain-course/api-token-AAAAAA"
+        SCHOLARCHAIN_SECRETS_ANTHROPIC_API_KEY_SECRET_ID = "arn:aws:secretsmanager:us-east-1:111122223333:secret:scholarchain-course/anthropic-BBBBBB"
+        SCHOLARCHAIN_SECRETS_VOYAGE_API_KEY_SECRET_ID    = "arn:aws:secretsmanager:us-east-1:111122223333:secret:scholarchain-course/voyage-CCCCCC"
+      }
       loader = {
         SCHOLARCHAIN_MODELS_EMBEDDING_PROVIDER        = "voyage"
         SCHOLARCHAIN_SECRETS_VOYAGE_API_KEY_SECRET_ID = "arn:aws:secretsmanager:us-east-1:111122223333:secret:scholarchain-course/voyage-CCCCCC"
@@ -163,7 +174,7 @@ run "deployed_task_environments" {
         !startswith(k, "SCHOLARCHAIN_AWS_ENDPOINTS_") && !endswith(k, "_BASE_URL") &&
         !contains(["SCHOLARCHAIN_SECRETS_MODEL_ENDPOINT_SECRET_ID", "EMBEDDING_QUEUE_URL", "EMBEDDING_DLQ_URL"], k) &&
         !can(regex("(?i)(localhost|127\\.0\\.0\\.1)", v))
-    ])]) && length(module.runtime.task_environments) == 4
+    ])]) && length(module.runtime.task_environments) == 5
     error_message = "P13B-R2-01 item 7: a deployment sets an endpoint override, a base URL, a localhost URL, an old queue name or modelEndpointSecretId."
   }
 
@@ -175,7 +186,7 @@ run "deployed_task_environments" {
       alltrue([for k, v in env :
         !can(regex("(?i)^AWS_ENDPOINT_URL($|_)", k)) && !contains(["JAVA_OPTS", "JDK_JAVA_OPTIONS"], upper(k)) && !can(regex("-Daws\\.", v))
       ])]) && alltrue([for t, env in merge(module.runtime.task_environments, { worker = module.embedding_worker.worker_environment }) :
-      t == "services" ? env["JAVA_TOOL_OPTIONS"] == "-Djava.io.tmpdir=/tmp" : !contains(keys(env), "JAVA_TOOL_OPTIONS")
+      contains(["services", "graph"], t) ? env["JAVA_TOOL_OPTIONS"] == "-Djava.io.tmpdir=/tmp" : !contains(keys(env), "JAVA_TOOL_OPTIONS")
     ])
     error_message = "P13B-R3-05: a deployed task sets AWS_ENDPOINT_URL*, JAVA_OPTS, JDK_JAVA_OPTIONS, a -Daws.* property, or a JAVA_TOOL_OPTIONS other than the API task's own."
   }
@@ -193,7 +204,7 @@ run "deployed_task_environments" {
   # P13B-R5-01 (a gate decision): the deployed model limits, on the language-model tasks only.
   assert {
     condition = alltrue([for t, env in merge(module.runtime.task_environments, { worker = module.embedding_worker.worker_environment }) :
-      contains(["services", "entity-resolution"], t) ?
+      contains(["services", "graph", "entity-resolution"], t) ?
       (lookup(env, "SCHOLARCHAIN_MODELS_MAX_OUTPUT_TOKENS", "") == "16000" && lookup(env, "SCHOLARCHAIN_MODELS_REQUEST_TIMEOUT_MS", "") == "120000") :
       (!contains(keys(env), "SCHOLARCHAIN_MODELS_MAX_OUTPUT_TOKENS") && !contains(keys(env), "SCHOLARCHAIN_MODELS_REQUEST_TIMEOUT_MS"))
     ])
@@ -209,7 +220,7 @@ run "deployed_task_environments" {
       lookup(env, "SCHOLARCHAIN_MODELS_EMBEDDING_PROVIDER", "local") == "voyage" ?
       (lookup(env, "SCHOLARCHAIN_MODELS_EMBEDDING_MODEL", "") == "voyage-4-lite" && contains(keys(env), "SCHOLARCHAIN_SECRETS_VOYAGE_API_KEY_SECRET_ID")) :
       (lookup(env, "SCHOLARCHAIN_MODELS_EMBEDDING_MODEL", "") == "local.scholarchain-feature-hash-v1" && !contains(keys(env), "SCHOLARCHAIN_SECRETS_VOYAGE_API_KEY_SECRET_ID"))
-    ]) && length(merge(module.runtime.task_environments, { worker = module.embedding_worker.worker_environment })) == 5
+    ]) && length(merge(module.runtime.task_environments, { worker = module.embedding_worker.worker_environment })) == 6
     error_message = "P15-WO-21a: a task's embedding model does not match its embedding provider (voyage: voyage-4-lite and the Voyage key ID; local: local.scholarchain-feature-hash-v1 and no Voyage key ID)."
   }
   assert {
@@ -239,6 +250,29 @@ run "deployed_task_environments" {
       "/scholarchain-course/services", "/scholarchain-course/loader", "/scholarchain-course/embedding-worker",
     ])
     error_message = "P13B-B7-FOLLOW-02: the vector-call widget must query the services, loader and embedding-worker log groups."
+  }
+
+  # P10-LATE-01b: the deployed role switch (services api, graph graph; no other task), the graph
+  # service's outputs (the deployment role's read-back of both services: modules/identity tests).
+  assert {
+    condition = alltrue([for t, env in merge(module.runtime.task_environments, { worker = module.embedding_worker.worker_environment }) :
+      t == "services" ? env["SCHOLARCHAIN_SERVICES_ROLE"] == "api" : (t == "graph" ? env["SCHOLARCHAIN_SERVICES_ROLE"] == "graph" : !contains(keys(env), "SCHOLARCHAIN_SERVICES_ROLE"))
+    ])
+    error_message = "P10-LATE-01b: SCHOLARCHAIN_SERVICES_ROLE is api on the services task, graph on the graph task, and absent elsewhere."
+  }
+  assert {
+    condition = (
+      { for k, v in module.runtime.task_environments["graph"] : k => v if k != "SCHOLARCHAIN_SERVICES_ROLE" } ==
+      { for k, v in module.runtime.task_environments["services"] : k => v if k != "SCHOLARCHAIN_SERVICES_ROLE" }
+    )
+    error_message = "P10-LATE-01b: the deployed graph environment equals the services environment except the role switch."
+  }
+  assert {
+    condition = (
+      output.graph_service_name == "graph" && output.graph_task_family == "scholarchain-course-graph" &&
+      output.graph_latency_alarm_name == "scholarchain-course-graph-latency-p95" && output.ecs_service_name == "services"
+    )
+    error_message = "P10-LATE-01b: the graph service, task family and latency alarm outputs."
   }
 
   # P13B-B7-FOLLOW-02 (P13B-R3-04 c): the worker's task definition carries the bounded BatchMain

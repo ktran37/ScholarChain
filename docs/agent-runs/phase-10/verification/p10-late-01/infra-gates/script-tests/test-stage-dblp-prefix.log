@@ -1,0 +1,34 @@
+ok - dry run: no AWS call; prints the object, the sha256 (9d2cb18c9955...), the byte count and the record lines
+ok - dry run with a matching record: the record is checked locally, no AWS call
+ok - unknown env: refused (unknown environment 'dev')
+ok - object of another release: refused (--object must match)
+ok - object with a path: refused (--object must match)
+ok - symlinked file: refused (--file must not be a symlink)
+ok - empty file: refused (--file is empty)
+ok - record sha256 differs: refused (record sha256 differs from the local file's 9d2cb18c9955b61deb582d4bbadb6ff476bec9a9079bf3a25304220ea390e7f7)
+ok - record object differs: refused (record object differs from --object)
+ok - execute without a record: refused (--approval-record is required)
+ok - execute without the bucket: refused (unset environment variable: SC_ARTIFACT_BUCKET)
+ok - record modified after the commit: refused (approval record differs from HEAD)
+ok - every refusal above came before any AWS call
+ok - execute: head (404), ONE create-only put-object with --if-none-match * and the SHA-256 S3 checks, head again; stage-record.json holds the provenance
+ok - R3: a rerun over an identical object writes nothing and records already-present, writtenByThisInvocation false, 0 objects written by this invocation, writer unknown
+ok - own put timed out after S3 stored it: refused (timed out after 1800 s (exit 124); not retried; a single PUT stores nothing unless it completes, but S3 may have completed it after the timeout)
+ok - R3: after an own put that timed out once S3 had stored the object, the rerun records already-present (written by this invocation: no; writer: unknown), not a write it did not make
+ok - existing object, other content: refused (already exists with another content, size or no SHA-256 checksum; it is never overwritten)
+ok - denied head: refused (failed (not a 404: denied, throttled or timed out); nothing written)
+ok - conditional write refused: refused (was refused with 412 PreconditionFailed: the key exists and does not hold this file)
+ok - stored checksum differs: refused (was written but its stored SHA-256 or size does not match the local file)
+ok - refused: an existing object with other content, a denied head, a refused conditional write (not retried), and a read-back that does not match
+ok - the put runs once with AWS_MAX_ATTEMPTS=1 under a 1800 s timeout (KILL 30 s later); the heads keep 120 s
+ok - a 412 is compared with a head-object first: the same sha256 and size is reported as already present (not a failure)
+ok - composite checksum: refused (has a composite (multipart) SHA-256 checksum 'ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0=-3', which cannot be compared)
+ok - malformed checksum 'nSyxjJlVth3rWC1Luttv9Ha+yakHm/OiUwQiDqOQ5/c': refused (already exists with another content, size or no SHA-256 checksum; it is never overwritten)
+ok - malformed checksum 'nSyxjJlVth3rWC1Luttv9Ha+yakHm/OiUwQiDqOQ5/c==': refused (already exists with another content, size or no SHA-256 checksum; it is never overwritten)
+ok - malformed checksum 'nSyxjJlVth3rWC1Luttv!Ha+yakHm/OiUwQiDqOQ5/c=': refused (already exists with another content, size or no SHA-256 checksum; it is never overwritten)
+ok - malformed checksum 'nSyxjJlVth3rWC1Luttv9Ha+yakHm/OiUwQiDqOQ5/c=-x': refused (already exists with another content, size or no SHA-256 checksum; it is never overwritten)
+ok - R4: malformed non-composite checksums (no padding, extra padding, a non-base64 character, a non-numeric suffix; each a corruption of this file's value) are refused, never decoded, nothing written
+ok - a file one byte above 64 MiB: refused (--file has 67108865 bytes, above the bound 67108864 (64 MiB))
+ok - a composite checksum is refused with a clear message; the 64 MiB bound accepts 67108864 bytes and refuses 67108865, before any AWS call
+ok - the object rule and the DBLP release equal run-bounded-pipeline.sh's (--dblp-object, --sv dblp=)
+PASS: 33 checks (scripts/stage-dblp-prefix.sh; offline, fake aws only)

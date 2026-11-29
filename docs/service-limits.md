@@ -172,6 +172,8 @@ EMR 7.12.0 bundles Spark 3.5.6 on Scala 2.12.18. The Spark step brings its own S
 | CloudFront VPC origins | 25 per account; not in `use1-az3` | [quotas][cf-q], [VPC origins][cf-vpc] | 1, [runtime/main.tf:689][tf-run] | count: yes, config; AZ IDs not verified |
 | CloudFront origin timeout | 1 to 120 s | [quotas][cf-q] | 30 s, [runtime/main.tf:723][tf-run]; API deadline 15 s, below 30 s by [variables.tf:311][vars] | yes, Terraform |
 
+**Late fix P10-LATE-01 (2026-11-28, not deployed).** The table above is of the two-service shape that ran on AWS, and its line citations are to `runtime/main.tf` and `course.tfvars` as committed at `0571b51`; the uncommitted late fix moves some of those lines. It adds a third ECS service, `graph`, with its own target group and an ALB listener rule for `/v1/graph/*` ([runtime/main.tf][tf-run], resources `aws_ecs_service.graph`, `aws_lb_target_group.graph`, `aws_lb_listener_rule.graph`). Course values: 0.25 vCPU and 1 GB ARM64 per task (inside the 0.25 vCPU row of task sizes), 1 to 2 tasks, at most 3 by variable check ([course.tfvars][tfvars]; [infra report][p10l01b]). So the Fargate figures of finding 2 rise by up to 0.5 vCPU at two graph tasks (derived: 7.5 if everything runs at once); a rolling deployment of the graph service was not counted. Tasks per service and ALB targets per group stay far below their quotas. None of this was planned against the account or applied.
+
 Project limit, not AWS: the API refuses a request body above 64 KiB by default (1 KiB to 1 MiB configurable, [ServiceSettings.scala:121, 188][ss], code).
 
 ### 4.8 Secrets Manager and KMS
@@ -214,7 +216,7 @@ Every value in section 4 is a documented default. An account can have a lower or
 | Read before a redeploy | Why | Needed |
 |---|---|---|
 | Applied EC2 Running On-Demand Standard vCPU quota | default 5 is below EMR's need (finding 1) | at least 8 for fixed mode, 12 for managed mode |
-| Applied Fargate On-Demand vCPU quota | default 6; nothing caps the total (finding 2) | at least 5.75 with one batch task at a time; 7.0 if everything runs at once |
+| Applied Fargate On-Demand vCPU quota | default 6; nothing caps the total (finding 2) | at least 5.75 with one batch task at a time; 7.0 if everything runs at once (two-service shape; the graph service of P10-LATE-01 adds up to 0.5, section 4.7) |
 | AZ IDs behind `us-east-1a` and `us-east-1b` | `use1-az3` is excluded twice (finding 4) | neither zone is `use1-az3` |
 | Neptune instance class for the planned data size | B's loads FAILED on db.t4g.medium; one nodes load recorded `OUT_OF_MEMORY_ERROR` (finding 6) | A's scale fitted db.t4g.medium; B's loaded after the class (db.r6g.large) and LOW parallelism changed together, so the fix cannot be attributed to either |
 | VPCs already in us-east-1 | default 5 | room for one more |
@@ -301,6 +303,7 @@ Also noted:
 [tf-net]: ../infra/terraform/modules/network/main.tf
 [tf-obs]: ../infra/terraform/modules/observability/main.tf
 [tf-run]: ../infra/terraform/modules/runtime/main.tf
+[p10l01b]: agent-runs/phase-10/agent-reports/P10-LATE-01b-infra-engineer.md
 [tf-vec]: ../infra/terraform/modules/vectors/main.tf
 [tf-wf]: ../infra/terraform/modules/workflow/main.tf
 [rbp]: ../scripts/run-bounded-pipeline.sh

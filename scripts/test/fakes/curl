@@ -13,6 +13,10 @@
 #                              by scripts/test/query-contract.sh); Idempotency-Key replay of the
 #                              same body: 200 + Idempotency-Replayed: true; other body: 409
 #   GET /v1/evidence/{id}      200 for an evidence ID of the answer, 404 otherwise
+#   GET /v1/graph/nodes/{id}   (P10-LATE-01b, the graph service) 200 Researcher node for a researcher
+#                              ID of the answer, 404 otherwise; overrides graph-route-missing (file:
+#                              404 ROUTE_NOT_FOUND, a misrouted request) and graph-node.json (the 200
+#                              body); each raw path segment is appended to graph-node-paths
 # Overrides: $FAKE_DIR/answer.json (the 200 answer), unauth-body.json, no-replay-header (file),
 # echo-auth (file: the query answers 400 with the request's Authorization header in the body and
 # in a response header, to test redaction).
@@ -94,7 +98,7 @@ authorized() { [[ "$(header Authorization || true)" == "Bearer ${FAKE_TOKEN:?FAK
 default_answer() {
   jq -nc '{queryId: "qry-17633000000001a2b3c4d5e6f7a8b",
     mode: "synchronous",
-    answer: {summary: "fake", researchers: []},
+    answer: {summary: "fake", researchers: [{researcherId: "orcid:0000-0002-1825-0097", displayName: "Fake Researcher"}]},
     claims: [{claimId: "claim-1", text: "fake claim", verificationStatus: "VERIFIED",
               evidenceIds: ["ev-coauthor-edge-0123456789abcdef0123456789abcdef"], provenance: {}}],
     links: {evidence: "/v1/queries/qry-17633000000001a2b3c4d5e6f7a8b/evidence", explain: "/v1/explain/qry-17633000000001a2b3c4d5e6f7a8b"},
@@ -212,6 +216,24 @@ case "${method} ${path}" in
       respond 200 "$(jq -nc --arg id "$id" '{evidenceId: $id, kind: "coauthor-edge"}')"
     fi
     respond 404 "$(error_body EVIDENCE_NOT_FOUND "no such evidence" false)"
+    ;;
+  "GET /v1/graph/nodes/"*/neighbors) respond 404 "$(error_body ROUTE_NOT_FOUND "no such route (fake: neighbors not played)" false)" ;;
+  "GET /v1/graph/nodes/"*)
+    # P10-LATE-01b: the graph retrieval service. $FAKE_DIR/graph-route-missing plays a misrouted
+    # request (the API service, role api, which does not serve /v1/graph/...): 404 ROUTE_NOT_FOUND.
+    # $FAKE_DIR/graph-node.json overrides the 200 body. Otherwise 200 for a researcher ID of the
+    # answer (the path segment percent-decoded, http/Paths.scala), 404 NODE_NOT_FOUND for others.
+    [[ ! -f "${FAKE_DIR}/graph-route-missing" ]] || respond 404 "$(error_body ROUTE_NOT_FOUND "no such route" false)"
+    authorized || respond 401 "$(error_body UNAUTHENTICATED "a valid bearer token is required" false)" 'www-authenticate: Bearer realm="scholarchain"'
+    raw="${path#/v1/graph/nodes/}"
+    printf '%s\n' "$raw" >>"${FAKE_DIR}/graph-node-paths"
+    id="$(printf '%s' "$raw" | perl -pe 's/%([0-9A-Fa-f]{2})/chr(hex($1))/ge')"
+    if [[ -f "${FAKE_DIR}/graph-node.json" ]]; then respond 200 "$(cat "${FAKE_DIR}/graph-node.json")"; fi
+    if answer | jq -e --arg id "$id" '[.answer.researchers[]?.researcherId] | index($id) != null' >/dev/null; then
+      respond 200 "$(jq -nc --arg id "$id" --arg raw "$raw" '{nodeId: $id, label: "Researcher", properties: {displayName: "Fake Researcher"},
+        runId: "spark-run-fake", links: {neighbors: ("/v1/graph/nodes/" + $raw + "/neighbors")}}')"
+    fi
+    respond 404 "$(error_body NODE_NOT_FOUND "no such node" false)"
     ;;
   *) respond 404 "$(error_body ROUTE_NOT_FOUND "no such route" false)" ;;
 esac

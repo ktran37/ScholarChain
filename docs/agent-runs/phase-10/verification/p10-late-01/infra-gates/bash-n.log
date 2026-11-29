@@ -1,0 +1,10 @@
+bash -n ok scripts/deploy.sh
+bash -n ok scripts/rollback.sh
+bash -n ok scripts/smoke-test.sh
+bash -n ok scripts/test/lib.sh
+bash -n ok scripts/test/test-deploy.sh
+bash -n ok scripts/test/test-rollback.sh
+bash -n ok scripts/test/test-smoke-test.sh
+bash -n ok scripts/test/fakes/aws
+bash -n ok scripts/test/fakes/curl
+bash -n: 50 files, 0 failed

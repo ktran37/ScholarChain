@@ -1,0 +1,65 @@
+tests/offline.tftest.hcl... in progress
+  run "vpc_origin_internal_alb"... pass
+  run "public_alb_fallback"... pass
+  run "api_scaling"... pass
+  run "api_scaling_bounds_follow_variables"... pass
+  run "ecr_lifecycle"... pass
+  run "task_model_env"... pass
+  run "task_embedding_model_matches_provider"... pass
+  run "task_embedding_model_without_common_model"... pass
+  run "provider_switch_in_common_env_refused"... pass
+  run "model_endpoint_secret_in_common_env_refused"... pass
+  run "endpoint_override_refused"... pass
+  run "base_url_refused"... pass
+  run "localhost_url_refused"... pass
+  run "aws_endpoint_url_refused"... pass
+  run "aws_endpoint_url_service_refused"... pass
+  run "java_tool_options_refused"... pass
+  run "java_opts_refused"... pass
+  run "jdk_java_options_refused"... pass
+  run "lower_case_endpoint_name_refused"... pass
+  run "task_model_env_output"... pass
+  run "task_environment"... pass
+  run "loader_get_index"... pass
+  run "task_model_limits"... pass
+  run "task_model_limits_win_over_common_env"... pass
+  run "task_role_s3_writes"... pass
+  run "evidence_lookup_grant"... pass
+  run "batch_task_sizes"... pass
+  run "log_group_names_output"... pass
+  run "graph_service"... fail
+
+Error: Test assertion failed
+
+  on tests/offline.tftest.hcl line 693, in run "graph_service":
+ 693:     condition = (
+ 694:       aws_ecs_task_definition.graph.task_role_arn == aws_iam_role.task["runtime"].arn &&
+ 695:       aws_ecs_task_definition.graph.task_role_arn == "arn:aws:iam::111122223333:role/scholarchain-course-runtime-task" &&
+ 696:       aws_ecs_task_definition.graph.task_role_arn == aws_ecs_task_definition.services.task_role_arn &&
+ 697:       aws_ecs_task_definition.graph.execution_role_arn == aws_ecs_task_definition.services.execution_role_arn &&
+ 698:       jsondecode(aws_ecs_task_definition.graph.container_definitions)[0].image == jsondecode(aws_ecs_task_definition.services.container_definitions)[0].image &&
+ 699:       endswith(jsondecode(aws_ecs_task_definition.graph.container_definitions)[0].image, ":0123456789abcdef0123456789abcdef01234567") &&
+ 700:       aws_ecs_task_definition.graph.family == "scholarchain-course-graph" &&
+ 701:       jsondecode(aws_ecs_task_definition.graph.container_definitions)[0].name == "graph" &&
+ 702:       jsondecode(aws_ecs_task_definition.graph.container_definitions)[0].logConfiguration.options["awslogs-stream-prefix"] == "graph" &&
+ 703:       jsondecode(aws_ecs_task_definition.graph.container_definitions)[0].logConfiguration.options["awslogs-group"] == "/scholarchain-course/services"
+ 704:     )
+    ├────────────────
+    │ aws_ecs_task_definition.graph.container_definitions is "[{\"environment\":[{\"name\":\"JAVA_TOOL_OPTIONS\",\"value\":\"-Djava.io.tmpdir=/tmp\"},{\"name\":\"SCHOLARCHAIN_MODELS_EMBEDDING_PROVIDER\",\"value\":\"voyage\"},{\"name\":\"SCHOLARCHAIN_MODELS_LLM_PROVIDER\",\"value\":\"anthropic\"},{\"name\":\"SCHOLARCHAIN_MODELS_MAX_OUTPUT_TOKENS\",\"value\":\"16000\"},{\"name\":\"SCHOLARCHAIN_MODELS_REQUEST_TIMEOUT_MS\",\"value\":\"120000\"},{\"name\":\"SCHOLARCHAIN_OPERATIONS_MAX_CONCURRENT_LLM_CALLS\",\"value\":\"4\"},{\"name\":\"SCHOLARCHAIN_SECRETS_ANTHROPIC_API_KEY_SECRET_ID\",\"value\":\"arn:aws:secretsmanager:us-east-1:111122223333:secret:b\"},{\"name\":\"SCHOLARCHAIN_SECRETS_API_TOKEN_SECRET_ID\",\"value\":\"arn:aws:secretsmanager:us-east-1:111122223333:secret:a\"},{\"name\":\"SCHOLARCHAIN_SECRETS_VOYAGE_API_KEY_SECRET_ID\",\"value\":\"arn:aws:secretsmanager:us-east-1:111122223333:secret:c\"},{\"name\":\"SCHOLARCHAIN_SERVICES_MODE\",\"value\":\"deployed\"},{\"name\":\"SCHOLARCHAIN_SERVICES_PORT\",\"value\":\"8080\"},{\"name\":\"SCHOLARCHAIN_SERVICES_PROBE_PORT\",\"value\":\"8081\"},{\"name\":\"SCHOLARCHAIN_SERVICES_ROLE\",\"value\":\"graph\"}],\"essential\":true,\"image\":\"111122223333.dkr.ecr.us-east-1.amazonaws.com/mock:0123456789abcdef0123456789abcdef01234567\",\"logConfiguration\":{\"logDriver\":\"awslogs\",\"options\":{\"awslogs-group\":\"/scholarchain-course/services\",\"awslogs-region\":\"us-east-1\",\"awslogs-stream-prefix\":\"graph\"}},\"mountPoints\":[{\"containerPath\":\"/tmp\",\"readOnly\":false,\"sourceVolume\":\"tmp\"}],\"name\":\"graph\",\"portMappings\":[{\"containerPort\":8080,\"name\":\"http\",\"protocol\":\"tcp\"},{\"containerPort\":8081,\"name\":\"probe\",\"protocol\":\"tcp\"}],\"readonlyRootFilesystem\":true,\"stopTimeout\":30,\"user\":\"10001:10001\"}]"
+    │ aws_ecs_task_definition.graph.execution_role_arn is "arn:aws:iam::111122223333:role/mock-role"
+    │ aws_ecs_task_definition.graph.family is "scholarchain-course-graph"
+    │ aws_ecs_task_definition.graph.task_role_arn is "arn:aws:iam::111122223333:role/mock-role"
+    │ aws_ecs_task_definition.services.container_definitions is "[{\"environment\":[{\"name\":\"JAVA_TOOL_OPTIONS\",\"value\":\"-Djava.io.tmpdir=/tmp\"},{\"name\":\"SCHOLARCHAIN_MODELS_EMBEDDING_PROVIDER\",\"value\":\"voyage\"},{\"name\":\"SCHOLARCHAIN_MODELS_LLM_PROVIDER\",\"value\":\"anthropic\"},{\"name\":\"SCHOLARCHAIN_MODELS_MAX_OUTPUT_TOKENS\",\"value\":\"16000\"},{\"name\":\"SCHOLARCHAIN_MODELS_REQUEST_TIMEOUT_MS\",\"value\":\"120000\"},{\"name\":\"SCHOLARCHAIN_OPERATIONS_MAX_CONCURRENT_LLM_CALLS\",\"value\":\"4\"},{\"name\":\"SCHOLARCHAIN_SECRETS_ANTHROPIC_API_KEY_SECRET_ID\",\"value\":\"arn:aws:secretsmanager:us-east-1:111122223333:secret:b\"},{\"name\":\"SCHOLARCHAIN_SECRETS_API_TOKEN_SECRET_ID\",\"value\":\"arn:aws:secretsmanager:us-east-1:111122223333:secret:a\"},{\"name\":\"SCHOLARCHAIN_SECRETS_VOYAGE_API_KEY_SECRET_ID\",\"value\":\"arn:aws:secretsmanager:us-east-1:111122223333:secret:c\"},{\"name\":\"SCHOLARCHAIN_SERVICES_MODE\",\"value\":\"deployed\"},{\"name\":\"SCHOLARCHAIN_SERVICES_PORT\",\"value\":\"8080\"},{\"name\":\"SCHOLARCHAIN_SERVICES_PROBE_PORT\",\"value\":\"8081\"},{\"name\":\"SCHOLARCHAIN_SERVICES_ROLE\",\"value\":\"api\"}],\"essential\":true,\"image\":\"111122223333.dkr.ecr.us-east-1.amazonaws.com/mock:0123456789abcdef0123456789abcdef01234567\",\"logConfiguration\":{\"logDriver\":\"awslogs\",\"options\":{\"awslogs-group\":\"/scholarchain-course/services\",\"awslogs-region\":\"us-east-1\",\"awslogs-stream-prefix\":\"services\"}},\"mountPoints\":[{\"containerPath\":\"/tmp\",\"readOnly\":false,\"sourceVolume\":\"tmp\"}],\"name\":\"services\",\"portMappings\":[{\"containerPort\":8080,\"name\":\"http\",\"protocol\":\"tcp\"},{\"containerPort\":8081,\"name\":\"probe\",\"protocol\":\"tcp\"}],\"readonlyRootFilesystem\":true,\"stopTimeout\":30,\"user\":\"10001:10001\"}]"
+    │ aws_ecs_task_definition.services.execution_role_arn is "arn:aws:iam::111122223333:role/mock-role"
+    │ aws_ecs_task_definition.services.task_role_arn is "arn:aws:iam::111122223333:role/scholarchain-course-runtime-task"
+    │ aws_iam_role.task["runtime"].arn is "arn:aws:iam::111122223333:role/scholarchain-course-runtime-task"
+
+P10-LATE-01b: the graph task runs the services image (image_tag) under the
+runtime task role and the shared execution role, family
+scholarchain-course-graph, container graph, stream prefix graph in the
+services log group.
+  run "graph_scaling_bounds_follow_variables"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... fail
+
+Failure! 29 passed, 1 failed.

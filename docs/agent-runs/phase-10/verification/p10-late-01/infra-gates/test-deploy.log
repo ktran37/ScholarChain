@@ -1,0 +1,110 @@
+ok - dry run: record committed after the plan (HEAD = source + record commit) is accepted; full plan shown; no AWS call, no apply
+ok - terraform init uses -lockfile=readonly (P12-R1-13)
+ok - bootstrap plan (ECR repositories only): applied without an image, a revision check or a smoke test
+ok - --push-image with the bootstrap plan: refused (--push-image goes with the full plan)
+ok - full plan before the bootstrap apply: refused (apply the bootstrap plan first (plan.sh --bootstrap))
+ok - full plan, image not in ECR, no --push-image: refused (is not in ECR; nothing was applied (pass --push-image))
+ok - full plan, only the services image in ECR, no --push-image: refused (batch image scholarchain-course/batch:feb3488aa954e8156c1a485b0d6d9f0fe57a25ad is not in ECR; nothing was applied (pass --push-image))
+ok - a full plan is never applied before both of its images exist
+ok - P10-LATE-01b: deploy.sh waits for the graph service after the API, checks its live task definition, image tag and running tasks, records graphTaskDefinition, and the smoke test calls /v1/graph/nodes
+ok - execute: applies the approved plan, verifies revision feb3488aa954, runs the smoke test, records source, HEAD, plan sha256, Region and the ECR digests of both images at the tag
+ok - deploy order: docker push of the services and batch images feb3488aa954 happens before terraform apply (item 29, P13B-B7)
+ok - both images are built by package.sh, labelled and tagged with the approved source SHA (not HEAD), label-checked, then tagged for their ECR repositories (one login)
+ok - D4: deploy.sh --push-image builds through scripts/package.sh (commit feb3488aa954, HEAD 99ef4e0ac8f0) and records the manifest and local image ID
+ok - the full plan (terraform show) is shown before the apply of the same file (P12-R1-12)
+ok - the smoke test reads the token from Secrets Manager; it never appears on a command line or in the output (item 21)
+ok - idempotent image step: existing immutable tags are not rebuilt or pushed
+ok - P13B-B7: with the services tag present, --push-image pushes only the missing batch image, then applies
+ok - without --push-image an existing image is accepted (checked read-only before the apply)
+ok - Phase 14 follow-up: --smoke-question/--smoke-year-from/--smoke-year-to/--smoke-no-topic reach the smoke query and are recorded in deployment.json
+ok - smoke question of 501 characters: refused (--smoke-question must be 1..500 characters)
+ok - bad smoke options are refused before any build, ECR call or apply; the rules equal smoke-test.sh's
+ok - every AWS CLI call but the identity check (image lookup, revision read-back, smoke token) runs under --profile scholarchain-deployer and is a deployer action
+ok - terraform init, show, apply and output run under the caller's own credentials, never the deployment profile
+ok - P13-R1-10: every bounded call has -k 30; only the AWS CLI calls keep --foreground (MFA prompt); docker login and push, sbt and docker info are signalled as a process group
+ok - --push-image with --deployer-profile: ecr get-login-password and every ECR lookup run under the profile; login, push, then apply
+ok - bad deployer profile name: refused (--deployer-profile must be 1..64)
+ok - D4: --package-manifest reuses a package.sh build (no sbt, no docker build), checks the image's labels (P13-R1-11) and pushes its image
+ok - --package-manifest without --push-image: refused (--package-manifest goes with --push-image and a full plan)
+ok - a -dirty package: refused (is a -dirty build (package.sh --allow-dirty); deploy.sh never deploys a dirty build)
+ok - a manifest that says dirty: true: refused (the package manifest says dirty: true)
+ok - a package of another commit: refused (is not of the approved source feb3488aa954e8156c1a485b0d6d9f0fe57a25ad)
+ok - a package for another platform: refused (is not the plan's linux/arm64)
+ok - a version 1 manifest (no batch image): refused (the package manifest is version '1', not 2)
+ok - a manifest without the batch image: refused (the package manifest lacks the services image or the batch image)
+ok - a batch image for another platform: refused (the package batch image platform 'linux/amd64' is not the plan's linux/arm64)
+ok - a -dirty batch image tag: refused (is a -dirty build (package.sh --allow-dirty))
+ok - a batch image of another commit: refused (is not of the approved source feb3488aa954e8156c1a485b0d6d9f0fe57a25ad)
+ok - the services image named as the batch image: refused (unexpected package batch image reference 'scholarchain-services:feb3488aa954e8156c1a485b0d6d9f0fe57a25ad')
+ok - one image ID for both images: refused (the package's services and batch images have the same image ID)
+ok - a packaged jar that differs from the manifest: refused (differs from the manifest's sha256)
+ok - a manifest outside target/package/: refused (must be under target/package/)
+ok - local image differs from the manifest: refused (not the manifest's sha256:b2398e2c059a213fcb7845c50b7aeac955f2be1360d4109dbe89995d25dd425b)
+ok - local batch image differs from the manifest: refused (the local image scholarchain-batch:feb3488aa954e8156c1a485b0d6d9f0fe57a25ad is sha256:)
+ok - batch image labelled dirty: refused (the local image scholarchain-batch:feb3488aa954e8156c1a485b0d6d9f0fe57a25ad has the label org.scholarchain.dirty='true', not false)
+ok - D4: deploy.sh refuses a -dirty build, dirty: true, another commit or platform, a tampered jar, a manifest outside target/package/, a manifest without the batch image (or of version 1), and a changed or dirty-labelled local services or batch image; nothing is pushed or applied
+ok - a retagged -dirty image under a hand-edited manifest: refused (has the label org.scholarchain.dirty='true', not false)
+ok - an image labelled with another commit: refused (has the label org.opencontainers.image.revision='0123456789abcdef0123456789abcdef01234567', not the approved source feb3488aa954e8156c1a485b0d6d9f0fe57a25ad)
+ok - an image without labels: refused (has the label org.scholarchain.dirty='', not false)
+ok - P13-R1-11: deploy.sh refuses an image whose labels say dirty, another revision, or nothing, even when the manifest and image ID match; nothing is pushed or applied
+ok - deploy in a non-default workspace: refused (the selected Terraform workspace is 'empty', not 'default')
+ok - P12-R6-03: deploy.sh refuses a non-default workspace after init, before showing, pushing or applying the plan
+ok - a plan.sh --review-only plan: refused (made with plan.sh --review-only (from a dirty tree); it can be read, never applied)
+ok - a review-only plan is refused before any push, AWS call or apply, even with a matching signed record
+ok - no --env: refused (--env is required)
+ok - unknown environment: refused (unknown environment 'prod')
+ok - missing plan file: refused (--plan-file is required and must exist)
+ok - the removed --token-file option: refused (unknown argument: --token-file)
+ok - unknown argument: refused (unknown argument: --force)
+ok - TF_VAR_ set: refused (Terraform environment inputs are set)
+ok - TF_CLI_ARGS_apply set: refused (Terraform environment inputs are set)
+ok - dirty tree: refused (source tree is dirty)
+ok - ignored *_override.tf: refused (gitignored Terraform files that Terraform loads automatically exist)
+ok - ignored *.auto.tfvars: refused (gitignored Terraform files that Terraform loads automatically exist)
+ok - deploy.sh refuses an ignored override or auto.tfvars before any Terraform or AWS call
+ok - a gitignored *.local.tfvars (not auto-loaded) does not block deploy.sh
+ok - untracked record: refused (source tree is dirty)
+ok - record for another plan file: refused (record plan-sha256 differs from the plan file)
+ok - wrong approval kind: refused (record lacks 'approval: deploy')
+ok - estimate above the ceiling: refused (estimated-cost-usd 6 exceeds max-cost-usd 5)
+ok - bad allow-destructive value: refused (allow-destructive must be yes or no)
+ok - record without allow-scale-down: refused (exactly one 'allow-scale-down:' line (found 0))
+ok - a plan that changes nothing: refused (the plan changes nothing)
+ok - plan image_tag is not the approved source: refused (plan image_tag 0123456789abcdef0123456789abcdef01234567 is not the approved source feb3488aa954e8156c1a485b0d6d9f0fe57a25ad)
+ok - record git-sha unknown: refused (is not a commit in this repository)
+ok - destructive plan with allow-destructive: no: refused (deletes or replaces 1 resource(s) and the record says allow-destructive: no)
+ok - destructive plan passes the dry run only with allow-destructive: yes
+ok - P12-R5-06: a new image tag (6 task-definition replacements) passes without allow-destructive: yes
+ok - redeploy plus delete,create of aws_s3_bucket: refused (deletes or replaces 1 resource(s) and the record says allow-destructive: no)
+ok - redeploy plus delete of aws_dynamodb_table: refused (deletes or replaces 1 resource(s) and the record says allow-destructive: no)
+ok - redeploy plus delete of aws_ecs_task_definition: refused (deletes or replaces 1 resource(s) and the record says allow-destructive: no)
+ok - P12-R5-06: a stateful replace or delete, or a task definition deleted without a replacement, still needs allow-destructive: yes
+ok - plan deleting ScholarChainReadOnly, even with allow-destructive: yes: refused (no approval record can allow that)
+ok - plan deleting the read-only role's inline policy: refused (the plan deletes or replaces the hand-made ScholarChainReadOnly role, its policy attachment or its inline policy (1 entries); no approval record can allow that)
+ok - plan that lowers api_max_tasks on the running service: refused (lowers a running service's capacity)
+ok - a scale-down passes only with allow-scale-down: yes, and is listed
+ok - HEAD changed Terraform after the approved plan: refused (differs from the approved source feb3488aa954e8156c1a485b0d6d9f0fe57a25ad outside docs/agent-runs/)
+ok - no refusal reached terraform apply
+ok - execute with Terraform as ScholarChainReadOnly: refused (Terraform would run as the ScholarChainReadOnly role, which cannot apply)
+ok - execute with Terraform as scholarchain-course-deployer: refused (Terraform would run as the scholarchain-course-deployer role, which cannot apply)
+ok - --execute refuses Terraform as ScholarChainReadOnly or the deployment role before any build, push, ECR call or apply
+ok - a dry run (no AWS call) is not refused for the read-only role
+ok - apply fails: refused (terraform apply failed (exit 1))
+ok - service runs another image: refused (is not tagged feb3488aa954e8156c1a485b0d6d9f0fe57a25ad)
+ok - graph service runs an older task definition: refused (service graph runs arn:aws:ecs:us-east-1:111122223333:task-definition/scholarchain-course-graph:3, expected arn:aws:ecs:us-east-1:111122223333:task-definition/scholarchain-course-graph:4)
+ok - graph service does not become stable: refused (service graph did not become stable)
+ok - no graph_service_name output: refused (no graph_service_name or graph_task_definition_arn output after the apply)
+ok - P10-LATE-01b: deploy.sh refuses a graph service on another task definition, one that does not become stable, and a state without the graph outputs
+ok - P16-WO-01c: an anthropic-secret plan is recognised by its content; the dry run names the one entry, makes no AWS call and applies nothing
+ok - P16-WO-01c: --execute applies the reviewed anthropic-secret plan with no image, no ECR, ECS or Secrets Manager call and no smoke test, and records planKind anthropic-secret
+ok - --push-image with the anthropic-secret plan: refused (--push-image goes with the full plan; an anthropic-secret plan creates no service and runs no image)
+ok - --smoke-question with the anthropic-secret plan: refused (the --smoke-* options go with the full plan; an anthropic-secret plan has no service to smoke-test)
+ok - anthropic-secret plan that is not the reviewed file: refused (record plan-sha256 differs from the plan file)
+ok - anthropic-secret plan over its cost bound: refused (estimated-cost-usd 2.00 exceeds max-cost-usd 1.00)
+ok - anthropic-secret plan with a 7-day recovery window: refused (would have recovery_window_in_days = 7, not 0)
+ok - anthropic-secret delete under allow-destructive: no: refused (the plan deletes or replaces 1 resource(s) and the record says allow-destructive: no)
+ok - anthropic-secret delete under allow-destructive: yes: refused (only create or an in-place update is allowed (removal is scripts/cleanup.sh --anthropic-secret))
+ok - P16-WO-01c: an anthropic-secret plan is refused with --push-image or a smoke option, when it is not the reviewed file, over its cost bound, with a recovery window other than 0, or when it deletes the entry (allow-destructive no or yes)
+ok - P16-WO-01c review finding 1: an untargeted plan whose only change is the Anthropic entry, on a deployed state, is a full plan (image check, revision check and smoke test kept)
+ok - P16-WO-01c review finding 5: an in-place update of the Anthropic entry (state holds only it) is applied as anthropic-secret, no image or smoke test
+PASS: 109 checks (scripts/deploy.sh; offline, fakes only)

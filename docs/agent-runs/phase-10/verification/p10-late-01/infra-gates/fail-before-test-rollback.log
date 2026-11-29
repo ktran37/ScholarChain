@@ -1,0 +1,40 @@
+FAIL: rollback dry run: expected exit 0, got 1: ::ok:: clean source tree at bd97e75df81fc649f0e262e203a67174a3168cd6
+::ok:: no gitignored override or auto-loaded variable file under infra/terraform
+::ok:: no Terraform environment inputs (TF_VAR_*, TF_CLI_ARGS*, TF_WORKSPACE, TF_CLI_CONFIG_FILE, TERRAFORM_CONFIG, TF_DATA_DIR)
+::step:: check approval record
+::ok:: approval record /private/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/tmp.oYR3rFyF8Q/repo/docs/agent-runs/test/human-gate-rollback-1.md (allow-missing-batch-image: no)
+::ok:: Terraform workspace default
+::step:: check that the target image exists (read-only)
+::ok:: target image scholarchain-course/services:dae3bcbc063cfba640a44818665f86075fe9e924 sha256:701a9e70adf0eb8a074ebd28118985134bb897978cb867be51a801806da60d30
+::step:: check that the target batch image exists (read-only)
+::ok:: target batch image scholarchain-course/batch:dae3bcbc063cfba640a44818665f86075fe9e924 sha256:701a9e70adf0eb8a074ebd28118985134bb897978cb867be51a801806da60d30
+::step:: no-drift check: terraform plan of HEAD at the deployed image_tag 77cc6db1042fd03e5f02ebcee670690f81576677
+Plan: 0 to add, 0 to change, 0 to destroy. (fake)
+::ok:: no drift: HEAD at the deployed image_tag 77cc6db1042fd03e5f02ebcee670690f81576677 plans no change
+::step:: terraform plan (image_tag=dae3bcbc063cfba640a44818665f86075fe9e924)
+Plan: 6 to add, 4 to change, 6 to destroy. (fake)
+---- plan summary (from terraform show -json) ----
+create: 0
+update: 4
+replace: 6
+delete: 0
+no-op/read: 0
+import: 0
+-- resources by type (all actions) --
+3	aws_ecs_service
+6	aws_ecs_task_definition
+1	aws_sfn_state_machine
+-- task-definition replacements (a new image; not counted as destructive) --
+delete,create	module.embedding_worker.aws_ecs_task_definition.worker
+delete,create	module.runtime.aws_ecs_task_definition.batch["embedding"]
+delete,create	module.runtime.aws_ecs_task_definition.batch["entity-resolution"]
+delete,create	module.runtime.aws_ecs_task_definition.batch["loader"]
+delete,create	module.runtime.aws_ecs_task_definition.graph
+delete,create	module.runtime.aws_ecs_task_definition.services
+-- destructive entries (delete or replace) --
+task-definition replacements: 6
+destructive entries: 0
+---------------------------------------------------
+update	module.runtime.aws_ecs_service.graph
+delete,create	module.runtime.aws_ecs_task_definition.graph
+::fail:: the rollback plan changes more than an image_tag change may (listed above): only the five task definitions, the API and worker services and the batch-task state machine's definition; refusing

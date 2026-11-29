@@ -1,0 +1,35 @@
+tests/offline.tftest.hcl... in progress
+  run "vpc_origin_internal_alb"... pass
+  run "public_alb_fallback"... pass
+  run "api_scaling"... pass
+  run "api_scaling_bounds_follow_variables"... pass
+  run "ecr_lifecycle"... pass
+  run "task_model_env"... pass
+  run "task_embedding_model_matches_provider"... pass
+  run "task_embedding_model_without_common_model"... pass
+  run "provider_switch_in_common_env_refused"... pass
+  run "model_endpoint_secret_in_common_env_refused"... pass
+  run "endpoint_override_refused"... pass
+  run "base_url_refused"... pass
+  run "localhost_url_refused"... pass
+  run "aws_endpoint_url_refused"... pass
+  run "aws_endpoint_url_service_refused"... pass
+  run "java_tool_options_refused"... pass
+  run "java_opts_refused"... pass
+  run "jdk_java_options_refused"... pass
+  run "lower_case_endpoint_name_refused"... pass
+  run "task_model_env_output"... pass
+  run "task_environment"... pass
+  run "loader_get_index"... pass
+  run "task_model_limits"... pass
+  run "task_model_limits_win_over_common_env"... pass
+  run "task_role_s3_writes"... pass
+  run "evidence_lookup_grant"... pass
+  run "batch_task_sizes"... pass
+  run "log_group_names_output"... pass
+  run "graph_service"... pass
+  run "graph_scaling_bounds_follow_variables"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 30 passed, 0 failed.

@@ -143,6 +143,7 @@ module "identity" {
   batch_repository_arn    = module.runtime.batch_repository_arn
   ecs_cluster_arn         = module.runtime.ecs_cluster_arn
   api_service_arn         = module.runtime.ecs_service_arn
+  graph_service_arn       = module.runtime.graph_service_arn
   batch_state_machine_arn = module.batch_runner.state_machine_arn
   state_machine_arn       = module.workflow.state_machine_arn
   artifact_bucket_arn     = module.data_lake.buckets["artifact"].arn
@@ -227,11 +228,21 @@ module "runtime" {
   api_scale_in_cooldown_seconds  = var.api_scale_in_cooldown_seconds
   api_scale_out_cooldown_seconds = var.api_scale_out_cooldown_seconds
   cloudfront_vpc_origin_enabled  = var.cloudfront_vpc_origin_enabled
-  services_port                  = var.services_port
-  services_probe_port            = var.services_probe_port
-  cpu_architecture               = var.cpu_architecture
-  config_env                     = local.config_env
-  neptune_loader_role_arn        = module.neptune.loader_role_arn
+
+  # P10-LATE-01b: the graph retrieval service.
+  graph_cpu                           = var.graph_cpu
+  graph_memory                        = var.graph_memory
+  graph_min_tasks                     = var.graph_min_tasks
+  graph_max_tasks                     = var.graph_max_tasks
+  graph_cpu_target_percent            = var.graph_cpu_target_percent
+  graph_latency_p95_threshold_seconds = var.graph_latency_p95_threshold_seconds
+  alerts_topic_arn                    = module.foundation.alerts_topic_arn
+
+  services_port           = var.services_port
+  services_probe_port     = var.services_probe_port
+  cpu_architecture        = var.cpu_architecture
+  config_env              = local.config_env
+  neptune_loader_role_arn = module.neptune.loader_role_arn
 
   enable_bedrock_invoke         = var.enable_bedrock_invoke
   bedrock_model_ids             = var.bedrock_model_ids
@@ -382,6 +393,8 @@ module "observability" {
   target_group_suffix     = module.runtime.target_group_arn_suffix
   ecs_cluster_name        = module.runtime.ecs_cluster_name
   ecs_service_name        = module.runtime.ecs_service_name
+  graph_service_name      = module.runtime.graph_service_name
+  graph_target_group      = module.runtime.graph_target_group_arn_suffix
   neptune_cluster_id      = module.neptune.cluster_identifier
   table_names             = module.dynamodb.table_names
   state_machine_arn       = module.workflow.state_machine_arn

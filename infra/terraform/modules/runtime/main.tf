@@ -8,6 +8,11 @@
 #
 #   One API service (org.scholarchain.services.Main, all runtime agents in one process; O2),
 #   api_min_tasks..api_max_tasks (default 1..3) by ALB-request-count target tracking (item 24).
+#   P10-LATE-01b: a second runtime service, `graph` (graph retrieval), runs the same services image
+#   with SCHOLARCHAIN_SERVICES_ROLE = "graph" (the API service runs it with "api"); the listener
+#   forwards /v1/graph/* to its own target group, every other path to the API's. It scales
+#   graph_min_tasks..graph_max_tasks (course 1..2) by ECS CPU target tracking, with a p95 latency
+#   alarm on its target group (README scaling table: graph retriever).
 #   The embedding-worker service is in modules/embedding-worker (item 23). One-off Fargate task
 #   definitions, each with its own role:
 #   loader (Neptune bulk load, DynamoDB loader tables, vectors, embedding cache writer), embedding,
@@ -44,6 +49,16 @@ variable "api_max_tasks" { type = number }
 variable "api_requests_per_target" { type = number }
 variable "api_scale_in_cooldown_seconds" { type = number }
 variable "api_scale_out_cooldown_seconds" { type = number }
+# P10-LATE-01b: the graph retrieval service (same image, SCHOLARCHAIN_SERVICES_ROLE = "graph").
+variable "graph_cpu" { type = number }
+variable "graph_memory" { type = number }
+variable "graph_min_tasks" { type = number }
+variable "graph_max_tasks" { type = number }
+variable "graph_cpu_target_percent" { type = number }
+variable "graph_latency_p95_threshold_seconds" { type = number }
+# The existing alerts topic (modules/foundation); the graph latency alarm notifies it, as the
+# observability alarms do.
+variable "alerts_topic_arn" { type = string }
 variable "cloudfront_vpc_origin_enabled" { type = bool }
 variable "services_port" { type = number }
 variable "services_probe_port" { type = number }
@@ -468,11 +483,17 @@ locals {
   # property here (the offline tests assert it); a caller cannot set JAVA_TOOL_OPTIONS (config_env).
   java_tool_options = "-Djava.io.tmpdir=/tmp"
 
+  # P10-LATE-01b: SCHOLARCHAIN_SERVICES_ROLE (the services process switch, P10-LATE-01a): "api"
+  # serves every route except /v1/graph/...; "graph" serves only the two /v1/graph/nodes routes
+  # plus /healthz, /readyz and /metrics. Set here, after config_env, so a config value cannot change it.
   services_env = merge(local.common_env, local.task_model_env["runtime"], {
     SCHOLARCHAIN_SERVICES_PORT       = tostring(var.services_port)
     SCHOLARCHAIN_SERVICES_PROBE_PORT = tostring(var.services_probe_port)
     JAVA_TOOL_OPTIONS                = local.java_tool_options
+    SCHOLARCHAIN_SERVICES_ROLE       = "api"
   })
+  # The graph task: the services task's environment with the role switched, nothing else.
+  graph_env = merge(local.services_env, { SCHOLARCHAIN_SERVICES_ROLE = "graph" })
 
   batch_env = {
     loader = merge(local.common_env, local.task_model_env["loader"], {
@@ -561,6 +582,63 @@ resource "aws_ecs_task_definition" "services" {
         awslogs-group         = aws_cloudwatch_log_group.this["services"].name
         awslogs-region        = var.region
         awslogs-stream-prefix = "services"
+      }
+    }
+  })])
+}
+
+# P10-LATE-01b: the graph retrieval task. Same image, execution role and environment as the API
+# task except SCHOLARCHAIN_SERVICES_ROLE = "graph". KNOWN LIMIT (recorded, not fixed here): it runs
+# under the SAME runtime task role (aws_iam_role.task["runtime"]), so it holds every grant of that
+# role (role_statements["runtime"] and the S3 statements above): DynamoDB read on every table but
+# EvidenceLookup, PutItem/UpdateItem/ConditionCheckItem on QueryJob, IdempotencyKey, QuerySession and
+# EvidenceBundle, GetItem/PutItem on EvidenceLookup, s3vectors QueryVectors/GetVectors, the
+# neptune-db read actions, GetSecretValue on the api-token, Anthropic and Voyage entries, Bedrock
+# invoke when enable_bedrock_invoke, and s3:GetObject plus s3:ListBucket on semantic-context/,
+# graph/spark/ and curated/hadoop/ (the runtime role has no s3:PutObject). Why it needs most of them
+# today: in role graph the services process still builds the full runtime (P10-LATE-01a), namely
+# the model clients (DeployedComposition ProcessClients.build withModels = true), the query
+# workflow and the job store, and its readiness includes the model-clients check; only the route
+# table is narrowed. A narrower graph role therefore first needs the services process to skip those
+# components in role graph (P10-LATE-01a optional item 5, not done), and then is a security change
+# for a later, human-reviewed work order. Logs:
+# the services log group with stream prefix "graph" (no new log group, so the execution role's
+# WriteTaskLogs grant and the Logs Insights widgets over the services group cover it unchanged).
+# AVD-AWS-0036: as for the services task definition above (Secrets Manager ARNs, not values).
+#trivy:ignore:AVD-AWS-0036
+resource "aws_ecs_task_definition" "graph" {
+  family                   = "${var.name_prefix}-graph"
+  requires_compatibilities = ["FARGATE"]
+  network_mode             = "awsvpc"
+  cpu                      = tostring(var.graph_cpu)
+  memory                   = tostring(var.graph_memory)
+  execution_role_arn       = aws_iam_role.execution.arn
+  task_role_arn            = aws_iam_role.task["runtime"].arn
+
+  runtime_platform {
+    operating_system_family = "LINUX"
+    cpu_architecture        = var.cpu_architecture
+  }
+
+  volume {
+    name = "tmp"
+  }
+
+  container_definitions = jsonencode([merge(local.container_defaults, {
+    name  = "graph"
+    image = local.services_image
+    portMappings = [
+      { containerPort = var.services_port, protocol = "tcp", name = "http" },
+      { containerPort = var.services_probe_port, protocol = "tcp", name = "probe" },
+    ]
+    environment = [for k in sort(keys(local.graph_env)) : { name = k, value = local.graph_env[k] }]
+    stopTimeout = 30
+    logConfiguration = {
+      logDriver = "awslogs"
+      options = {
+        awslogs-group         = aws_cloudwatch_log_group.this["services"].name
+        awslogs-region        = var.region
+        awslogs-stream-prefix = "graph"
       }
     }
   })])
@@ -658,6 +736,27 @@ resource "aws_lb_target_group" "services" {
   }
 }
 
+# P10-LATE-01b: the graph service's targets, with the same probe-port liveness check.
+resource "aws_lb_target_group" "graph" {
+  name                 = "${var.name_prefix}-graph"
+  port                 = var.services_port
+  protocol             = "HTTP"
+  target_type          = "ip"
+  vpc_id               = var.vpc_id
+  deregistration_delay = 30
+
+  health_check {
+    path                = "/healthz"
+    port                = tostring(var.services_probe_port)
+    protocol            = "HTTP"
+    matcher             = "200"
+    interval            = 30
+    timeout             = 5
+    healthy_threshold   = 2
+    unhealthy_threshold = 3
+  }
+}
+
 #trivy:ignore:AVD-AWS-0054
 resource "aws_lb_listener" "http" {
   load_balancer_arn = aws_lb.this.arn
@@ -667,6 +766,25 @@ resource "aws_lb_listener" "http" {
   default_action {
     type             = "forward"
     target_group_arn = aws_lb_target_group.services.arn
+  }
+}
+
+# P10-LATE-01b: /v1/graph/* goes to the graph service; every other path keeps the default action
+# (the API target group). The ALB path pattern is case sensitive and is matched against the path
+# only (not the query string), so /v1/graph/nodes/{nodeId} and .../neighbors?depth=2 both match.
+resource "aws_lb_listener_rule" "graph" {
+  listener_arn = aws_lb_listener.http.arn
+  priority     = 10
+
+  action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.graph.arn
+  }
+
+  condition {
+    path_pattern {
+      values = ["/v1/graph/*"]
+    }
   }
 }
 
@@ -840,6 +958,97 @@ resource "aws_appautoscaling_policy" "requests" {
   }
 }
 
+# ------------------------------------------------------------------ graph service (P10-LATE-01b)
+# A third independently deployable ECS service (README minimum gate), in the same cluster, subnets
+# and security group as the API, with a public IP for egress (no NAT, override O1).
+resource "aws_ecs_service" "graph" {
+  name                               = "graph"
+  cluster                            = aws_ecs_cluster.this.id
+  task_definition                    = aws_ecs_task_definition.graph.arn
+  desired_count                      = var.graph_min_tasks
+  deployment_minimum_healthy_percent = 100
+  deployment_maximum_percent         = 200
+  health_check_grace_period_seconds  = 90
+  enable_execute_command             = false
+  propagate_tags                     = "SERVICE"
+
+  capacity_provider_strategy {
+    capacity_provider = "FARGATE"
+    weight            = 1
+  }
+
+  network_configuration {
+    subnets          = var.public_subnet_ids
+    security_groups  = [var.security_group_ids["service"]]
+    assign_public_ip = true # no NAT gateway (override O1)
+  }
+
+  load_balancer {
+    target_group_arn = aws_lb_target_group.graph.arn
+    container_name   = "graph"
+    container_port   = var.services_port
+  }
+
+  deployment_circuit_breaker {
+    enable   = true
+    rollback = true
+  }
+
+  lifecycle {
+    ignore_changes = [desired_count]
+  }
+
+  depends_on = [aws_lb_listener_rule.graph, aws_iam_role_policy.task, aws_iam_role_policy.execution]
+}
+
+resource "aws_appautoscaling_target" "graph" {
+  service_namespace  = "ecs"
+  resource_id        = "service/${aws_ecs_cluster.this.name}/${aws_ecs_service.graph.name}"
+  scalable_dimension = "ecs:service:DesiredCount"
+  min_capacity       = var.graph_min_tasks
+  max_capacity       = var.graph_max_tasks
+}
+
+# README scaling table (graph retriever): ECS target tracking on CPU. The graph service runs the
+# bounded breadth-first walk itself (services GraphExplorer), so its CPU follows its work more
+# closely than the API's, which mostly waits on Neptune and the model API (item 24). Cooldowns:
+# the API's (api_scale_in_cooldown_seconds, api_scale_out_cooldown_seconds).
+resource "aws_appautoscaling_policy" "graph_cpu" {
+  name               = "${var.name_prefix}-graph-cpu"
+  service_namespace  = aws_appautoscaling_target.graph.service_namespace
+  resource_id        = aws_appautoscaling_target.graph.resource_id
+  scalable_dimension = aws_appautoscaling_target.graph.scalable_dimension
+  policy_type        = "TargetTrackingScaling"
+
+  target_tracking_scaling_policy_configuration {
+    target_value       = var.graph_cpu_target_percent
+    scale_in_cooldown  = var.api_scale_in_cooldown_seconds
+    scale_out_cooldown = var.api_scale_out_cooldown_seconds
+    predefined_metric_specification {
+      predefined_metric_type = "ECSServiceAverageCPUUtilization"
+    }
+  }
+}
+
+# README scaling table: latency alarm. p95 of the graph target group's TargetResponseTime
+# (AWS/ApplicationELB, dimensions LoadBalancer and TargetGroup; a vended metric). It notifies the
+# existing alerts topic, as the observability alarms do.
+resource "aws_cloudwatch_metric_alarm" "graph_latency_p95" {
+  alarm_name          = "${var.name_prefix}-graph-latency-p95"
+  alarm_description   = "Graph service p95 target response time above graph_latency_p95_threshold_seconds"
+  namespace           = "AWS/ApplicationELB"
+  metric_name         = "TargetResponseTime"
+  dimensions          = { LoadBalancer = aws_lb.this.arn_suffix, TargetGroup = aws_lb_target_group.graph.arn_suffix }
+  extended_statistic  = "p95"
+  period              = 300
+  evaluation_periods  = 1
+  threshold           = var.graph_latency_p95_threshold_seconds
+  comparison_operator = "GreaterThanThreshold"
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = [var.alerts_topic_arn]
+  ok_actions          = [var.alerts_topic_arn]
+}
+
 # ------------------------------------------------------------------ outputs
 output "ecr_repository_arns" { value = [for r in aws_ecr_repository.this : r.arn] }
 output "ecr_repository_urls" { value = { for k, r in aws_ecr_repository.this : k => r.repository_url } }
@@ -879,9 +1088,16 @@ output "target_group_arn_suffix" { value = aws_lb_target_group.services.arn_suff
 output "cloudfront_domain_name" { value = aws_cloudfront_distribution.this.domain_name }
 output "cloudfront_distribution_id" { value = aws_cloudfront_distribution.this.id }
 output "services_task_definition_arn" { value = aws_ecs_task_definition.services.arn }
+# P10-LATE-01b: the graph service (deploy.sh and rollback.sh wait for it and check its revision).
+output "graph_service_name" { value = aws_ecs_service.graph.name }
+output "graph_service_arn" { value = aws_ecs_service.graph.id }
+output "graph_task_definition_arn" { value = aws_ecs_task_definition.graph.arn }
+output "graph_task_family" { value = aws_ecs_task_definition.graph.family }
+output "graph_target_group_arn_suffix" { value = aws_lb_target_group.graph.arn_suffix }
+output "graph_latency_alarm_name" { value = aws_cloudwatch_metric_alarm.graph_latency_p95.alarm_name }
 # P13B-R2-01: the environment of each task definition (names and non-secret values: config values,
-# resource names and Secrets Manager ARNs), for the root offline tests.
-output "task_environments" { value = merge({ services = local.services_env }, local.batch_env) }
+# resource names and Secrets Manager ARNs), for the root offline tests. P10-LATE-01b: plus graph.
+output "task_environments" { value = merge({ services = local.services_env, graph = local.graph_env }, local.batch_env) }
 # P13B-R3-06: the per-role provider switches and Secrets Manager key IDs (ARNs, not values), built
 # from role_secrets, plus the P13B-R5-01 model limits of the runtime and entity-resolution roles
 # (task_model_limits; the embedding entry has none). envs/course passes task_model_env["embedding"] to modules/embedding-worker, which

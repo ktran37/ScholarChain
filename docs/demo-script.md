@@ -219,11 +219,11 @@ sbt "hadoop/Test/runMain org.scholarchain.hadoop.PipelineDriver --local \
 
 ## 3. If the human decides to redeploy (optional, a human decision)
 
-This is a human decision. It was not assumed, it has a cost, and nothing here was run. It needs a signed plan, deploy and cleanup record. The cost of a stack left up is about $0.14 to $0.20 per hour on `db.t4g.medium` ([experiments.md](experiments.md) section 4.3); deploy and load time is extra, and loading A's data needs its own approved loader run. The runbook gives the order: [runbook.md](runbook.md) section 2 (deploy), 3 (smoke test) and 8 (cleanup).
+This is a human decision. It was not assumed, it has a cost, and nothing here was run. It needs a signed plan, deploy and cleanup record. The cost of a stack left up is about $0.14 to $0.20 per hour on `db.t4g.medium` ([experiments.md](experiments.md) section 4.3), measured on the two-service shape. A redeploy of the current Terraform also starts the graph service added on 2026-11-28 (late fix P10-LATE-01, never deployed): about $0.0167 per hour more at one task, $0.40 per day, up to about $0.0333 per hour at two, from public prices; its alarms and target group are not priced ([infra report](agent-runs/phase-10/agent-reports/P10-LATE-01b-infra-engineer.md), RISKS; [pricing record](agent-runs/phase-15/verification/public-pricing-2026-11-20.md)); deploy and load time is extra, and loading A's data needs its own approved loader run. The runbook gives the order: [runbook.md](runbook.md) section 2 (deploy), 3 (smoke test) and 8 (cleanup).
 
 A short live segment, about three minutes, in this order:
 
-1. `scripts/smoke-test.sh --env course --question "Who are the coauthors of John W. Mullennix between 1996 and 2009?" --no-topic --year-from 1996 --year-to 2009`: redirect 301, health, readiness, a query, evidence, replay and 401. This question passed on 2026-11-22 ([run log](agent-runs/phase-15/run-status.md) line 195); it needs A's data loaded.
+1. `scripts/smoke-test.sh --env course --question "Who are the coauthors of John W. Mullennix between 1996 and 2009?" --no-topic --year-from 1996 --year-to 2009`: redirect 301, health, readiness, a query, evidence, replay and 401. Since P10-LATE-01 the script also fetches the first researcher of the answer through the graph service (step 4b), which has never run live. This question passed on 2026-11-22 ([run log](agent-runs/phase-15/run-status.md) line 195); it needs A's data loaded.
 2. The DynamoDB console, one ledger item; the Neptune console during a query.
 3. The CloudWatch dashboards `scholarchain-course-pipeline` and `scholarchain-course-runtime`.
 4. Cleanup, with the record and list mode first (item 22), and the inventory **before** as well as after, which was missed last time.

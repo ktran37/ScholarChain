@@ -107,8 +107,8 @@ run "defaults" {
       alltrue([for k in keys(env) :
         !startswith(k, "SCHOLARCHAIN_AWS_ENDPOINTS_") && !endswith(k, "_BASE_URL") &&
         !contains(["SCHOLARCHAIN_SECRETS_MODEL_ENDPOINT_SECRET_ID", "EMBEDDING_QUEUE_URL", "EMBEDDING_DLQ_URL"], k)
-    ])]) && length(module.runtime.task_environments) == 4
-    error_message = "A deployment sets an endpoint override, a base URL, an old queue name or modelEndpointSecretId."
+    ])]) && length(module.runtime.task_environments) == 5
+    error_message = "A deployment sets an endpoint override, a base URL, an old queue name or modelEndpointSecretId (five task definitions with graph, P10-LATE-01b)."
   }
   # P13B-R3-05: every common config env name is SCHOLARCHAIN_*, so the root cannot produce an AWS SDK
   # endpoint override or a JVM option variable (the modules also refuse them in config_env).
@@ -244,6 +244,62 @@ run "api_min_above_max_refused" {
     api_max_tasks = 2
   }
   expect_failures = [var.api_min_tasks]
+}
+
+# P10-LATE-01b: the graph service's bounds and sizes are validated like the API's.
+run "graph_course_values" {
+  command = plan
+  assert {
+    condition = (
+      var.graph_min_tasks == 1 && var.graph_max_tasks == 2 && var.graph_cpu == 256 && var.graph_memory == 1024 &&
+      var.graph_cpu_target_percent == 60 && var.graph_latency_p95_threshold_seconds == 5 &&
+      module.runtime.task_environments["graph"]["SCHOLARCHAIN_SERVICES_ROLE"] == "graph" &&
+      module.runtime.task_environments["services"]["SCHOLARCHAIN_SERVICES_ROLE"] == "api"
+    )
+    error_message = "P10-LATE-01b: course.tfvars runs the graph service at 256 / 1024, 1..2 tasks, CPU target 60 %, p95 alarm 5 s; role graph on the graph task and api on the services task."
+  }
+}
+
+run "graph_min_tasks_zero_refused" {
+  command = plan
+  variables {
+    graph_min_tasks = 0
+  }
+  expect_failures = [var.graph_min_tasks]
+}
+
+run "graph_min_above_max_refused" {
+  command = plan
+  variables {
+    graph_min_tasks = 3
+    graph_max_tasks = 2
+  }
+  expect_failures = [var.graph_min_tasks]
+}
+
+run "graph_max_tasks_four_refused" {
+  command = plan
+  variables {
+    graph_max_tasks = 4
+  }
+  expect_failures = [var.graph_max_tasks]
+}
+
+run "graph_memory_invalid_for_cpu_refused" {
+  command = plan
+  variables {
+    graph_cpu    = 256
+    graph_memory = 4096
+  }
+  expect_failures = [var.graph_memory]
+}
+
+run "graph_cpu_target_out_of_range_refused" {
+  command = plan
+  variables {
+    graph_cpu_target_percent = 95
+  }
+  expect_failures = [var.graph_cpu_target_percent]
 }
 
 run "api_max_tasks_four_refused" {

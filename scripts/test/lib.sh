@@ -99,6 +99,8 @@ write_outputs() {
     ecs_cluster_name: "scholarchain-course",
     ecs_service_name: "services",
     services_task_definition_arn: "arn:aws:ecs:us-east-1:111122223333:task-definition/scholarchain-course-services:7",
+    graph_service_name: "graph",
+    graph_task_definition_arn: "arn:aws:ecs:us-east-1:111122223333:task-definition/scholarchain-course-graph:4",
     ecr_repository_urls: {services: "111122223333.dkr.ecr.us-east-1.amazonaws.com/scholarchain-course/services",
                           batch: "111122223333.dkr.ecr.us-east-1.amazonaws.com/scholarchain-course/batch"},
     cloudfront_url: "https://d1234abcd.cloudfront.net",

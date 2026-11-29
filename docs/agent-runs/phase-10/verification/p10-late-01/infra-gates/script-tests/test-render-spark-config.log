@@ -1,0 +1,30 @@
+ok - the dry run checks everything, prints the rendered sha256 and writes nothing; no AWS call; no value shown
+ok - --execute writes exactly the template with the seven tokens replaced (byte for byte against an independent sed), mode 600, and prints its sha256 and the template's; no value on stdout
+ok - existing --out: refused (--out already exists (create-only); rerun with --replace)
+ok - create-only (an existing --out is refused), --replace re-renders after a re-apply, and a gitignored <repo>/target/ path is accepted and stays out of git status
+ok - empty graph bucket: refused (the value for ${GRAPH_BUCKET} is empty)
+ok - no rag bucket: refused (the value for ${RAG_BUCKET} is empty)
+ok - no Neptune endpoint output: refused (no Terraform output neptune_endpoint)
+ok - empty vector bucket: refused (the value for ${VECTOR_BUCKET} is empty)
+ok - a bucket name with a quote: refused (the value for ${RAW_BUCKET} is not a bucket name)
+ok - an endpoint with a dollar sign: refused (the value for ${NEPTUNE_ENDPOINT} is not a host name)
+ok - an ARN without an account: refused (the value for ${SCHOLARCHAIN_APPLICATION_AWS_ACCOUNT_ID} is empty)
+ok - an ARN with a short account field: refused (is not a 12-digit account ID)
+ok - neptune_port 8183: refused (neptune_port is 8183, not 8182)
+ok - an index name missing: refused (vector_index_names differ from the template's s3Vectors.indexes names)
+ok - an extra index name: refused (vector_index_names differ)
+ok - a renamed index: refused (vector_index_names differ)
+ok - refused with nothing written and no value shown: an empty or missing bucket, endpoint or vector bucket; a quote or dollar sign in a value; a missing or short account field; neptune_port 8183; a missing, extra or renamed index
+ok - a remaining dollar-brace: refused (a ${ remains after rendering)
+ok - a template without a token: refused (the template has no ${RAG_BUCKET} token)
+ok - a modified template: refused (the template differs from HEAD)
+ok - an untracked template: refused (the template is not tracked by git (commit it first))
+ok - a template with a foreign dollar-brace token, without one of the seven tokens, modified from HEAD, or untracked is refused
+ok - --out inside the repository: refused (is inside the repository and not gitignored)
+ok - relative --out: refused (--out must be an absolute path)
+ok - missing directory: refused (must exist and be a real directory)
+ok - symlink --out: refused (--out is a symlink)
+ok - unknown environment: refused (unknown environment 'prod')
+ok - --out inside the repository (not gitignored), relative, in a missing directory or a symlink is refused; unknown environment refused; a missing --out is a usage error (exit 2)
+ok - the repository's template holds each of the seven tokens exactly once and no other dollar-brace
+PASS: 29 checks (render-spark-config.sh; offline, fake terraform only)

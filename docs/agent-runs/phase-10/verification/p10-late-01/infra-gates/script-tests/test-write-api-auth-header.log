@@ -1,0 +1,24 @@
+ok - the dry run checks the inputs, makes no AWS call and writes nothing
+ok - execute: one GetSecretValue on the Terraform output's api-token entry, one Authorization line, mode 600, no temporary file left; the token is not in the output or on a command line
+ok - the file is one curl header line (curl --header @file, as smoke-test.sh and experiments/lib/sc_tools.py use it)
+ok - existing file without --replace: refused (--out already exists (create-only); rerun with --replace)
+ok - create-only: an existing file is refused before any AWS call; --replace writes a fresh mode-600 copy (idempotent rerun)
+ok - inside the repository: refused (--out must be outside the repository)
+ok - relative path: refused (--out must be an absolute path)
+ok - symlink: refused (--out is a symlink; refusing)
+ok - directory symlink: refused (must exist and be a real directory, not a symlink)
+ok - world-writable directory: refused (is writable by group or others)
+ok - group-writable directory: refused (is writable by group or others)
+ok - missing directory: refused (must exist and be a real directory)
+ok - unknown environment: refused (unknown environment 'prod')
+ok - no environment: refused (--env is required)
+ok - bad secret id: refused (--secret-id must be a Secrets Manager secret ARN)
+ok - local refusals: inside the repository, relative, symlink file or directory, group- or other-writable directory, missing directory, unknown or missing environment, a malformed secret ARN; no AWS call, nothing written
+ok - a missing --out is a usage error (exit 2)
+ok - secret 'not-a-token': refused (nothing written)
+ok - secret 'None': refused (nothing written)
+ok - secret 'REPLACE_ME short': refused (nothing written)
+ok - no such secret: refused (cannot read the api-token secret)
+ok - a malformed, empty or unreadable secret is refused with nothing written and the value not shown
+ok - --deployer-profile is passed to the GetSecretValue call only
+PASS: 23 checks (write-api-auth-header.sh; offline, fakes only)

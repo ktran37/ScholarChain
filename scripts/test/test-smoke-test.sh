@@ -38,6 +38,17 @@ for s in "API token read into a mode-600 header file" "http redirect 301" "healt
   has "$out" "$s"
 done
 ok "all smoke steps pass against a service that enforces QueryCommand's contract"
+# P10-LATE-01b: one authenticated GET /v1/graph/nodes/{id} for the answer's first researcher,
+# percent-encoded, through the same CloudFront URL as every other check.
+has "$out" "graph node orcid:0000-0002-1825-0097 (Researcher) fetched"
+[[ "$(cat "${FAKE_DIR}/graph-node-paths")" == "orcid%3A0000-0002-1825-0097" ]] ||
+  fail "expected one graph node request for orcid%3A0000-0002-1825-0097, got: $(cat "${FAKE_DIR}/graph-node-paths" 2>/dev/null)"
+graph_req="$(grep -F -- "/v1/graph/" "${FAKE_DIR}/curl.log" || true)"
+[[ "$(grep -c . <<<"$graph_req")" == 1 && "$graph_req" == *"--request GET "* && "$graph_req" == *" --header @"* &&
+  "$graph_req" == *" https://d1234abcd.cloudfront.net/v1/graph/nodes/orcid%3A0000-0002-1825-0097" ]] ||
+  fail "the graph request is not one authenticated GET through the CloudFront URL: ${graph_req}"
+[[ "$(line_in "$out" "graph node orcid:")" -gt "$(line_in "$out" "evidence ev-coauthor-edge-")" ]] || fail "the graph check must come after the evidence check"
+ok "P10-LATE-01b: the smoke test fetches the answer's first researcher from /v1/graph/nodes/{id} (authenticated, percent-encoded, CloudFront URL) and keeps its other checks"
 [[ -f "${FAKE_DIR}/last-query.json" ]] || fail "no query body reached the fake service"
 [[ "$(jq -r --slurpfile c "${FAKE_DIR}/contract.json" -f "${TEST_LIB_DIR}/query-validate.jq" "${FAKE_DIR}/last-query.json")" == OK ]] ||
   fail "the smoke query body breaks the QueryCommand contract: $(cat "${FAKE_DIR}/last-query.json")"
@@ -146,6 +157,22 @@ run_refused "answer without evidence" "returned no claim with an evidence ID" "$
 jq -n '{queryId: "q-1", claims: [{evidenceIds: ["ev-coauthor-edge-0123456789abcdef0123456789abcdef"]}]}' >"${FAKE_DIR}/answer.json"
 run_refused "answer without a qry- queryId" "has no qry- queryId" "${S[@]}"
 rm -f "${FAKE_DIR}/answer.json" "${FAKE_DIR}"/idem-*
+
+# P10-LATE-01b: the graph route check fails loudly when the request does not reach the graph
+# service (the API service, role api, answers 404 ROUTE_NOT_FOUND), when the node body is not the
+# researcher, and when the answer names no researcher.
+touch "${FAKE_DIR}/graph-route-missing"
+run_refused "graph route not served (misrouted to the API service)" "graph-node: HTTP 404, expected 200" "${S[@]}"
+has "${T}/refused.out" "ROUTE_NOT_FOUND"
+rm -f "${FAKE_DIR}/graph-route-missing" "${FAKE_DIR}"/idem-*
+jq -n '{nodeId: "orcid:0000-0002-1825-0097", label: "Work", properties: {}, runId: null, links: {neighbors: "/x"}}' >"${FAKE_DIR}/graph-node.json"
+run_refused "graph node is not a Researcher" "graph-node: the 200 body is not the node orcid:0000-0002-1825-0097 with label Researcher" "${S[@]}"
+rm -f "${FAKE_DIR}/graph-node.json" "${FAKE_DIR}"/idem-*
+jq -n '{queryId: "qry-17633000000001a2b3c4d5e6f7a8b", mode: "synchronous", answer: {summary: "s", researchers: []},
+  claims: [{claimId: "claim-1", evidenceIds: ["ev-coauthor-edge-0123456789abcdef0123456789abcdef"]}], links: {}, provenance: {}}' >"${FAKE_DIR}/answer.json"
+run_refused "answer names no researcher" "names no researcher (answer.researchers[].researcherId); the graph route check needs one" "${S[@]}"
+rm -f "${FAKE_DIR}/answer.json" "${FAKE_DIR}"/idem-*
+ok "P10-LATE-01b: a misrouted graph request, a non-Researcher node body and an answer without a researcher each fail the smoke test"
 
 touch "${FAKE_DIR}/no-replay-header"
 run_refused "replay without Idempotency-Replayed" "replay lacks Idempotency-Replayed: true" "${S[@]}"

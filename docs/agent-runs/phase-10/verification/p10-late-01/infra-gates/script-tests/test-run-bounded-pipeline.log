@@ -1,0 +1,72 @@
+ok - default dry run prints the server-side step timeout and idle auto-termination policy, no AWS call
+ok - --max-minutes 5: idle timeout capped by the wall-clock bound (300s), step timeout 240s
+ok - explicit --step-timeout-minutes 15 gives 900s; idle timeout capped at 600s
+ok - --max-minutes 1 refused
+ok - step timeout equal to max-minutes refused
+ok - step timeout zero refused
+ok - release emr-6.13.0 refused
+ok - release emr-5.36.0 refused
+ok - execute release emr-6.3.1 refused
+ok - release emr-6.14.0 accepted
+ok - steps.json: one command-runner.jar step, Args start with timeout --kill-after=60 1200, then env HADOOP_CLIENT_OPTS=-Xmx3072m (P15-WO-06), TERMINATE_CLUSTER
+ok - the hadoop client process sees HADOOP_CLIENT_OPTS=-Xmx3072m -XX:+PrintCommandLineFlags from the step argv
+ok - the direct engine's client heap equals the course Terraform default and tfvars (3072 MiB), and its env element equals the state machine's
+ok - step script copies the jar then execs hadoop jar with the argv unchanged (no glob, no eval)
+ok - step script refuses when the node jar already exists
+ok - a hung step is ended by the timeout wrapper (exit 124), so ActionOnFailure=TERMINATE_CLUSTER applies
+ok - verify: all bounds present -> pass
+ok - verify: policy IdleTimeout differs -> fail
+ok - verify: no policy (None) -> fail
+ok - verify: policy read fails -> fail
+ok - verify: AutoTerminate false -> fail
+ok - verify: step without timeout -> fail
+ok - verify: step timeout differs -> fail
+ok - verify: two steps -> fail
+ok - workflow dry run: no AWS call; execution input matches the state machine input contract
+ok - workflow spark-only dry run builds sparkJarKey and the seven sparkArgs, no Hadoop keys; prints the checked Spark inputs
+ok - P15-WO-16: --run-spark without --spark-jar-key uses jars/scholarchain-spark-assembly.jar
+ok - spark-step-inputs/1: jsonl part format refused
+ok - spark-step-inputs/1: attempt differs refused
+ok - spark-step-inputs/1: Hadoop run of another snapshot refused
+ok - spark-step-inputs/1: Hadoop run in another bucket refused
+ok - spark-step-inputs/1: Hadoop output root instead of the run refused
+ok - spark-step-inputs/1: ER run of another snapshot refused
+ok - spark-step-inputs/1: ER run in the artifact bucket refused
+ok - spark-step-inputs/1: config under another key refused
+ok - spark-step-inputs/1: spark config under another key refused
+ok - spark-step-inputs/1: output root of another snapshot refused
+ok - spark-step-inputs/1: output root under the Hadoop output refused
+ok - spark-step-inputs/1: unknown flag refused
+ok - spark-step-inputs/1: flag without a value refused
+ok - spark-step-inputs/1: repeated flag refused
+ok - spark-step-inputs/1: --attempt missing refused
+ok - spark-step-inputs/1: odd count refused
+ok - spark-step-inputs/1: no arguments refused
+ok - P15-WO-16: the Spark step argv is refused before any AWS call unless it is exactly the seven SparkAnalyticsMain flags with the A/B layout (Hadoop run of this snapshot in the artifact bucket, sequencefile, ER run of this snapshot in the curated bucket, the two fixed configuration keys, graph/spark/<snapshot>, the same attempt)
+ok - P15-WO-16 ties: SPARK_FLAGS = AnalyticsRunner.BaseFlags (--attempt --config --hadoop-format --hadoop-run-dir --output-root --resolution-run-dir --spark-config ); class = modules/workflow spark_args_prefix; sequencefile = PartFormat of the SequenceFile<Text, Text> Hadoop output
+ok - P15-WO-16: the three Spark staging keys are the script's constants and are documented in scripts/README.md
+ok - workflow env dev refused
+ok - workflow step timeout refused
+ok - workflow type mismatch refused
+ok - workflow nodes mismatch refused
+ok - workflow bound too short refused
+ok - workflow spark arg chars refused
+ok - workflow spark key traversal refused
+ok - workflow nothing to run refused
+ok - workflow unset vars on execute refused
+ok - spark flags on direct engine refused
+ok - unknown engine refused
+ok - --capacity managed on the direct engine refused
+ok - unknown --capacity refused
+ok - DBLP object of another release refused
+ok - DBLP object with a path refused
+ok - DBLP sha256 not hex refused
+ok - snapshot starting with a dot refused
+ok - snapshot starting with a hyphen refused
+ok - snapshot of 129 characters refused
+ok - snapshot with a colon refused
+ok - curated bucket name refused
+ok - P15-WO-06 direct dry run: snapshot-2026-11-20 accepted; --dblp-object names the input; the driver gets --export-jsonl-root s3://<curated>/curated/hadoop and the same attempt in the output root and --attempt; the step sets the client heap
+ok - --dblp-object and the driver's --sv dblp= share one release constant (2026-11-01, the pinned DBLP release)
+ok - state machine step script equals STEP_SCRIPT; its Hadoop step starts with timeout --kill-after
+PASS: 71 checks (server-side step timeout and idle auto-termination are planned, built and verified; no AWS call)

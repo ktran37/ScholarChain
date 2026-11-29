@@ -109,7 +109,9 @@ ok "a full plan is never applied before both of its images exist"
 
 HEAD_NOW="$(head_of)"
 TD="$(jq -r .services_task_definition_arn "${FAKE_DIR}/outputs.json")"
+GRAPH_TD="$(jq -r .graph_task_definition_arn "${FAKE_DIR}/outputs.json")" # P10-LATE-01b
 printf '%s\n' "$TD" >"${FAKE_DIR}/live-task-definition"
+printf '%s\n' "$GRAPH_TD" >"${FAKE_DIR}/live-task-definition-graph"
 printf '%s:%s\n' "$REPO_URL" "$SRC" >"${FAKE_DIR}/live-image"
 reset_fake_logs
 out="${T}/exec.out"
@@ -117,6 +119,26 @@ run_ok "execute" "$out" bash scripts/deploy.sh --env course --plan-file "${PLANS
   --push-image --report-dir "${T}/report" --execute
 has "$out" "deployed revision ${SRC}"
 has "$out" "smoke test passed"
+# P10-LATE-01b: the graph retrieval service is waited for and checked like the API service, after it.
+has "$out" "service services: deployed revision ${SRC} (${TD})"
+has "$out" "service graph: deployed revision ${SRC} (${GRAPH_TD})"
+for call in "ecs wait services-stable --cluster scholarchain-course --services graph" \
+  "ecs describe-services --cluster scholarchain-course --services graph --query services[0].taskDefinition --output text" \
+  "ecs describe-task-definition --task-definition ${GRAPH_TD} " \
+  "ecs list-tasks --cluster scholarchain-course --service-name graph --desired-status RUNNING" \
+  "tasks[?taskDefinitionArn!='${GRAPH_TD}'].taskArn"; do
+  aws_calls | grep -qF -- "$call" || fail "deploy.sh did not call: ${call}: $(aws_calls)"
+done
+api_wait="$(aws_calls | grep -nF -- 'ecs wait services-stable --cluster scholarchain-course --services services' | head -n 1 | cut -d: -f1)"
+graph_wait="$(aws_calls | grep -nF -- 'ecs wait services-stable --cluster scholarchain-course --services graph' | head -n 1 | cut -d: -f1)"
+if [[ -z "$api_wait" || -z "$graph_wait" ]] || ((api_wait >= graph_wait)); then
+  fail "expected the API wait before the graph wait: $(aws_calls)"
+fi
+jq -e --arg g "$GRAPH_TD" '.graphTaskDefinition == $g' "${T}/report/deployment.json" >/dev/null ||
+  fail "deployment.json lacks graphTaskDefinition: $(cat "${T}/report/deployment.json")"
+grep -qF "https://d1234abcd.cloudfront.net/v1/graph/nodes/" "${FAKE_DIR}/curl.log" ||
+  fail "the smoke test after the deploy did not call the graph route: $(cat "${FAKE_DIR}/curl.log")"
+ok "P10-LATE-01b: deploy.sh waits for the graph service after the API, checks its live task definition, image tag and running tasks, records graphTaskDefinition, and the smoke test calls /v1/graph/nodes"
 jq -e --arg s "$SRC" --arg h "$HEAD_NOW" --arg td "$TD" --arg d "sha256:$(printf '%s' "$SRC" | shasum -a 256 | cut -c1-64)" '
   .planKind == "full" and .gitSha == $s and .headSha == $h and .taskDefinition == $td and .imageDigest == $d
   and .batchImageDigest == $d
@@ -499,7 +521,8 @@ run_ok "destructive plan with allow-destructive: yes" "$out" bash scripts/deploy
   --skip-smoke --approval-record "$(record "$SRC" "${PLANS}/destructive.tfplan" yes)"
 ok "destructive plan passes the dry run only with allow-destructive: yes"
 
-# P12-R5-06: a routine redeploy (a new image tag: the 5 task-definition replacements, the
+# P12-R5-06: a routine redeploy (a new image tag: the 6 task-definition replacements, with the
+# graph task definition since P10-LATE-01b, the
 # services and the state machine updated; the plan this configuration really makes, from the
 # rollback fixture) needs no allow-destructive: yes. Any other delete or replace still does.
 REDEPLOY="$(cat "${TEST_LIB_DIR}/fixtures/rollback-image-tag-plan.json")"
@@ -507,9 +530,9 @@ make_plan "${PLANS}/redeploy.tfplan" "$SRC" "$REDEPLOY"
 out="${T}/redeploy.out"
 run_ok "routine redeploy with allow-destructive: no" "$out" bash scripts/deploy.sh --env course --plan-file "${PLANS}/redeploy.tfplan" \
   --skip-smoke --approval-record "$(record "$SRC" "${PLANS}/redeploy.tfplan" no)"
-has "$out" "task-definition replacements: 5"
+has "$out" "task-definition replacements: 6"
 has "$out" "destructive entries: 0"
-ok "P12-R5-06: a new image tag (5 task-definition replacements) passes without allow-destructive: yes"
+ok "P12-R5-06: a new image tag (6 task-definition replacements) passes without allow-destructive: yes"
 for extra in '{"address":"module.data_lake.aws_s3_bucket.this[\"raw\"]","type":"aws_s3_bucket","change":{"actions":["delete","create"],"before":{},"after":{}}}' \
   '{"address":"module.dynamodb.aws_dynamodb_table.this[\"RunLedger\"]","type":"aws_dynamodb_table","change":{"actions":["delete"],"before":{},"after":null}}' \
   '{"address":"module.runtime.aws_ecs_task_definition.services","type":"aws_ecs_task_definition","change":{"actions":["delete"],"before":{},"after":null}}'; do
@@ -589,6 +612,23 @@ unset FAKE_TF_APPLY_RC
 printf '%s:%s\n' "$REPO_URL" "$OTHER" >"${FAKE_DIR}/live-image"
 run_refused "service runs another image" "is not tagged ${SRC}" bash scripts/deploy.sh --env course --plan-file "${PLANS}/service.tfplan" \
   --approval-record "$REC" --skip-smoke --report-dir "${T}/r4" --execute
+printf '%s:%s\n' "$REPO_URL" "$SRC" >"${FAKE_DIR}/live-image"
+
+# P10-LATE-01b: the graph service is refused the same way as the API service.
+printf '%s\n' "arn:aws:ecs:us-east-1:111122223333:task-definition/scholarchain-course-graph:3" >"${FAKE_DIR}/live-task-definition-graph"
+run_refused "graph service runs an older task definition" \
+  "service graph runs arn:aws:ecs:us-east-1:111122223333:task-definition/scholarchain-course-graph:3, expected ${GRAPH_TD}" \
+  bash scripts/deploy.sh --env course --plan-file "${PLANS}/service.tfplan" --approval-record "$REC" --skip-smoke --report-dir "${T}/r5" --execute
+printf '%s\n' "$GRAPH_TD" >"${FAKE_DIR}/live-task-definition-graph"
+export FAKE_ECS_WAIT_FAIL_SERVICE=graph
+run_refused "graph service does not become stable" "service graph did not become stable" \
+  bash scripts/deploy.sh --env course --plan-file "${PLANS}/service.tfplan" --approval-record "$REC" --skip-smoke --report-dir "${T}/r6" --execute
+unset FAKE_ECS_WAIT_FAIL_SERVICE
+jq 'del(.graph_service_name)' "${FAKE_DIR}/outputs.json" >"${T}/o.json" && cp "${FAKE_DIR}/outputs.json" "${T}/outputs.keep" && cp "${T}/o.json" "${FAKE_DIR}/outputs.json"
+run_refused "no graph_service_name output" "no graph_service_name or graph_task_definition_arn output after the apply" \
+  bash scripts/deploy.sh --env course --plan-file "${PLANS}/service.tfplan" --approval-record "$REC" --skip-smoke --report-dir "${T}/r7" --execute
+cp "${T}/outputs.keep" "${FAKE_DIR}/outputs.json"
+ok "P10-LATE-01b: deploy.sh refuses a graph service on another task definition, one that does not become stable, and a state without the graph outputs"
 
 # ---------------------------------------------------------------- P16-WO-01c: anthropic-secret plan
 # A plan of plan.sh --anthropic-secret: applied like the bootstrap plan (no image, no push, no

@@ -46,15 +46,17 @@
 #      first, or roll back from the deployed commit;
 #   4. terraform plan with image_tag=<target-sha>, saved and shown in full; refuses unless every
 #      change is one an image_tag change makes, by address (P12-R4-01): replacement (or update) of
-#      the five task definitions whose image follows image_tag, update of the API and worker
-#      services, and update of the batch-task state machine in which only `definition` changes
+#      the six task definitions whose image follows image_tag, update of the API, graph
+#      (P10-LATE-01b) and worker services, and update of the batch-task state machine in which only `definition` changes
 #      (nothing else, nothing deleted, no import: an importing entry is refused, P12-R6-05). The
 #      set is the one the offline apply-then-plan test
 #      plans (infra/terraform/envs/course/tests/image_tag_change.tftest.hcl);
 #   5. --execute: terraform apply of that plan file; waits for services-stable; verifies the
-#      service runs the target SHA; runs the smoke test; writes rollback.json (environment, target
+#      service runs the target SHA, for the API service and then the graph retrieval service
+#      (P10-LATE-01b); runs the smoke test; writes rollback.json (environment, target
 #      SHA, the previously deployed image tag previousImageTag, the HEAD commit whose
-#      configuration was applied headSha (P12-R6-04), task definition, image digest, the batch
+#      configuration was applied headSha (P12-R6-04), task definition, the graph task definition
+#      graphTaskDefinition (P10-LATE-01b), image digest, the batch
 #      image's status and digest batchImage / batchImageDigest (P13B-R3-01), record path).
 #
 # Credentials (human decision P12-R2-01, option b; README "Deployment role"): terraform init,
@@ -87,14 +89,16 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 usage() { sed -n '2,/^set -euo pipefail/p' "${BASH_SOURCE[0]}" | sed '$d' | sed 's/^# \{0,1\}//'; }
 
 # What an image_tag change may change (step 4; P12-R4-01). Terraform addresses in envs/<env>.
+# P10-LATE-01b: plus the graph retrieval service and its task definition (same services image).
 readonly ROLLBACK_TASK_DEFINITIONS=(
   'module.runtime.aws_ecs_task_definition.services'
+  'module.runtime.aws_ecs_task_definition.graph'
   'module.runtime.aws_ecs_task_definition.batch["loader"]'
   'module.runtime.aws_ecs_task_definition.batch["embedding"]'
   'module.runtime.aws_ecs_task_definition.batch["entity-resolution"]'
   'module.embedding_worker.aws_ecs_task_definition.worker'
 )
-readonly ROLLBACK_SERVICES=('module.runtime.aws_ecs_service.services' 'module.embedding_worker.aws_ecs_service.worker')
+readonly ROLLBACK_SERVICES=('module.runtime.aws_ecs_service.services' 'module.runtime.aws_ecs_service.graph' 'module.embedding_worker.aws_ecs_service.worker')
 readonly ROLLBACK_STATE_MACHINE='module.batch_runner.aws_sfn_state_machine.batch'
 
 # record_flag <file> <key>: an optional yes/no record key. Prints "yes" or "no" (absent: "no");
@@ -242,8 +246,8 @@ terraform -chdir="$ROOT" show -json "$PLAN_FILE" >"${REPORT_DIR}/plan.json"
 plan_summary "${REPORT_DIR}/plan.json"
 # P12-R4-01: exactly the resources an image_tag change touches, by address (the set that
 # infra/terraform/envs/course/tests/image_tag_change.tftest.hcl plans, checked by
-# scripts/test/test-terraform-offline.sh): the five task definitions whose image follows image_tag
-# are replaced (or updated); the API and worker services are updated (their task definition);
+# scripts/test/test-terraform-offline.sh): the six task definitions whose image follows image_tag
+# are replaced (or updated); the API, graph and worker services are updated (their task definition);
 # the batch-task state machine is updated, and only its definition may change (it embeds the
 # batch task-definition ARNs). Anything else, at any other address, is refused.
 unexpected="$(jq -r \
@@ -269,9 +273,9 @@ unexpected="$(jq -r \
   | "\(.change.actions | join(","))\(if importing then "+import" else "" end)\t\($addr)"' "${REPORT_DIR}/plan.json")"
 [[ -z "$unexpected" ]] || {
   echo "$unexpected" >&2
-  die "the rollback plan changes more than an image_tag change may (listed above): only the five task definitions, the API and worker services and the batch-task state machine's definition; refusing"
+  die "the rollback plan changes more than an image_tag change may (listed above): only the six task definitions, the API, graph and worker services and the batch-task state machine's definition; refusing"
 }
-ok "rollback plan only replaces the image task definitions, updates the two services and the batch-task state machine's definition"
+ok "rollback plan only replaces the image task definitions, updates the three services and the batch-task state machine's definition"
 
 if ((EXECUTE == 0)); then
   echo "DRY RUN: nothing applied. --execute applies ${PLAN_FILE} and verifies revision ${TARGET} (batch image: ${BATCH_IMAGE_STATUS})."
@@ -289,11 +293,21 @@ step "verify the deployed revision"
 CLUSTER="$(tf_output "$ROOT" ecs_cluster_name | jq -r .)"
 SERVICE="$(tf_output "$ROOT" ecs_service_name | jq -r .)"
 TASK_DEF="$(tf_output "$ROOT" services_task_definition_arn | jq -r .)"
-awsd_wait ecs wait services-stable --cluster "$CLUSTER" --services "$SERVICE" || die "service did not become stable"
-live_td="$(awsd ecs describe-services --cluster "$CLUSTER" --services "$SERVICE" --query 'services[0].taskDefinition' --output text)"
-[[ "$live_td" == "$TASK_DEF" ]] || die "service runs ${live_td}, expected ${TASK_DEF}"
-live_image="$(awsd ecs describe-task-definition --task-definition "$live_td" --query 'taskDefinition.containerDefinitions[0].image' --output text)"
-[[ "$live_image" == *":${TARGET}" ]] || die "service image ${live_image} is not tagged ${TARGET}"
+# P10-LATE-01b: the graph retrieval service is rolled back by the same plan and checked the same way.
+GRAPH_SERVICE="$(tf_output "$ROOT" graph_service_name 2>/dev/null | jq -r '. // empty' 2>/dev/null || true)"
+GRAPH_TASK_DEF="$(tf_output "$ROOT" graph_task_definition_arn 2>/dev/null | jq -r '. // empty' 2>/dev/null || true)"
+[[ -n "$GRAPH_SERVICE" && -n "$GRAPH_TASK_DEF" ]] ||
+  die "no graph_service_name or graph_task_definition_arn output after the apply; the graph service cannot be verified"
+for svc_td in "${SERVICE}|${TASK_DEF}" "${GRAPH_SERVICE}|${GRAPH_TASK_DEF}"; do
+  svc="${svc_td%%|*}"
+  want_td="${svc_td#*|}"
+  awsd_wait ecs wait services-stable --cluster "$CLUSTER" --services "$svc" || die "service ${svc} did not become stable"
+  live_td="$(awsd ecs describe-services --cluster "$CLUSTER" --services "$svc" --query 'services[0].taskDefinition' --output text)"
+  [[ "$live_td" == "$want_td" ]] || die "service ${svc} runs ${live_td}, expected ${want_td}"
+  live_image="$(awsd ecs describe-task-definition --task-definition "$live_td" --query 'taskDefinition.containerDefinitions[0].image' --output text)"
+  [[ "$live_image" == *":${TARGET}" ]] || die "service ${svc} image ${live_image} is not tagged ${TARGET}"
+  ok "service ${svc} runs ${TARGET} (${want_td})"
+done
 ok "service runs ${TARGET}"
 
 if ((SKIP_SMOKE == 0)); then
@@ -305,10 +319,10 @@ fi
 # P12-R6-04: after a rollback the image_tag output no longer names the configuration commit, so
 # the record keeps both: headSha (whose configuration was applied) and previousImageTag (the
 # image tag deployed before this rollback).
-jq -n --arg env "$ENVIRONMENT" --arg sha "$TARGET" --arg head "$HEAD" --arg prev "$DEPLOYED_TAG" --arg td "$TASK_DEF" \
+jq -n --arg env "$ENVIRONMENT" --arg sha "$TARGET" --arg head "$HEAD" --arg prev "$DEPLOYED_TAG" --arg td "$TASK_DEF" --arg gtd "$GRAPH_TASK_DEF" \
   --arg digest "$DIGEST" --arg bstatus "$BATCH_IMAGE_STATUS" --arg bdigest "$BATCH_DIGEST" \
   --arg record "${SC_RECORD_CANON#"${SC_REPO_ROOT}/"}" --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-  '{environment:$env, rolledBackTo:$sha, previousImageTag:$prev, headSha:$head, taskDefinition:$td, imageDigest:$digest,
+  '{environment:$env, rolledBackTo:$sha, previousImageTag:$prev, headSha:$head, taskDefinition:$td, graphTaskDefinition:$gtd, imageDigest:$digest,
     batchImage:$bstatus, batchImageDigest:(if $bdigest == "" then null else $bdigest end),
     approvalRecord:$record, finishedAt:$at}' \
   >"${REPORT_DIR}/rollback.json"

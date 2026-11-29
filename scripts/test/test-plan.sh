@@ -160,10 +160,10 @@ ok "plan.sh flags destructive, protected-role and scale-down changes"
 # P12-R5-06: a new image tag replaces the task definitions; that is not flagged as destructive.
 cp "${TEST_LIB_DIR}/fixtures/rollback-image-tag-plan.json" "${FAKE_DIR}/plan-changes.json"
 run_ok "plan of a new image tag" "$out" "${P[@]}"
-has "$out" "task-definition replacements: 5"
+has "$out" "task-definition replacements: 6"
 has "$out" "destructive entries: 0"
 hasnt "$out" "deploy.sh requires 'allow-destructive: yes'"
-ok "P12-R5-06: a plan of a new image tag (5 task-definition replacements) is not flagged destructive"
+ok "P12-R5-06: a plan of a new image tag (6 task-definition replacements, with graph since P10-LATE-01b) is not flagged destructive"
 rm "${FAKE_DIR}/plan-changes.json"
 
 # P12-R2-03: a dirty tree is refused before any call, unless --review-only.

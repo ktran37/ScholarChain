@@ -22,9 +22,15 @@ echo '[]' >"${FAKE_DIR}/plan-changes-${DEPLOYED}.json"
 printf '%s\n' "$TARGET" >"${FAKE_DIR}/ecr-tags"
 TD="$(jq -r .services_task_definition_arn "${FAKE_DIR}/outputs.json")"
 printf '%s\n' "$TD" >"${FAKE_DIR}/live-task-definition"
+GRAPH_TD="$(jq -r .graph_task_definition_arn "${FAKE_DIR}/outputs.json")" # P10-LATE-01b
+printf '%s\n' "$GRAPH_TD" >"${FAKE_DIR}/live-task-definition-graph"
 printf '%s:%s\n' "$(jq -r .ecr_repository_urls.services "${FAKE_DIR}/outputs.json")" "$TARGET" >"${FAKE_DIR}/live-image"
 ROLLBACK_PLAN="${TEST_LIB_DIR}/fixtures/rollback-image-tag-plan.json"
-[[ "$(jq length "$ROLLBACK_PLAN")" == 8 ]] || fail "the rollback fixture should hold the 8 changes of an image_tag change"
+# P10-LATE-01b: 10 = six task definitions (plus graph), three services (plus graph), the state machine.
+[[ "$(jq length "$ROLLBACK_PLAN")" == 10 ]] || fail "the rollback fixture should hold the 10 changes of an image_tag change"
+for a in module.runtime.aws_ecs_task_definition.graph module.runtime.aws_ecs_service.graph; do
+  jq -e --arg a "$a" 'any(.[]; .address == $a)' "$ROLLBACK_PLAN" >/dev/null || fail "the rollback fixture lacks ${a}"
+done
 cp "$ROLLBACK_PLAN" "${FAKE_DIR}/plan-changes.json"
 # --execute runs Terraform under the human's own credentials (P12-R3-09); the fake caller is a
 # human administrator role. The read-only and deployment roles are refused below.
@@ -60,7 +66,7 @@ REC="$(record "$TARGET")"
 reset_fake_logs
 out="${T}/dry.out"
 run_ok "rollback dry run" "$out" "${R[@]}" --approval-record "$REC" --report-dir "${T}/dry"
-has "$out" "rollback plan only replaces the image task definitions, updates the two services and the batch-task state machine's definition"
+has "$out" "rollback plan only replaces the image task definitions, updates the three services and the batch-task state machine's definition"
 has "$out" "DRY RUN: nothing applied"
 no_apply "rollback dry run"
 tf_calls | grep -q -- "-var=image_tag=${TARGET} -out=" || fail "rollback plan args: $(tf_calls)"
@@ -158,6 +164,17 @@ run_ok "rollback execute" "$out" "${R[@]}" --approval-record "$REC" --skip-smoke
 has "$out" "service runs ${TARGET}"
 jq -e --arg t "$TARGET" --arg td "$TD" '.rolledBackTo == $t and .taskDefinition == $td' "${T}/exec/rollback.json" >/dev/null ||
   fail "rollback.json: $(cat "${T}/exec/rollback.json")"
+# P10-LATE-01b: the graph service is waited for and checked after the API service.
+has "$out" "service services runs ${TARGET} (${TD})"
+has "$out" "service graph runs ${TARGET} (${GRAPH_TD})"
+for call in "ecs wait services-stable --cluster scholarchain-course --services graph" \
+  "ecs describe-services --cluster scholarchain-course --services graph --query services[0].taskDefinition --output text" \
+  "ecs describe-task-definition --task-definition ${GRAPH_TD} "; do
+  aws_calls | grep -qF -- "$call" || fail "rollback.sh did not call: ${call}: $(aws_calls)"
+done
+jq -e --arg g "$GRAPH_TD" '.graphTaskDefinition == $g' "${T}/exec/rollback.json" >/dev/null ||
+  fail "rollback.json lacks graphTaskDefinition: $(cat "${T}/exec/rollback.json")"
+ok "P10-LATE-01b: rollback.sh waits for the graph service, checks its live task definition and image tag, and records graphTaskDefinition"
 tf_calls | grep -qx -- "apply -input=false -no-color ${T}/exec/rollback.tfplan" || fail "apply of another file: $(tf_calls)"
 ok "execute: applies exactly the restricted plan file, verifies the target revision, writes rollback.json"
 jq -e '.batchImage == "present" and (.batchImageDigest | startswith("sha256:"))' "${T}/exec/rollback.json" >/dev/null ||
@@ -328,5 +345,24 @@ ok "rollback.sh refuses TF_VAR_* and TF_CLI_ARGS* before any Terraform or AWS ca
 
 printf '%s:%s\n' "$(jq -r .ecr_repository_urls.services "${FAKE_DIR}/outputs.json")" "$(head_of)" >"${FAKE_DIR}/live-image"
 run_refused "service still on another image after apply" "is not tagged ${TARGET}" "${R[@]}" --approval-record "$REC" --skip-smoke --report-dir "${T}/r4" --execute
+printf '%s:%s\n' "$(jq -r .ecr_repository_urls.services "${FAKE_DIR}/outputs.json")" "$TARGET" >"${FAKE_DIR}/live-image"
+
+# P10-LATE-01b: the graph service, refused like the API service; and the graph addresses are part
+# of the rollback filter (a plan that also changes something else at a graph address is refused).
+printf '%s\n' "arn:aws:ecs:us-east-1:111122223333:task-definition/scholarchain-course-graph:3" >"${FAKE_DIR}/live-task-definition-graph"
+run_refused "graph service still on the old task definition" \
+  "service graph runs arn:aws:ecs:us-east-1:111122223333:task-definition/scholarchain-course-graph:3, expected ${GRAPH_TD}" \
+  "${R[@]}" --approval-record "$REC" --skip-smoke --report-dir "${T}/r5" --execute
+printf '%s\n' "$GRAPH_TD" >"${FAKE_DIR}/live-task-definition-graph"
+export FAKE_ECS_WAIT_FAIL_SERVICE=graph
+run_refused "graph service does not become stable" "service graph did not become stable" \
+  "${R[@]}" --approval-record "$REC" --skip-smoke --report-dir "${T}/r6" --execute
+unset FAKE_ECS_WAIT_FAIL_SERVICE
+jq 'map(if .address == "module.runtime.aws_ecs_service.graph" then .change.actions = ["delete","create"] else . end)' "$ROLLBACK_PLAN" >"${FAKE_DIR}/plan-changes.json"
+run_refused "graph service replaced in the rollback plan" "the rollback plan changes more than an image_tag change may" \
+  "${R[@]}" --approval-record "$REC" --report-dir "${T}/r7"
+has "${T}/refused.out" "delete,create	module.runtime.aws_ecs_service.graph"
+cp "$ROLLBACK_PLAN" "${FAKE_DIR}/plan-changes.json"
+ok "P10-LATE-01b: rollback.sh refuses a graph service on the old task definition, one that does not become stable, and a plan that replaces the graph service"
 
 echo "PASS: ${PASS} checks (scripts/rollback.sh; offline, fakes only)"

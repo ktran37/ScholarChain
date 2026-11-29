@@ -1,0 +1,106 @@
+tests/offline.tftest.hcl... in progress
+  run "vpc_origin_internal_alb"... pass
+  run "public_alb_fallback"... pass
+  run "api_scaling"... pass
+  run "api_scaling_bounds_follow_variables"... pass
+  run "ecr_lifecycle"... pass
+  run "task_model_env"... pass
+  run "task_embedding_model_matches_provider"... pass
+  run "task_embedding_model_without_common_model"... pass
+  run "provider_switch_in_common_env_refused"... pass
+  run "model_endpoint_secret_in_common_env_refused"... pass
+  run "endpoint_override_refused"... pass
+  run "base_url_refused"... pass
+  run "localhost_url_refused"... pass
+  run "aws_endpoint_url_refused"... pass
+  run "aws_endpoint_url_service_refused"... pass
+  run "java_tool_options_refused"... pass
+  run "java_opts_refused"... pass
+  run "jdk_java_options_refused"... pass
+  run "lower_case_endpoint_name_refused"... pass
+  run "task_model_env_output"... pass
+  run "task_environment"... pass
+  run "loader_get_index"... pass
+  run "task_model_limits"... pass
+  run "task_model_limits_win_over_common_env"... pass
+  run "task_role_s3_writes"... pass
+  run "evidence_lookup_grant"... pass
+  run "batch_task_sizes"... pass
+  run "log_group_names_output"... pass
+  run "graph_service"... fail
+
+Error: Test assertion failed
+
+  on tests/offline.tftest.hcl line 709, in run "graph_service":
+ 709:     condition = (
+ 710:       one(one(aws_lb_listener_rule.graph.condition).path_pattern).values == toset(["/v1/graph/*"]) &&
+ 711:       length(aws_lb_listener_rule.graph.condition) == 1 &&
+ 712:       one(aws_lb_listener_rule.graph.action).type == "forward" &&
+ 713:       one(aws_lb_listener_rule.graph.action).target_group_arn == aws_lb_target_group.graph.arn &&
+ 714:       aws_lb_target_group.graph.arn != aws_lb_target_group.services.arn &&
+ 715:       one(aws_ecs_service.graph.load_balancer).target_group_arn == aws_lb_target_group.graph.arn &&
+ 716:       one(aws_lb_listener.http.default_action).target_group_arn == aws_lb_target_group.services.arn
+ 717:     )
+    ├────────────────
+    │ aws_ecs_service.graph.load_balancer is [
+    │     {
+    │       "advanced_configuration": [],
+    │       "container_name": "graph",
+    │       "container_port": 8080,
+    │       "elb_name": null,
+    │       "target_group_arn": "arn:aws:elasticloadbalancing:us-east-1:111122223333:targetgroup/scholarchain-course-graph/fedcba9876543210"
+    │     }
+    │   ]
+    │ aws_lb_listener.http.default_action is [
+    │     {
+    │       "authenticate_cognito": [],
+    │       "authenticate_oidc": [],
+    │       "fixed_response": [],
+    │       "forward": [],
+    │       "jwt_validation": [],
+    │       "order": "(not yet known)",
+    │       "redirect": [],
+    │       "target_group_arn": "arn:aws:elasticloadbalancing:us-east-1:111122223333:targetgroup/scholarchain-course-svc/0123456789abcdef",
+    │       "type": "forward"
+    │     }
+    │   ]
+    │ aws_lb_listener_rule.graph.action is [
+    │     {
+    │       "authenticate_cognito": [],
+    │       "authenticate_oidc": [],
+    │       "fixed_response": [],
+    │       "forward": [],
+    │       "jwt_validation": [],
+    │       "order": "(not yet known)",
+    │       "redirect": [],
+    │       "target_group_arn": "arn:aws:elasticloadbalancing:us-east-1:111122223333:targetgroup/scholarchain-course-graph/fedcba9876543210",
+    │       "type": "forward"
+    │     }
+    │   ]
+    │ aws_lb_listener_rule.graph.condition is [
+    │     {
+    │       "host_header": [],
+    │       "http_header": [],
+    │       "http_request_method": [],
+    │       "path_pattern": [
+    │         {
+    │           "regex_values": null,
+    │           "values": [
+    │             "/v1/*"
+    │           ]
+    │         }
+    │       ],
+    │       "query_string": [],
+    │       "source_ip": []
+    │     }
+    │   ]
+    │ aws_lb_target_group.graph.arn is "arn:aws:elasticloadbalancing:us-east-1:111122223333:targetgroup/scholarchain-course-graph/fedcba9876543210"
+    │ aws_lb_target_group.services.arn is "arn:aws:elasticloadbalancing:us-east-1:111122223333:targetgroup/scholarchain-course-svc/0123456789abcdef"
+
+P10-LATE-01b: the listener rule forwards /v1/graph/* to the graph target
+group; the default action stays the API target group.
+  run "graph_scaling_bounds_follow_variables"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... fail
+
+Failure! 29 passed, 1 failed.

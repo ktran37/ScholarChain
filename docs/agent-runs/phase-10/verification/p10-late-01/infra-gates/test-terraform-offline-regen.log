@@ -1,0 +1,123 @@
+modules/runtime local_embedding_model = rag EmbeddingModels.LocalHashId (local.scholarchain-feature-hash-v1)
+envs/course:   run "anthropic_secret_plan"... pass
+envs/course:   run "deployed_task_environments"... pass
+envs/course:   run "deploy_revision_a"... pass
+envs/course:   run "no_drift_plan_at_revision_a"... pass
+envs/course:   run "rollback_plan_to_revision_b"... pass
+envs/course:   run "defaults"... pass
+envs/course:   run "secret_id_in_app_config_refused"... pass
+envs/course:   run "provider_switch_in_app_config_refused"... pass
+envs/course:   run "endpoint_override_in_app_config_refused"... pass
+envs/course:   run "base_url_in_app_config_refused"... pass
+envs/course:   run "localhost_queue_in_app_config_refused"... pass
+envs/course:   run "worker_command_of_another_family_refused"... pass
+envs/course:   run "worker_command_default"... pass
+envs/course:   run "worker_command_follows_the_queue_visibility_timeout"... pass
+envs/course:   run "worker_command_empty_refused"... pass
+envs/course:   run "worker_command_without_bounds_refused"... pass
+envs/course:   run "max_workers_one"... pass
+envs/course:   run "operations_limits_follow_variables"... pass
+envs/course:   run "api_min_tasks_zero_refused"... pass
+envs/course:   run "api_min_above_max_refused"... pass
+envs/course:   run "graph_course_values"... pass
+envs/course:   run "graph_min_tasks_zero_refused"... pass
+envs/course:   run "graph_min_above_max_refused"... pass
+envs/course:   run "graph_max_tasks_four_refused"... pass
+envs/course:   run "graph_memory_invalid_for_cpu_refused"... pass
+envs/course:   run "graph_cpu_target_out_of_range_refused"... pass
+envs/course:   run "api_max_tasks_four_refused"... pass
+envs/course:   run "max_workers_four_refused"... pass
+envs/course:   run "max_workers_zero_refused"... pass
+envs/course:   run "operations_key_in_app_config_refused"... pass
+envs/course:   run "moving_worker_image_tag_refused"... pass
+envs/course:   run "deadline_above_cloudfront_timeout_refused"... pass
+envs/course:   run "slow_scale_in_cooldown_refused"... pass
+envs/course:   run "scale_in_window_below_start_cooldown_refused"... pass
+envs/course:   run "longer_start_cooldown_needs_a_longer_scale_in_window"... pass
+envs/course:   run "emr_capacity_modes_and_client_heap"... pass
+envs/course:   run "emr_client_heap_out_of_range_refused"... pass
+envs/course:   run "readonly_s3vectors_policy_is_metadata_only"... pass
+envs/course: the no-drift plan (revision A planned again after its apply) changes nothing (P12-R6-02)
+fixture rewritten: /Users/ktran/Downloads/cs441/ScholarChain/scripts/test/fixtures/rollback-image-tag-plan.json
+envs/course: image_tag change plans exactly the 10 changes of the rollback fixture:
+  update	module.batch_runner.aws_sfn_state_machine.batch
+  update	module.embedding_worker.aws_ecs_service.worker
+  delete,create	module.embedding_worker.aws_ecs_task_definition.worker
+  update	module.runtime.aws_ecs_service.graph
+  update	module.runtime.aws_ecs_service.services
+  delete,create	module.runtime.aws_ecs_task_definition.batch["embedding"]
+  delete,create	module.runtime.aws_ecs_task_definition.batch["entity-resolution"]
+  delete,create	module.runtime.aws_ecs_task_definition.batch["loader"]
+  delete,create	module.runtime.aws_ecs_task_definition.graph
+  delete,create	module.runtime.aws_ecs_task_definition.services
+envs/course: plan.sh --anthropic-secret (-target=module.identity.aws_secretsmanager_secret.this["anthropic"]) plans exactly 1 create, no import, name scholarchain-course/anthropic, recovery window 0 days, AWS-managed key (P16-WO-01c)
+tests/offline.tftest.hcl... in progress
+  run "vpc_origin_internal_alb"... pass
+  run "public_alb_fallback"... pass
+  run "api_scaling"... pass
+  run "api_scaling_bounds_follow_variables"... pass
+  run "ecr_lifecycle"... pass
+  run "task_model_env"... pass
+  run "task_embedding_model_matches_provider"... pass
+  run "task_embedding_model_without_common_model"... pass
+  run "provider_switch_in_common_env_refused"... pass
+  run "model_endpoint_secret_in_common_env_refused"... pass
+  run "endpoint_override_refused"... pass
+  run "base_url_refused"... pass
+  run "localhost_url_refused"... pass
+  run "aws_endpoint_url_refused"... pass
+  run "aws_endpoint_url_service_refused"... pass
+  run "java_tool_options_refused"... pass
+  run "java_opts_refused"... pass
+  run "jdk_java_options_refused"... pass
+  run "lower_case_endpoint_name_refused"... pass
+  run "task_model_env_output"... pass
+  run "task_environment"... pass
+  run "loader_get_index"... pass
+  run "task_model_limits"... pass
+  run "task_model_limits_win_over_common_env"... pass
+  run "task_role_s3_writes"... pass
+  run "evidence_lookup_grant"... pass
+  run "batch_task_sizes"... pass
+  run "log_group_names_output"... pass
+  run "graph_service"... fail
+
+Error: Test assertion failed
+
+  on tests/offline.tftest.hcl line 752, in run "graph_service":
+ 752:     condition = (
+ 753:       aws_cloudwatch_metric_alarm.graph_latency_p95.namespace == "AWS/ApplicationELB" &&
+ 754:       aws_cloudwatch_metric_alarm.graph_latency_p95.metric_name == "TargetResponseTime" &&
+ 755:       aws_cloudwatch_metric_alarm.graph_latency_p95.extended_statistic == "p95" &&
+ 756:       aws_cloudwatch_metric_alarm.graph_latency_p95.statistic == null &&
+ 757:       aws_cloudwatch_metric_alarm.graph_latency_p95.threshold == 5 &&
+ 758:       aws_cloudwatch_metric_alarm.graph_latency_p95.dimensions == {
+ 759:         LoadBalancer = "app/scholarchain-course-alb/0123456789abcdef"
+ 760:         TargetGroup  = "targetgroup/scholarchain-course-graph/fedcba9876543210"
+ 761:       } &&
+ 762:       tolist(aws_cloudwatch_metric_alarm.graph_latency_p95.alarm_actions) == [var.alerts_topic_arn]
+ 763:     )
+    ├────────────────
+    │ aws_cloudwatch_metric_alarm.graph_latency_p95.alarm_actions is [
+    │     "arn:aws:sns:us-east-1:111122223333:alerts"
+    │   ]
+    │ aws_cloudwatch_metric_alarm.graph_latency_p95.dimensions is {
+    │     "LoadBalancer": "app/scholarchain-course-alb/0123456789abcdef",
+    │     "TargetGroup": "targetgroup/scholarchain-course-graph/fedcba9876543210"
+    │   }
+    │ aws_cloudwatch_metric_alarm.graph_latency_p95.extended_statistic is "p95"
+    │ aws_cloudwatch_metric_alarm.graph_latency_p95.metric_name is "TargetResponseTime"
+    │ aws_cloudwatch_metric_alarm.graph_latency_p95.namespace is "AWS/ApplicationELB"
+    │ aws_cloudwatch_metric_alarm.graph_latency_p95.statistic is null
+    │ aws_cloudwatch_metric_alarm.graph_latency_p95.threshold is 5
+    │ var.alerts_topic_arn is "arn:aws:sns:us-east-1:111122223333:alerts"
+
+P10-LATE-01b: the graph latency alarm is the p95 of AWS/ApplicationELB
+TargetResponseTime on the graph target group (threshold 5 s), notifying the
+alerts topic.
+  run "graph_scaling_bounds_follow_variables"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... fail
+
+Failure! 29 passed, 1 failed.
+FAIL: terraform test in modules/runtime

@@ -1,8 +1,9 @@
 # Observability (README module 12; decisions 11, 20).
 #
-# Three dashboards (the decision 11 maximum) and eight alarms here, plus four in
-# modules/embedding-worker (start and empty-queue scaling alarms, both metric math; backlog
-# scaling alarm; DLQ not empty). The API latency
+# Three dashboards (the decision 11 maximum) and ten alarms here (P10-LATE-01b added
+# graph-ecs-cpu and graph-ecs-memory), plus four in modules/embedding-worker (start and
+# empty-queue scaling alarms, both metric math; backlog scaling alarm; DLQ not empty) and one in
+# modules/runtime (graph-latency-p95, the graph target group's p95). The API latency
 # alarm is api-latency-p95 (ALB TargetResponseTime; item 20). NO custom metrics: every widget uses
 # AWS-vended metrics (ALB, CloudFront, ECS service, Neptune, DynamoDB, EMR, Step Functions; free
 # basic metrics) or a CloudWatch Logs Insights query over task log groups (paid per GB
@@ -43,6 +44,10 @@ variable "alb_arn_suffix" { type = string }
 variable "target_group_suffix" { type = string }
 variable "ecs_cluster_name" { type = string }
 variable "ecs_service_name" { type = string }
+# P10-LATE-01b: the graph retrieval service (modules/runtime aws_ecs_service.graph) and its target
+# group's ARN suffix; every widget and alarm that names the API service by name names it too.
+variable "graph_service_name" { type = string }
+variable "graph_target_group" { type = string }
 variable "neptune_cluster_id" { type = string }
 variable "table_names" { type = map(string) }
 variable "state_machine_arn" { type = string }
@@ -137,12 +142,13 @@ resource "aws_cloudwatch_log_resource_policy" "ecs_events" {
 }
 
 locals {
-  r   = var.region
-  alb = ["LoadBalancer", var.alb_arn_suffix]
-  ecs = ["ClusterName", var.ecs_cluster_name, "ServiceName", var.ecs_service_name]
-  nep = ["DBClusterIdentifier", var.neptune_cluster_id]
-  sfn = ["StateMachineArn", var.state_machine_arn]
-  lg  = "SOURCE '${var.services_log_group}'"
+  r     = var.region
+  alb   = ["LoadBalancer", var.alb_arn_suffix]
+  ecs   = ["ClusterName", var.ecs_cluster_name, "ServiceName", var.ecs_service_name]
+  graph = ["ClusterName", var.ecs_cluster_name, "ServiceName", var.graph_service_name]
+  nep   = ["DBClusterIdentifier", var.neptune_cluster_id]
+  sfn   = ["StateMachineArn", var.state_machine_arn]
+  lg    = "SOURCE '${var.services_log_group}'"
   # Several log groups: "SOURCE 'a' | SOURCE 'b' | <query>" (CloudWatch dashboard body structure,
   # log widget `query`:
   # https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Dashboard-Body-Structure.html).
@@ -158,6 +164,8 @@ locals {
           concat(["AWS/ApplicationELB", "TargetResponseTime"], local.alb, [{ stat = "p50" }]),
           concat(["AWS/ApplicationELB", "TargetResponseTime"], local.alb, [{ stat = "p95" }]),
           concat(["AWS/ApplicationELB", "TargetResponseTime"], local.alb, [{ stat = "p99" }]),
+          # P10-LATE-01b: the graph service's own p95 (its target group; graph-latency-p95 alarm).
+          concat(["AWS/ApplicationELB", "TargetResponseTime", "TargetGroup", var.graph_target_group], local.alb, [{ stat = "p95", label = "graph p95" }]),
         ]
       }
     },
@@ -176,20 +184,24 @@ locals {
     {
       type = "metric", x = 0, y = 6, width = 12, height = 6
       properties = {
-        title = "ECS service CPU and memory (%)", region = local.r, view = "timeSeries", period = 60, stat = "Average"
+        title = "ECS service CPU and memory (%; API and graph services)", region = local.r, view = "timeSeries", period = 60, stat = "Average"
         metrics = [
           concat(["AWS/ECS", "CPUUtilization"], local.ecs),
           concat(["AWS/ECS", "MemoryUtilization"], local.ecs),
+          concat(["AWS/ECS", "CPUUtilization"], local.graph),
+          concat(["AWS/ECS", "MemoryUtilization"], local.graph),
         ]
       }
     },
     {
       type = "metric", x = 12, y = 6, width = 12, height = 6
       properties = {
-        title = "API task count (LiveTaskCount, healthy targets; 1 min) and CloudFront", region = local.r, view = "timeSeries", period = 60
+        title = "API and graph task counts (LiveTaskCount, healthy targets; 1 min) and CloudFront", region = local.r, view = "timeSeries", period = 60
         metrics = [
           concat(["AWS/ECS", "LiveTaskCount"], local.ecs, [{ stat = "Maximum" }]),
           concat(["AWS/ApplicationELB", "HealthyHostCount", "TargetGroup", var.target_group_suffix], local.alb, [{ stat = "Minimum" }]),
+          concat(["AWS/ECS", "LiveTaskCount"], local.graph, [{ stat = "Maximum" }]),
+          concat(["AWS/ApplicationELB", "HealthyHostCount", "TargetGroup", var.graph_target_group], local.alb, [{ stat = "Minimum" }]),
           ["AWS/CloudFront", "Requests", "DistributionId", var.cloudfront_dist_id, "Region", "Global", { stat = "Sum", region = "us-east-1" }],
           ["AWS/CloudFront", "5xxErrorRate", "DistributionId", var.cloudfront_dist_id, "Region", "Global", { stat = "Average", region = "us-east-1" }],
         ]
@@ -359,6 +371,15 @@ locals {
     "ecs-memory" = {
       description = "Service memory high", namespace = "AWS/ECS", metric = "MemoryUtilization"
       dimensions  = { ClusterName = var.ecs_cluster_name, ServiceName = var.ecs_service_name }, statistic = "Average", extended = null, threshold = 85, op = "GreaterThanThreshold", period = 300
+    }
+    # P10-LATE-01b: the same two service alarms for the graph service.
+    "graph-ecs-cpu" = {
+      description = "Graph service CPU high", namespace = "AWS/ECS", metric = "CPUUtilization"
+      dimensions  = { ClusterName = var.ecs_cluster_name, ServiceName = var.graph_service_name }, statistic = "Average", extended = null, threshold = 85, op = "GreaterThanThreshold", period = 300
+    }
+    "graph-ecs-memory" = {
+      description = "Graph service memory high", namespace = "AWS/ECS", metric = "MemoryUtilization"
+      dimensions  = { ClusterName = var.ecs_cluster_name, ServiceName = var.graph_service_name }, statistic = "Average", extended = null, threshold = 85, op = "GreaterThanThreshold", period = 300
     }
     "neptune-cpu" = {
       description = "Neptune CPU high", namespace = "AWS/Neptune", metric = "CPUUtilization"

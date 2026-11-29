@@ -3,6 +3,7 @@ package org.scholarchain.services
 import java.nio.file.Paths as JPaths
 
 import org.scholarchain.core.config.{ConfigLoader, ScholarChainConfig}
+import org.scholarchain.services.api.ServiceRole
 import org.scholarchain.services.app.{LogSink, ServiceSettings}
 import org.scholarchain.services.auth.{LocalFileTokenSource, SecretsManagerTokenSource, TokenSource}
 import org.scholarchain.services.deployed.{Access, DeployedComposition, DeployedRules}
@@ -22,6 +23,15 @@ import org.scholarchain.storage.api.SecretReader
   *     authenticated routes and exits. `DeployedComposition` builds the live ports and model
   *     clients after the deployed refusals (no endpoint override, default base URLs only, no
   *     localhost queue URL). Binds `0.0.0.0` by default.
+  *   - `SCHOLARCHAIN_SERVICES_ROLE` (P10-LATE-01a): `all`, `api` or `graph` (default `all` when
+  *     unset or empty), the routes this process serves (`api.ServiceRole`, `Routes.forRole`). The
+  *     same image runs as two ECS services: `api` (every route except
+  *     `GET /v1/graph/nodes/{nodeId}` and `GET /v1/graph/nodes/{nodeId}/neighbors`) and `graph`
+  *     (only those two, plus `/healthz`, `/readyz` and `/metrics`). A route the role does not serve
+  *     answers like an unknown route (404 `ROUTE_NOT_FOUND`). Authentication, scopes, readiness,
+  *     the probe listener, the error model and the metrics are the same in every role. Any other
+  *     value is refused at startup (`RoleRefusal`), checked right after the mode. The `started`
+  *     line names the role.
   *   - `SCHOLARCHAIN_SERVICES_HOST`, `SCHOLARCHAIN_SERVICES_PORT` (default 8080).
   *   - `SCHOLARCHAIN_SERVICES_PROBE_PORT` (optional, no default): a second listener that serves
   *     only `/healthz` and `/readyz`, for probes that must not share threads with client
@@ -46,6 +56,28 @@ object Startup {
       case "deployed" => Right(Mode.deployed)
       case _          => Left("SCHOLARCHAIN_SERVICES_MODE must be local or deployed")
     }
+
+  val RoleRefusal: String = "SCHOLARCHAIN_SERVICES_ROLE must be all, api or graph"
+
+  /** The process role (`SCHOLARCHAIN_SERVICES_ROLE`); unset or empty is `all`. */
+  def role(env: Map[String, String]): Either[String, ServiceRole] =
+    env.get("SCHOLARCHAIN_SERVICES_ROLE").filter(_.nonEmpty).getOrElse("all") match {
+      case "all"   => Right(ServiceRole.all)
+      case "api"   => Right(ServiceRole.api)
+      case "graph" => Right(ServiceRole.graph)
+      case _       => Left(RoleRefusal)
+    }
+
+  /** The `started` log line (`Main`): the bound port, the probe port (or null) and the role. */
+  def startedLine(port: Int, probePort: Option[Int], role: ServiceRole): String =
+    ujson.write(
+      ujson.Obj(
+        "event" -> "started",
+        "port" -> port,
+        "probePort" -> probePort.fold[ujson.Value](ujson.Null)(ujson.Num(_)),
+        "role" -> role.toString
+      )
+    )
 
   def config(mode: Mode, env: Map[String, String]): Either[String, ScholarChainConfig] =
     mode match {
@@ -137,19 +169,25 @@ object Startup {
 
   /** Composes a runtime for `env`; the error is a fixed text without values.
     *
-    * Order of the checks (the first failing one is reported): mode, configuration, the token
+    * Order of the checks (the first failing one is reported): mode, role, configuration, the token
     * source, the bind address and port, the probe listener, then the composition. The token source
     * comes before the bind parsing in both modes, as before P13B-B6 (review P13B-R7-08): local mode
     * checks `SCHOLARCHAIN_API_TOKEN_FILE`; deployed mode checks that `secrets.apiTokenSecretId` is
     * configured (the Secrets Manager source itself is built by `DeployedComposition` over the
     * storage secret reader, after the deployed refusals).
+    *
+    * `access` is a test seam (P10-LATE-01a, review condition C1): the deployed composition's client
+    * access, `Access.Deployed` unless a test passes `Access.Stub` (local stubs only). `Main` never
+    * sets it. Local mode ignores it.
     */
   def compose(
       env: Map[String, String],
-      log: LogSink
+      log: LogSink,
+      access: Access = Access.Deployed
   ): Either[String, (ServiceRuntime, String, Int, Option[(Option[String], Int)])] =
     for {
       m <- mode(env)
+      r <- role(env)
       c <- config(m, env)
       localTokens <- m match {
         case Mode.local    => tokenSource(m, c, env).map(Some(_))
@@ -160,10 +198,12 @@ object Startup {
       pp <- probeListener(env, hp._2)
       rt <- localTokens match {
         case Some(tokens) =>
-          ServiceComposition.build(RuntimeInputs(c, ServiceSettings.from(c), tokens, log = log))
+          ServiceComposition.build(
+            RuntimeInputs(c, ServiceSettings.from(c), tokens, log = log, role = r)
+          )
         // P13B-B6: the live ports, the model clients and the Secrets Manager token source; the
         // deployed refusals run before any client is built
-        case None => DeployedComposition.compose(c, Access.Deployed, log)
+        case None => DeployedComposition.compose(c, access, log, role = r)
       }
     } yield (rt, hp._1, hp._2, pp)
 
@@ -190,15 +230,7 @@ object Main {
           .jdkLimitProperties(s.httpMaxRequestSeconds, s.httpMaxResponseSeconds, s.httpIdleSeconds)
           .foreach((k, v) => System.setProperty(k, v))
         val bound = Startup.serve(rt, host, port, probe).fold(refuse, identity)
-        LogSink.stderr.line(
-          ujson.write(
-            ujson.Obj(
-              "event" -> "started",
-              "port" -> bound,
-              "probePort" -> rt.probePort.fold[ujson.Value](ujson.Null)(ujson.Num(_))
-            )
-          )
-        )
+        LogSink.stderr.line(Startup.startedLine(bound, rt.probePort, rt.role))
         Runtime.getRuntime.addShutdownHook(new Thread(() => rt.stop(), "services-shutdown"))
         Thread.currentThread().join()
     }

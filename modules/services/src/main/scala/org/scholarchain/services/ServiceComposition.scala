@@ -9,7 +9,7 @@ import org.scholarchain.core.config.*
 import org.scholarchain.rag.embedding.EmbeddingModels
 import org.scholarchain.rag.llm.{LanguageModel, LocalLanguageModel}
 import org.scholarchain.rag.runtime.{RagLimits, RagSettings, SemanticPorts}
-import org.scholarchain.services.api.{Routes, Services}
+import org.scholarchain.services.api.{Routes, ServiceRole, Services}
 import org.scholarchain.services.app.*
 import org.scholarchain.services.auth.*
 import org.scholarchain.services.http.*
@@ -30,7 +30,8 @@ final class SwitchGraph(initial: GraphQuery) extends GraphQuery {
   * model, fixture loader, and wrap the base ports to inject faults. `syncWaitGraceMs` is a test
   * seam only (`QueryService`; P10-repair-04, R4-1): `Main` never sets it, so it is 0 in service.
   * `afterAuthenticator` is a test seam as well (review P13B-R7-08): it runs right after the
-  * `Authenticator` is built, so a test can fail the composition there; `Main` never sets it.
+  * `Authenticator` is built, so a test can fail the composition there; `Main` never sets it. `role`
+  * picks the routes the router serves (`Routes.forRole`, P10-LATE-01a; default `all`).
   */
 final case class RuntimeInputs(
     config: ScholarChainConfig,
@@ -48,7 +49,8 @@ final case class RuntimeInputs(
     runtimeTables: Map[String, String] = ServiceComposition.DefaultRuntimeTables,
     syncWaitGraceMs: Long = 0L,
     live: Option[LivePorts] = None,
-    afterAuthenticator: () => Unit = () => ()
+    afterAuthenticator: () => Unit = () => (),
+    role: ServiceRole = ServiceRole.all
 )
 
 /** The live ports of a deployed composition (P13B-B6, `deployed.DeployedComposition`): Neptune,
@@ -99,6 +101,9 @@ final class ServiceRuntime private[services] (
   def fixtureState: Either[String, FixtureLoad] = fixtures.get
 
   def settings: ServiceSettings = inputs.settings
+
+  /** The process role this runtime serves (P10-LATE-01a; `Routes.forRole`). */
+  def role: ServiceRole = inputs.role
 
   /** HTTP front threads and work-pool workers busy now (operations and tests). */
   def frontActive: Int = host.map(_.frontActive).getOrElse(0)
@@ -493,7 +498,7 @@ object ServiceComposition {
         )
         val services =
           Services(queries, jobs, evidence, explorer, explain, operations, rag.windows, acceptsWork)
-        val router = new Router(Routes.all(services), auth, Routes.HeadAsGet)
+        val router = new Router(Routes.forRole(in.role, services), auth, Routes.HeadAsGet)
         new ServiceRuntime(
           router,
           services,

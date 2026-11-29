@@ -19,6 +19,18 @@ final case class Services(
     ready: () => Boolean
 )
 
+/** The process role (`SCHOLARCHAIN_SERVICES_ROLE`, P10-LATE-01a): which routes one process serves.
+  * The same image runs as two ECS services; the load balancer sends the `/v1/graph/...` paths to
+  * the `graph` service and every other path to the `api` service.
+  *   - `all`: every route (the default; local mode).
+  *   - `api`: every route except `graph.node.v1` and `graph.neighbors.v1`.
+  *   - `graph`: `graph.node.v1`, `graph.neighbors.v1` and the operational routes `healthz`,
+  *     `readyz` and `metrics`.
+  */
+enum ServiceRole {
+  case all, api, graph
+}
+
 /** The route table of the REST surface (path-based versioning: every API route is under `/v1`). */
 object Routes {
 
@@ -45,6 +57,25 @@ object Routes {
   private def noQuery(req: ApiRequest): Either[ApiError, Unit] =
     if (req.query.isEmpty) Right(())
     else Left(ApiError(ErrorCode.INVALID_PARAMETER, "this route takes no query parameters"))
+
+  /** The route IDs of the graph retrieval service (role `graph`; removed in role `api`). */
+  val GraphRoutes: Set[String] = Set("graph.node.v1", "graph.neighbors.v1")
+
+  /** The operational routes every role serves. */
+  val OperationalRoutes: Set[String] = Set("healthz", "readyz", "metrics")
+
+  /** The routes of a role, a subset of `all` in the same order. A route left out is simply absent
+    * from the router, so it answers exactly as an unknown route (404 `ROUTE_NOT_FOUND`).
+    */
+  def forRole(role: ServiceRole, s: Services): Vector[Route] = {
+    val table = all(s)
+    role match {
+      case ServiceRole.all   => table
+      case ServiceRole.api   => table.filterNot(r => GraphRoutes(r.routeId))
+      case ServiceRole.graph =>
+        table.filter(r => GraphRoutes(r.routeId) || OperationalRoutes(r.routeId))
+    }
+  }
 
   def all(s: Services): Vector[Route] = Vector(
     Route(

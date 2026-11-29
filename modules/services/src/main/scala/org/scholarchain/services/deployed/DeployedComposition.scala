@@ -8,6 +8,7 @@ import org.scholarchain.core.config.*
 import org.scholarchain.rag.clients.{ClientAccess, ModelCallSink, ModelClients}
 import org.scholarchain.rag.embedding.EmbeddingModels
 import org.scholarchain.rag.runtime.SemanticPorts
+import org.scholarchain.services.api.ServiceRole
 import org.scholarchain.services.{LivePorts, RuntimeInputs, ServiceComposition, ServiceRuntime}
 import org.scholarchain.services.app.{Check, LogSink, ServiceClock, ServiceSettings}
 import org.scholarchain.services.auth.SecretsManagerTokenSource
@@ -283,7 +284,9 @@ object DeployedComposition {
       log: LogSink,
       clock: ServiceClock = ServiceClock.system,
       adjust: ServiceSettings => ServiceSettings = identity,
-      tokenNanoTime: () => Long = () => System.nanoTime()
+      tokenNanoTime: () => Long = () => System.nanoTime(),
+      // P10-LATE-01a: the routes this process serves; the deployed refusals do not depend on it
+      role: ServiceRole = ServiceRole.all
   ): Either[String, ServiceRuntime] = {
     val refusals =
       (if (access == Access.Deployed) DeployedRules.problems(config) else Vector.empty) ++
@@ -294,7 +297,7 @@ object DeployedComposition {
         .build(config, access, ModelUsageEvents.sink(log.line), withModels = true)
         .flatMap { clients =>
           val built =
-            try composeWith(config, clients, log, clock, adjust, tokenNanoTime)
+            try composeWith(config, clients, log, clock, adjust, tokenNanoTime, role)
             catch { case NonFatal(e) => Left(s"composition failed (${e.getClass.getSimpleName})") }
           built.left.foreach(_ => clients.close())
           built
@@ -307,7 +310,8 @@ object DeployedComposition {
       log: LogSink,
       clock: ServiceClock,
       adjust: ServiceSettings => ServiceSettings,
-      tokenNanoTime: () => Long
+      tokenNanoTime: () => Long,
+      role: ServiceRole
   ): Either[String, ServiceRuntime] =
     for {
       models <- clients.models.toRight("model clients not built")
@@ -342,7 +346,8 @@ object DeployedComposition {
           log = log,
           model = models.languageModel,
           runtimeTables = runtimeTables,
-          live = Some(live)
+          live = Some(live),
+          role = role
         )
       )
     } yield rt

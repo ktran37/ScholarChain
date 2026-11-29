@@ -79,11 +79,13 @@
 #   4. terraform apply <plan file> (the reviewed plan, nothing else; output shown in full);
 #   5. full plan only: waits for ECS services-stable, then verifies the deployed revision: the
 #      service's task definition is the one Terraform created and its image tag is git-sha, and
-#      every running task runs that task definition;
+#      every running task runs that task definition; for the API service and then the graph
+#      retrieval service (P10-LATE-01b; Terraform outputs graph_service_name and
+#      graph_task_definition_arn), each checked the same way;
 #   6. full plan only: runs scripts/smoke-test.sh through the CloudFront URL (unless --skip-smoke;
 #      the smoke test reads the API token from Secrets Manager itself, item 21);
 #   7. writes deployment.json (environment, plan kind, source SHA, HEAD, plan sha256, task
-#      definition, the services and batch image digests, record path, and, when a package was
+#      definition, the graph task definition graphTaskDefinition, the services and batch image digests, record path, and, when a package was
 #      checked, the package manifest path and the two local image IDs) to the report directory.
 #
 # Timeouts: each AWS CLI call 120 s, `aws ecs wait services-stable` 1200 s, docker login 120 s,
@@ -453,23 +455,34 @@ if [[ "$KIND" == "anthropic-secret" ]]; then
 fi
 
 TASK_DEF="n/a"
+GRAPH_TASK_DEF="n/a"
 if [[ "$KIND" == "full" ]]; then
   step "verify the deployed revision"
   CLUSTER="$(tf_output "$ROOT" ecs_cluster_name | jq -r .)"
   SERVICE="$(tf_output "$ROOT" ecs_service_name | jq -r .)"
   TASK_DEF="$(tf_output "$ROOT" services_task_definition_arn | jq -r .)"
-  awsd_wait ecs wait services-stable --cluster "$CLUSTER" --services "$SERVICE" ||
-    die "service ${SERVICE} did not become stable; the circuit breaker may have rolled back (aws ecs describe-services)"
-  live_td="$(awsd ecs describe-services --cluster "$CLUSTER" --services "$SERVICE" --query 'services[0].taskDefinition' --output text)"
-  [[ "$live_td" == "$TASK_DEF" ]] || die "service runs ${live_td}, expected ${TASK_DEF}"
-  live_image="$(awsd ecs describe-task-definition --task-definition "$live_td" --query 'taskDefinition.containerDefinitions[0].image' --output text)"
-  [[ "$live_image" == *":${SOURCE_SHA}" ]] || die "service image ${live_image} is not tagged ${SOURCE_SHA}"
-  tasks="$(awsd ecs list-tasks --cluster "$CLUSTER" --service-name "$SERVICE" --desired-status RUNNING --query 'taskArns' --output text)"
-  [[ -n "$tasks" && "$tasks" != "None" ]] || die "no running task for ${SERVICE}"
-  # shellcheck disable=SC2086 # task ARNs are word-split on purpose
-  bad="$(awsd ecs describe-tasks --cluster "$CLUSTER" --tasks $tasks --query "tasks[?taskDefinitionArn!='${TASK_DEF}'].taskArn" --output text)"
-  [[ -z "$bad" || "$bad" == "None" ]] || die "tasks run another revision: ${bad}"
-  ok "deployed revision ${SOURCE_SHA} (${TASK_DEF})"
+  # P10-LATE-01b: the graph retrieval service (same image) is checked the same way, after the API.
+  GRAPH_SERVICE="$(tf_output "$ROOT" graph_service_name 2>/dev/null | jq -r '. // empty' 2>/dev/null || true)"
+  GRAPH_TASK_DEF="$(tf_output "$ROOT" graph_task_definition_arn 2>/dev/null | jq -r '. // empty' 2>/dev/null || true)"
+  [[ -n "$GRAPH_SERVICE" && -n "$GRAPH_TASK_DEF" ]] ||
+    die "no graph_service_name or graph_task_definition_arn output after the apply; the graph service cannot be verified"
+  for svc_td in "${SERVICE}|${TASK_DEF}" "${GRAPH_SERVICE}|${GRAPH_TASK_DEF}"; do
+    svc="${svc_td%%|*}"
+    want_td="${svc_td#*|}"
+    awsd_wait ecs wait services-stable --cluster "$CLUSTER" --services "$svc" ||
+      die "service ${svc} did not become stable; the circuit breaker may have rolled back (aws ecs describe-services)"
+    live_td="$(awsd ecs describe-services --cluster "$CLUSTER" --services "$svc" --query 'services[0].taskDefinition' --output text)"
+    [[ "$live_td" == "$want_td" ]] || die "service ${svc} runs ${live_td}, expected ${want_td}"
+    live_image="$(awsd ecs describe-task-definition --task-definition "$live_td" --query 'taskDefinition.containerDefinitions[0].image' --output text)"
+    [[ "$live_image" == *":${SOURCE_SHA}" ]] || die "service ${svc} image ${live_image} is not tagged ${SOURCE_SHA}"
+    tasks="$(awsd ecs list-tasks --cluster "$CLUSTER" --service-name "$svc" --desired-status RUNNING --query 'taskArns' --output text)"
+    [[ -n "$tasks" && "$tasks" != "None" ]] || die "no running task for ${svc}"
+    # shellcheck disable=SC2086 # task ARNs are word-split on purpose
+    bad="$(awsd ecs describe-tasks --cluster "$CLUSTER" --tasks $tasks --query "tasks[?taskDefinitionArn!='${want_td}'].taskArn" --output text)"
+    [[ -z "$bad" || "$bad" == "None" ]] || die "service ${svc}: tasks run another revision: ${bad}"
+    ok "service ${svc}: deployed revision ${SOURCE_SHA} (${want_td})"
+  done
+  ok "deployed revision ${SOURCE_SHA} (${TASK_DEF}; graph ${GRAPH_TASK_DEF})"
 
   if ((SKIP_SMOKE == 0)); then
     step "smoke test"
@@ -479,13 +492,13 @@ if [[ "$KIND" == "full" ]]; then
   fi
 fi
 
-jq -n --arg env "$ENVIRONMENT" --arg kind "$KIND" --arg sha "$SOURCE_SHA" --arg head "$HEAD" --arg plan "$PLAN_SHA" --arg td "$TASK_DEF" \
+jq -n --arg env "$ENVIRONMENT" --arg kind "$KIND" --arg sha "$SOURCE_SHA" --arg head "$HEAD" --arg plan "$PLAN_SHA" --arg td "$TASK_DEF" --arg gtd "$GRAPH_TASK_DEF" \
   --arg digest "$IMAGE_DIGEST" --arg record "${SC_RECORD_CANON#"${SC_REPO_ROOT}/"}" --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
   --arg pkg "${PKG_MANIFEST_CANON#"${SC_REPO_ROOT}/"}" --arg lid "$PKG_IMAGE_ID" --arg region "$REGION" \
   --arg bdigest "$BATCH_IMAGE_DIGEST" --arg blid "$PKG_BATCH_IMAGE_ID" \
   --argjson smokeArgs "$(printf '%s\0' ${SMOKE_ARGS[@]+"${SMOKE_ARGS[@]}"} | jq -Rs 'split("\u0000") | .[:-1]')" \
   --argjson skipSmoke "$( ((SKIP_SMOKE == 1)) && echo true || echo false)" \
-  '{environment:$env, region:$region, planKind:$kind, gitSha:$sha, headSha:$head, planSha256:$plan, taskDefinition:$td,
+  '{environment:$env, region:$region, planKind:$kind, gitSha:$sha, headSha:$head, planSha256:$plan, taskDefinition:$td, graphTaskDefinition:$gtd,
     smoke:(if $kind != "full" then null else {skipped:$skipSmoke, arguments:$smokeArgs} end),
     imageDigest:$digest, batchImageDigest:$bdigest, approvalRecord:$record, finishedAt:$at,
     packageManifest:(if $pkg == "" then null else $pkg end), localImageId:(if $lid == "" then null else $lid end),

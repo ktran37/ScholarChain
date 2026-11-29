@@ -37,9 +37,17 @@ api_max_tasks                  = 3
 api_requests_per_target        = 60
 api_scale_in_cooldown_seconds  = 120
 api_scale_out_cooldown_seconds = 60
-services_port                  = 8080
-services_probe_port            = 8081
-cpu_architecture               = "ARM64"
+# P10-LATE-01b: the graph retrieval service (same image, SCHOLARCHAIN_SERVICES_ROLE = graph): one
+# always-on 0.25 vCPU / 1 GB ARM task, CPU target tracking 1..2, p95 latency alarm at 5 s.
+graph_cpu                           = 256
+graph_memory                        = 1024
+graph_min_tasks                     = 1
+graph_max_tasks                     = 2
+graph_cpu_target_percent            = 60
+graph_latency_p95_threshold_seconds = 5
+services_port                       = 8080
+services_probe_port                 = 8081
+cpu_architecture                    = "ARM64"
 # max_workers is not set here: its variable default 1 applies (P13B-R6-01, a gate decision: ONE
 # embedding-worker task, review P13B-R5-09). The revert path is in variables.tf.
 

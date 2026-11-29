@@ -42,6 +42,10 @@ mock_provider "aws" {
   mock_resource "aws_lb_target_group" {
     defaults = { arn = "arn:aws:elasticloadbalancing:us-east-1:111122223333:targetgroup/mock/0123456789abcdef", arn_suffix = "targetgroup/mock/0123456789abcdef" }
   }
+  # P10-LATE-01b: the graph listener rule validates its listener_arn.
+  mock_resource "aws_lb_listener" {
+    defaults = { arn = "arn:aws:elasticloadbalancing:us-east-1:111122223333:listener/app/mock/0123456789abcdef/0123456789abcdef" }
+  }
   mock_resource "aws_appautoscaling_policy" {
     defaults = { arn = "arn:aws:autoscaling:us-east-1:111122223333:scalingPolicy:mock-policy-id:resource/ecs/service/scholarchain-course/mock:policyName/mock" }
   }
@@ -107,10 +111,12 @@ run "rollback_plan_to_revision_b" {
   # definitions as in-place updates. The real provider replaces a task definition whose container
   # definitions change (an ECS task definition revision is immutable; a change registers a new
   # revision), so its new ARN is unknown in the plan. This replace list reproduces exactly that for
-  # the five task definitions whose image follows image_tag; nothing else is forced.
+  # the six task definitions whose image follows image_tag (P10-LATE-01b: plus graph); nothing else
+  # is forced.
   plan_options {
     replace = [
       module.runtime.aws_ecs_task_definition.services,
+      module.runtime.aws_ecs_task_definition.graph,
       module.runtime.aws_ecs_task_definition.batch["loader"],
       module.runtime.aws_ecs_task_definition.batch["embedding"],
       module.runtime.aws_ecs_task_definition.batch["entity-resolution"],

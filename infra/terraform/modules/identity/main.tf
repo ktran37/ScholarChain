@@ -37,6 +37,10 @@ variable "api_service_arn" {
   description = "The API service (deploy.sh and rollback.sh read it back after the human's apply)."
   type        = string
 }
+variable "graph_service_arn" {
+  description = "The graph retrieval service (P10-LATE-01b; deploy.sh and rollback.sh read it back after the human's apply, as the API service)."
+  type        = string
+}
 variable "batch_state_machine_arn" {
   description = "The batch-task state machine (scripts/run-batch-task.sh starts and reads its executions)."
   type        = string
@@ -108,8 +112,9 @@ locals {
     # rollback.sh: of both images too (the target services tag, then the target batch tag,
     # P13B-R3-01).
     { Sid = "LookUpImages", Effect = "Allow", Action = ["ecr:DescribeImages"], Resource = [var.services_repository_arn, var.batch_repository_arn] },
-    # deploy.sh and rollback.sh: `aws ecs wait services-stable` and `aws ecs describe-services`.
-    { Sid = "ReadApiService", Effect = "Allow", Action = ["ecs:DescribeServices"], Resource = var.api_service_arn },
+    # deploy.sh and rollback.sh: `aws ecs wait services-stable` and `aws ecs describe-services`, of
+    # the API service and (P10-LATE-01b) the graph service; read only, these two services only.
+    { Sid = "ReadRuntimeServices", Effect = "Allow", Action = ["ecs:DescribeServices"], Resource = [var.api_service_arn, var.graph_service_arn] },
     # deploy.sh and rollback.sh: `aws ecs describe-task-definition`. No resource-level permission.
     { Sid = "ReadTaskDefinitions", Effect = "Allow", Action = ["ecs:DescribeTaskDefinition"], Resource = "*" },
     # deploy.sh: `aws ecs list-tasks` and `describe-tasks` (every running task runs the new

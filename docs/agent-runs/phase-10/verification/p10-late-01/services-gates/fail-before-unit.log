@@ -1,0 +1,308 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/test-classes ...
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ServiceRoleSpec.scala:6:46 
+[error] 6 |import org.scholarchain.services.api.{Routes, ServiceRole}
+[error]   |                                              ^^^^^^^^^^^
+[error]   |        value ServiceRole is not a member of org.scholarchain.services.api
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ServiceRoleSpec.scala:32:25 
+[error] 32 |    assertEquals(Startup.role(Map.empty), Right(ServiceRole.all))
+[error]    |                 ^^^^^^^^^^^^
+[error]    |value role is not a member of object org.scholarchain.services.Startup, but could be made available as an extension method.
+[error]    |
+[error]    |The following import might make progress towards fixing the problem:
+[error]    |
+[error]    |  import munit.Clue.generate
+[error]    |
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ServiceRoleSpec.scala:32:48 
+[error] 32 |    assertEquals(Startup.role(Map.empty), Right(ServiceRole.all))
+[error]    |                                                ^^^^^^^^^^^
+[error]    |                                                Not found: ServiceRole
+[error]    |
+[error]    | longer explanation available when compiling with `-explain`
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ServiceRoleSpec.scala:33:25 
+[error] 33 |    assertEquals(Startup.role(Map("SCHOLARCHAIN_SERVICES_ROLE" -> "")), Right(ServiceRole.all))
+[error]    |                 ^^^^^^^^^^^^
+[error]    |value role is not a member of object org.scholarchain.services.Startup, but could be made available as an extension method.
+[error]    |
+[error]    |The following import might make progress towards fixing the problem:
+[error]    |
+[error]    |  import munit.Clue.generate
+[error]    |
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ServiceRoleSpec.scala:33:78 
+[error] 33 |    assertEquals(Startup.role(Map("SCHOLARCHAIN_SERVICES_ROLE" -> "")), Right(ServiceRole.all))
+[error]    |                                                                              ^^^^^^^^^^^
+[error]    |                                                  Not found: ServiceRole
+[error]    |
+[error]    | longer explanation available when compiling with `-explain`
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ServiceRoleSpec.scala:34:25 
+[error] 34 |    assertEquals(Startup.role(Map("SCHOLARCHAIN_SERVICES_ROLE" -> "all")), Right(ServiceRole.all))
+[error]    |                 ^^^^^^^^^^^^
+[error]    |value role is not a member of object org.scholarchain.services.Startup, but could be made available as an extension method.
+[error]    |
+[error]    |The following import might make progress towards fixing the problem:
+[error]    |
+[error]    |  import munit.Clue.generate
+[error]    |
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ServiceRoleSpec.scala:34:81 
+[error] 34 |    assertEquals(Startup.role(Map("SCHOLARCHAIN_SERVICES_ROLE" -> "all")), Right(ServiceRole.all))
+[error]    |                                                                                 ^^^^^^^^^^^
+[error]    |                                                  Not found: ServiceRole
+[error]    |
+[error]    | longer explanation available when compiling with `-explain`
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ServiceRoleSpec.scala:35:25 
+[error] 35 |    assertEquals(Startup.role(Map("SCHOLARCHAIN_SERVICES_ROLE" -> "api")), Right(ServiceRole.api))
+[error]    |                 ^^^^^^^^^^^^
+[error]    |value role is not a member of object org.scholarchain.services.Startup, but could be made available as an extension method.
+[error]    |
+[error]    |The following import might make progress towards fixing the problem:
+[error]    |
+[error]    |  import munit.Clue.generate
+[error]    |
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ServiceRoleSpec.scala:35:81 
+[error] 35 |    assertEquals(Startup.role(Map("SCHOLARCHAIN_SERVICES_ROLE" -> "api")), Right(ServiceRole.api))
+[error]    |                                                                                 ^^^^^^^^^^^
+[error]    |                                                  Not found: ServiceRole
+[error]    |
+[error]    | longer explanation available when compiling with `-explain`
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ServiceRoleSpec.scala:37:14 
+[error] 37 |      Startup.role(Map("SCHOLARCHAIN_SERVICES_ROLE" -> "graph")),
+[error]    |      ^^^^^^^^^^^^
+[error]    |value role is not a member of object org.scholarchain.services.Startup, but could be made available as an extension method.
+[error]    |
+[error]    |The following import might make progress towards fixing the problem:
+[error]    |
+[error]    |  import munit.Clue.generate
+[error]    |
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ServiceRoleSpec.scala:38:12 
+[error] 38 |      Right(ServiceRole.graph)
+[error]    |            ^^^^^^^^^^^
+[error]    |            Not found: ServiceRole
+[error]    |
+[error]    | longer explanation available when compiling with `-explain`
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ServiceRoleSpec.scala:42:16 
+[error] 42 |        Startup.role(Map("SCHOLARCHAIN_SERVICES_ROLE" -> v)),
+[error]    |        ^^^^^^^^^^^^
+[error]    |value role is not a member of object org.scholarchain.services.Startup, but could be made available as an extension method.
+[error]    |
+[error]    |The following import might make progress towards fixing the problem:
+[error]    |
+[error]    |  import munit.Clue.generate
+[error]    |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ServiceRoleSpec.scala:43:21 
+[error] 43 |        Left(Startup.RoleRefusal),
+[error]    |             ^^^^^^^^^^^^^^^^^^^
+[error]    |value RoleRefusal is not a member of object org.scholarchain.services.Startup, but could be made available as an extension method.
+[error]    |
+[error]    |The following import might make progress towards fixing the problem:
+[error]    |
+[error]    |  import munit.Clue.generate
+[error]    |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ServiceRoleSpec.scala:47:25 
+[error] 47 |    assertEquals(Startup.RoleRefusal, "SCHOLARCHAIN_SERVICES_ROLE must be all, api or graph")
+[error]    |                 ^^^^^^^^^^^^^^^^^^^
+[error]    |value RoleRefusal is not a member of object org.scholarchain.services.Startup, but could be made available as an extension method.
+[error]    |
+[error]    |The following import might make progress towards fixing the problem:
+[error]    |
+[error]    |  import munit.Clue.generate
+[error]    |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ServiceRoleSpec.scala:59:71 
+[error] 59 |    assertEquals(Startup.compose(env, log).left.toOption, Some(Startup.RoleRefusal))
+[error]    |                                                               ^^^^^^^^^^^^^^^^^^^
+[error]    |value RoleRefusal is not a member of object org.scholarchain.services.Startup, but could be made available as an extension method.
+[error]    |
+[error]    |The following import might make progress towards fixing the problem:
+[error]    |
+[error]    |  import munit.Clue.generate
+[error]    |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ServiceRoleSpec.scala:61:20 
+[error] 61 |    assert(!Startup.RoleRefusal.contains("vector"))
+[error]    |            ^^^^^^^^^^^^^^^^^^^
+[error]    |value RoleRefusal is not a member of object org.scholarchain.services.Startup, but could be made available as an extension method.
+[error]    |
+[error]    |The following import might make progress towards fixing the problem:
+[error]    |
+[error]    |  import munit.Clue.generate
+[error]    |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ServiceRoleSpec.scala:65:19 
+[error] 65 |      Some(Startup.RoleRefusal)
+[error]    |           ^^^^^^^^^^^^^^^^^^^
+[error]    |value RoleRefusal is not a member of object org.scholarchain.services.Startup, but could be made available as an extension method.
+[error]    |
+[error]    |The following import might make progress towards fixing the problem:
+[error]    |
+[error]    |  import munit.Clue.generate
+[error]    |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ServiceRoleSpec.scala:81:24 
+[error] 81 |      assertEquals(s.rt.role, ServiceRole.all)
+[error]    |                   ^^^^^^^^^
+[error]    |value role is not a member of org.scholarchain.services.ServiceRuntime, but could be made available as an extension method.
+[error]    |
+[error]    |The following import might make progress towards fixing the problem:
+[error]    |
+[error]    |  import munit.Clue.generate
+[error]    |
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ServiceRoleSpec.scala:81:30 
+[error] 81 |      assertEquals(s.rt.role, ServiceRole.all)
+[error]    |                              ^^^^^^^^^^^
+[error]    |                              Not found: ServiceRole
+[error]    |
+[error]    | longer explanation available when compiling with `-explain`
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ServiceRoleSpec.scala:84:15 
+[error] 84 |        Routes.forRole(ServiceRole.all, s.rt.services).map(_.routeId),
+[error]    |        ^^^^^^^^^^^^^^
+[error]    |value forRole is not a member of object org.scholarchain.services.api.Routes, but could be made available as an extension method.
+[error]    |
+[error]    |The following import might make progress towards fixing the problem:
+[error]    |
+[error]    |  import munit.Clue.generate
+[error]    |
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ServiceRoleSpec.scala:84:23 
+[error] 84 |        Routes.forRole(ServiceRole.all, s.rt.services).map(_.routeId),
+[error]    |                       ^^^^^^^^^^^
+[error]    |                       Not found: ServiceRole
+[error]    |
+[error]    | longer explanation available when compiling with `-explain`
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ServiceRoleSpec.scala:95:15 
+[error] 95 |        Routes.forRole(ServiceRole.api, svc).map(_.routeId),
+[error]    |        ^^^^^^^^^^^^^^
+[error]    |value forRole is not a member of object org.scholarchain.services.api.Routes, but could be made available as an extension method.
+[error]    |
+[error]    |The following import might make progress towards fixing the problem:
+[error]    |
+[error]    |  import munit.Clue.generate
+[error]    |
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ServiceRoleSpec.scala:95:23 
+[error] 95 |        Routes.forRole(ServiceRole.api, svc).map(_.routeId),
+[error]    |                       ^^^^^^^^^^^
+[error]    |                       Not found: ServiceRole
+[error]    |
+[error]    | longer explanation available when compiling with `-explain`
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ServiceRoleSpec.scala:99:15 
+[error] 99 |        Routes.forRole(ServiceRole.graph, svc).map(_.routeId).toSet,
+[error]    |        ^^^^^^^^^^^^^^
+[error]    |value forRole is not a member of object org.scholarchain.services.api.Routes, but could be made available as an extension method.
+[error]    |
+[error]    |The following import might make progress towards fixing the problem:
+[error]    |
+[error]    |  import munit.Clue.generate
+[error]    |
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ServiceRoleSpec.scala:99:23 
+[error] 99 |        Routes.forRole(ServiceRole.graph, svc).map(_.routeId).toSet,
+[error]    |                       ^^^^^^^^^^^
+[error]    |                       Not found: ServiceRole
+[error]    |
+[error]    | longer explanation available when compiling with `-explain`
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ServiceRoleSpec.scala:102:26 
+[error] 102 |      assertEquals(Routes.forRole(ServiceRole.graph, svc).map(_.routeId).size, 5)
+[error]     |                   ^^^^^^^^^^^^^^
+[error]     |value forRole is not a member of object org.scholarchain.services.api.Routes, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ServiceRoleSpec.scala:102:34 
+[error] 102 |      assertEquals(Routes.forRole(ServiceRole.graph, svc).map(_.routeId).size, 5)
+[error]     |                                  ^^^^^^^^^^^
+[error]     |                                  Not found: ServiceRole
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ServiceRoleSpec.scala:105:6 
+[error] 105 |      ServiceRole.values.foreach { role =>
+[error]     |      ^^^^^^^^^^^
+[error]     |      Not found: ServiceRole
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ServiceRoleSpec.scala:112:11 
+[error] 112 |    Vector(ServiceRole.api, ServiceRole.graph).foreach { role =>
+[error]     |           ^^^^^^^^^^^
+[error]     |           Not found: ServiceRole
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ServiceRoleSpec.scala:112:28 
+[error] 112 |    Vector(ServiceRole.api, ServiceRole.graph).foreach { role =>
+[error]     |                            ^^^^^^^^^^^
+[error]     |                            Not found: ServiceRole
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error] -- Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ServiceRoleSpec.scala:115:71 
+[error] 115 |        .build(RuntimeInputs(config, settings, tokens, log = log, role = role))
+[error]     |                                                                  ^^^^^^^^^^^
+[error]     |method apply in object RuntimeInputs: (config: org.scholarchain.core.config.ScholarChainConfig,
+[error]     |  settings: org.scholarchain.services.app.ServiceSettings,
+[error]     |  tokens: org.scholarchain.services.auth.TokenSource,
+[error]     |  clock: org.scholarchain.services.app.ServiceClock,
+[error]     |  log: org.scholarchain.services.app.LogSink,
+[error]     |  model: org.scholarchain.rag.llm.LanguageModel,
+[error]     |  ragLimits: org.scholarchain.rag.runtime.RagLimits,
+[error]     |  wrapGraph: org.scholarchain.storage.api.GraphQuery =>
+[error]     |    org.scholarchain.storage.api.GraphQuery,
+[error]     |  wrapStore: org.scholarchain.storage.api.KeyValueStore =>
+[error]     |    org.scholarchain.storage.api.KeyValueStore,
+[error]     |  loadFixtures: (org.scholarchain.storage.api.KeyValueStore,
+[error]     |    org.scholarchain.storage.api.schema.TableNames) =>
+[error]     |    Either[String, org.scholarchain.services.ports.FixtureLoad],
+[error]     |  loadSemantic: (org.scholarchain.core.config.StorageConfig, Int) =>
+[error]     |    Either[String, org.scholarchain.services.ports.SemanticLoad],
+[error]     |  loadInBackground: Boolean, runtimeTables: Map[String, String],
+[error]     |  syncWaitGraceMs: Long, live: Option[org.scholarchain.services.LivePorts],
+[error]     |  afterAuthenticator: () => Unit): org.scholarchain.services.RuntimeInputs does not have a parameter role
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ServiceRoleSpec.scala:121:17 
+[error] 121 |          Routes.forRole(role, rt.services).map(_.routeId)
+[error]     |          ^^^^^^^^^^^^^^
+[error]     |value forRole is not a member of object org.scholarchain.services.api.Routes, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ServiceRoleSpec.scala:128:11 
+[error] 128 |    Vector(ServiceRole.all, ServiceRole.api, ServiceRole.graph).foreach { role =>
+[error]     |           ^^^^^^^^^^^
+[error]     |           Not found: ServiceRole
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ServiceRoleSpec.scala:128:28 
+[error] 128 |    Vector(ServiceRole.all, ServiceRole.api, ServiceRole.graph).foreach { role =>
+[error]     |                            ^^^^^^^^^^^
+[error]     |                            Not found: ServiceRole
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ServiceRoleSpec.scala:128:45 
+[error] 128 |    Vector(ServiceRole.all, ServiceRole.api, ServiceRole.graph).foreach { role =>
+[error]     |                                             ^^^^^^^^^^^
+[error]     |                                             Not found: ServiceRole
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ServiceRoleSpec.scala:129:36 
+[error] 129 |      val line = ujson.read(Startup.startedLine(8080, Some(8081), role))
+[error]     |                            ^^^^^^^^^^^^^^^^^^^
+[error]     |value startedLine is not a member of object org.scholarchain.services.Startup, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ServiceRoleSpec.scala:136:36 
+[error] 136 |    assertEquals(ujson.read(Startup.startedLine(0, None, ServiceRole.graph))("probePort"), ujson.Null)
+[error]     |                            ^^^^^^^^^^^^^^^^^^^
+[error]     |value startedLine is not a member of object org.scholarchain.services.Startup, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ServiceRoleSpec.scala:136:57 
+[error] 136 |    assertEquals(ujson.read(Startup.startedLine(0, None, ServiceRole.graph))("probePort"), ujson.Null)
+[error]     |                                                         ^^^^^^^^^^^
+[error]     |                                                Not found: ServiceRole
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error] 38 errors found
+[error] (services / Test / compileIncremental) Compilation failed
+[error] Total time: 3 s, completed Nov 28, 2026, 7:39:03 PM

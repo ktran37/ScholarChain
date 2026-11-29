@@ -191,6 +191,67 @@ variable "api_scale_out_cooldown_seconds" {
   }
 }
 
+# ---- graph retrieval service (P10-LATE-01b; README scaling table: graph retriever)
+variable "graph_cpu" {
+  description = "Fargate task CPU units for the graph service (same bounds as service_cpu)."
+  type        = number
+  default     = 256
+  validation {
+    condition     = contains([256, 512], var.graph_cpu)
+    error_message = "graph_cpu must be 256 or 512."
+  }
+}
+
+variable "graph_memory" {
+  description = "Fargate task memory (MiB) for the graph service (a valid Fargate size for graph_cpu: 256 takes 512..2048, 512 takes 1024..4096)."
+  type        = number
+  default     = 1024
+  validation {
+    condition     = contains([512, 1024, 2048, 3072, 4096], var.graph_memory) && (var.graph_cpu == 512 ? var.graph_memory >= 1024 : var.graph_memory <= 2048)
+    error_message = "graph_memory must be a valid Fargate size for graph_cpu (256: 512, 1024 or 2048; 512: 1024..4096 in 1024 steps)."
+  }
+}
+
+variable "graph_min_tasks" {
+  description = "Graph service autoscaling minimum and starting desired count (course 1; one always-on task)."
+  type        = number
+  default     = 1
+  validation {
+    condition     = var.graph_min_tasks == floor(var.graph_min_tasks) && var.graph_min_tasks >= 1 && var.graph_min_tasks <= var.graph_max_tasks
+    error_message = "graph_min_tasks must be a whole number from 1 to graph_max_tasks."
+  }
+}
+
+variable "graph_max_tasks" {
+  description = "Graph service autoscaling maximum (course 2; bounded at 3 like the API)."
+  type        = number
+  default     = 2
+  validation {
+    condition     = var.graph_max_tasks == floor(var.graph_max_tasks) && var.graph_max_tasks >= 1 && var.graph_max_tasks <= 3
+    error_message = "graph_max_tasks must be a whole number 1..3."
+  }
+}
+
+variable "graph_cpu_target_percent" {
+  description = "Graph service target tracking: ECSServiceAverageCPUUtilization target value (percent)."
+  type        = number
+  default     = 60
+  validation {
+    condition     = var.graph_cpu_target_percent >= 10 && var.graph_cpu_target_percent <= 90
+    error_message = "graph_cpu_target_percent must be 10..90."
+  }
+}
+
+variable "graph_latency_p95_threshold_seconds" {
+  description = "Graph latency alarm: p95 TargetResponseTime of the graph target group above this many seconds (5-minute period)."
+  type        = number
+  default     = 5
+  validation {
+    condition     = var.graph_latency_p95_threshold_seconds > 0 && var.graph_latency_p95_threshold_seconds <= 60
+    error_message = "graph_latency_p95_threshold_seconds must be above 0 and at most 60 (the ALB idle timeout)."
+  }
+}
+
 # ---- ingress (item 28)
 variable "cloudfront_vpc_origin_enabled" {
   description = "Item 28: CloudFront reaches an INTERNAL ALB in the private subnets through a VPC origin (pinned provider has aws_cloudfront_vpc_origin). False restores the internet-facing ALB."

@@ -29,6 +29,7 @@ variables {
   batch_repository_arn    = "arn:aws:ecr:us-east-1:111122223333:repository/scholarchain-course/batch"
   ecs_cluster_arn         = "arn:aws:ecs:us-east-1:111122223333:cluster/scholarchain-course"
   api_service_arn         = "arn:aws:ecs:us-east-1:111122223333:service/scholarchain-course/services"
+  graph_service_arn       = "arn:aws:ecs:us-east-1:111122223333:service/scholarchain-course/graph"
   batch_state_machine_arn = "arn:aws:states:us-east-1:111122223333:stateMachine:scholarchain-course-batch-task"
   state_machine_arn       = "arn:aws:states:us-east-1:111122223333:stateMachine:scholarchain-course-bounded-pipeline"
   artifact_bucket_arn     = "arn:aws:s3:::scholarchain-course-abcd1234-artifact"
@@ -125,8 +126,9 @@ run "scoped_reads" {
   }
   assert {
     condition = length([for s in jsondecode(aws_iam_role_policy.deployer.policy).Statement : s
-    if s.Action == ["ecs:DescribeServices"] && s.Resource == var.api_service_arn]) == 1
-    error_message = "Service read-back: the API service only."
+      if s.Sid == "ReadRuntimeServices" && s.Action == ["ecs:DescribeServices"] && s.Resource == [var.api_service_arn, var.graph_service_arn]]) == 1 && length([for s in jsondecode(aws_iam_role_policy.deployer.policy).Statement : s
+    if contains(flatten([s.Action]), "ecs:DescribeServices")]) == 1
+    error_message = "Service read-back (P10-LATE-01b): ecs:DescribeServices in one statement, on the API and graph services only."
   }
   assert {
     condition = length([for s in jsondecode(aws_iam_role_policy.deployer.policy).Statement : s

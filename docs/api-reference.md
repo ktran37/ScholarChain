@@ -29,6 +29,8 @@ Where each example comes from:
 
 No other route exists. No route cancels a job, and no route writes to the graph.
 
+**Which process serves a route (late fix P10-LATE-01, 2026-11-28).** `SCHOLARCHAIN_SERVICES_ROLE` (`all` when unset, `api` or `graph`) selects the routes of one process ([Routes.scala](../modules/services/src/main/scala/org/scholarchain/services/api/Routes.scala) `Routes.forRole`). `all`, the local default, serves the whole table. `api` serves every row except the two `/v1/graph/nodes` routes; `graph` serves only those two plus `/healthz`, `/readyz` and `/metrics`. A route outside the role answers like an unknown route, 404 `ROUTE_NOT_FOUND` ([service report](agent-runs/phase-10/agent-reports/P10-LATE-01a-service-engineer.md)). In Terraform the two graph rows go to a separate ECS service, `graph`, through an ALB listener rule for `/v1/graph/*`, and the API service runs role `api` ([runtime module](../infra/terraform/modules/runtime/main.tf), [infra report](agent-runs/phase-10/agent-reports/P10-LATE-01b-infra-engineer.md)). That shape is tested offline only and has not been deployed; the AWS archive examples on this page come from the earlier shape, in which one API service served every route.
+
 ## 2. Authentication and headers
 
 Send exactly one `Authorization: Bearer <token>` header. A token is 32 to 4,096 characters of the RFC 6750 alphabet when configured; the service keeps only its SHA-256 digest.
