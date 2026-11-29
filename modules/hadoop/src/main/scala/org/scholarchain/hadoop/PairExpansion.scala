@@ -10,15 +10,22 @@ import org.scholarchain.core.PairOrder
   * `Expansion.duplicatesRemoved` (a person listed twice on a work is one team member, never a self
   * pair); `TeamLogic` adds that number to the `DUPLICATE` counter.
   *
-  * Memory: `expand` materialises all pairs of one team. The bound is `maxTeamSize`, which
-  * `RunConfig.problems` limits to `RunConfig.MaxTeamSizeCeiling`; pairs are not streamed.
+  * Two entry points share one loop, so they give the same pairs in the same order:
+  *   - `expand` (normal teams, at most `maxTeamSize` distinct members) materialises the pairs of
+  *     one team in a `Vector`. Its memory bound is `maxTeamSize`, which `RunConfig.problems` limits
+  *     to `RunConfig.MaxTeamSizeCeiling`.
+  *   - `foreachPair` (any size; used for teams above `maxTeamSize`, P04-LATE-01) streams the pairs
+  *     to a callback one at a time and returns only their number. It holds the sorted distinct
+  *     member list (`n` ids) and nothing per pair, so memory is bounded by the member list, not by
+  *     the `n * (n - 1) / 2` pair count.
   *
-  * Bound policy (`maxTeamSize`, see `RunConfig`): a team with more than `maxTeamSize` distinct
-  * members is NOT expanded and NOT silently dropped. `expand` returns an `Overflow` carrying the
-  * team size and the number of pairs that would have been emitted; the caller counts
-  * `OVERSIZED_TEAM` and writes an explicit overflow record. Capped (partial) pairs are NOT emitted:
-  * a partial set of pairs would give a wrong, biased coauthor count with no marker on the pair, so
-  * the whole team is routed to the overflow output for a later, explicit decision.
+  * Bound policy (`maxTeamSize`, see `RunConfig`): for a team with more than `maxTeamSize` distinct
+  * members `expand` returns NO pairs and an `Overflow` carrying the team size and the number of
+  * pairs of the team; it never returns a partial set (a partial set would give a wrong, biased
+  * coauthor count with no marker on the pair). The caller (`TeamLogic`) counts `OVERSIZED_TEAM`,
+  * writes an explicit `team-overflow` record and streams the team's full pair set through
+  * `foreachPair` into the separate `large-team-pairs` stream, so `pair-candidates` keeps exactly
+  * the pairs of teams within the bound.
   */
 object PairExpansion {
 
@@ -35,24 +42,42 @@ object PairExpansion {
   )
 
   def expand(ids: Seq[String], maxTeamSize: Int): Expansion = {
-    val distinct = ids.distinct.sorted
+    val distinct = ids.distinct.sorted.toVector
     val n = distinct.size
     val dups = ids.size - n
     if (n > maxTeamSize)
       Expansion(Vector.empty, Some(Overflow(n, pairCount(n), maxTeamSize)), n, dups)
     else {
       val out = Vector.newBuilder[(String, String)]
-      var i = 0
-      while (i < n) {
-        var j = i + 1
-        while (j < n) {
-          // distinct ids: canonical never fails; the fold keeps the code total without a throw
-          PairOrder.canonical(distinct(i), distinct(j)).foreach(out += _)
-          j += 1
-        }
-        i += 1
-      }
+      foreachSorted(distinct)((a, b) => out += ((a, b)))
       Expansion(out.result(), None, n, dups)
     }
+  }
+
+  /** Streams every canonical pair of the distinct ids in `ids` to `f`, in the same order as
+    * `expand`, without building a pair collection. Duplicates are removed first (no self pair).
+    * Returns the number of pairs passed to `f` (`pairCount` of the distinct members).
+    */
+  def foreachPair(ids: Seq[String])(f: (String, String) => Unit): Long =
+    foreachSorted(ids.distinct.sorted.toVector)(f)
+
+  /** The one pair loop: `distinct` is sorted and duplicate-free. */
+  private def foreachSorted(distinct: Vector[String])(f: (String, String) => Unit): Long = {
+    val n = distinct.size
+    var emitted = 0L
+    var i = 0
+    while (i < n) {
+      var j = i + 1
+      while (j < n) {
+        // distinct ids: canonical never fails; the fold keeps the code total without a throw
+        PairOrder.canonical(distinct(i), distinct(j)).foreach { (a, b) =>
+          f(a, b)
+          emitted += 1
+        }
+        j += 1
+      }
+      i += 1
+    }
+    emitted
   }
 }

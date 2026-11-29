@@ -159,6 +159,7 @@ object JobSupport {
       ctx.getCounter(ScholarChainCounters.REJECTED).increment(1L)
       writeStream(mos, Streams.Rejects, "", r.toJson)
     }
+    override def progress(): Unit = ctx.progress()
   }
 
   /** One `stats` line (text stream) from a reducer's `cleanup`. */

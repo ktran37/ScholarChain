@@ -22,6 +22,7 @@ object Streams {
   val Teams = "teams"
   val AuthorPapers = "author-papers"
   val PairCandidates = "pair-candidates"
+  val LargeTeamPairs = "large-team-pairs"
   val TeamOverflow = "team-overflow"
   val MatchCandidates = "match-candidates"
   val BlockOverflow = "block-overflow"
@@ -49,6 +50,7 @@ object Streams {
     "teams" -> Teams,
     "authorpapers" -> AuthorPapers,
     "paircandidates" -> PairCandidates,
+    "largeteampairs" -> LargeTeamPairs,
     "teamoverflow" -> TeamOverflow,
     "matchcandidates" -> MatchCandidates,
     "blockoverflow" -> BlockOverflow,

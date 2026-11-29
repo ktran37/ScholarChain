@@ -1,0 +1,107 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from <HOME>/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:<HOME>/Downloads/cs441/ScholarChain/)
+[info] compiling 4 Scala sources to <HOME>/Downloads/cs441/ScholarChain/modules/hadoop/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 2 Scala sources to <HOME>/Downloads/cs441/ScholarChain/modules/hadoop/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run org.scholarchain.hadoop.RepairPassSpec started
+org.scholarchain.hadoop.RepairPassSpec: finished 1.303s
+Test run org.scholarchain.hadoop.RepairPassSpec finished: 0 failed, 0 ignored, 31 total 1.307s
+Test run org.scholarchain.hadoop.SamplesLogicSpec started
+org.scholarchain.hadoop.SamplesLogicSpec: finished 0.184s
+Test run org.scholarchain.hadoop.SamplesLogicSpec finished: 0 failed, 0 ignored, 9 total 0.185s
+Test run org.scholarchain.hadoop.EdgeCasesSpec started
+org.scholarchain.hadoop.EdgeCasesSpec: finished 0.063s
+Test run org.scholarchain.hadoop.EdgeCasesSpec finished: 0 failed, 0 ignored, 13 total 0.063s
+Test run org.scholarchain.hadoop.IdentifierJoinLogicSpec started
+org.scholarchain.hadoop.IdentifierJoinLogicSpec: finished 0.017s
+Test run org.scholarchain.hadoop.IdentifierJoinLogicSpec finished: 0 failed, 0 ignored, 11 total 0.018s
+Test run org.scholarchain.hadoop.CandidateCapSpec started
+org.scholarchain.hadoop.CandidateCapSpec: finished 9.178s
+Test run org.scholarchain.hadoop.CandidateCapSpec finished: 0 failed, 0 ignored, 11 total 9.178s
+Test run org.scholarchain.hadoop.BoundedInputSpec started
+org.scholarchain.hadoop.BoundedInputSpec: finished 0.528s
+Test run org.scholarchain.hadoop.BoundedInputSpec finished: 0 failed, 0 ignored, 8 total 0.528s
+Test run org.scholarchain.hadoop.BlockingLogicSpec started
+org.scholarchain.hadoop.BlockingLogicSpec: finished 1.664s
+Test run org.scholarchain.hadoop.BlockingLogicSpec finished: 0 failed, 0 ignored, 17 total 1.664s
+Test run org.scholarchain.hadoop.ExternalRowSortSpec started
+org.scholarchain.hadoop.ExternalRowSortSpec: finished 2.081s
+Test run org.scholarchain.hadoop.ExternalRowSortSpec finished: 0 failed, 0 ignored, 8 total 2.081s
+Test run org.scholarchain.hadoop.PairExpansionSpec started
+org.scholarchain.hadoop.PairExpansionSpec: finished 0.004s
+Test run org.scholarchain.hadoop.PairExpansionSpec finished: 0 failed, 0 ignored, 7 total 0.004s
+SAMPLE-RUN observed: {"maxTeamSize":9,"largestPairExpansion":36,"largestEmittedPairsForOneWork":36,"largestBlockingGroup":{"size":4,"blockType":"NAME_INITIALS","blockKey":"borriello|g"},"oversizedBlocks":0,"peakBufferedMembersInOneReducer":4}
+SAMPLE-RUN conflicts by kind: (SAME_MENTION_DIFFERENT_IDS,2), (same-id-different-content:teams,40), (same-id-different-content:venues,1)
+SAMPLE-RUN identifier conflicts: 
+SAMPLE-RUN counters: {"dblp-extract":{"ACCEPTED":73,"CONFLICT":1,"DBLPNOTE_STUB":3,"DUPLICATE":49,"EDITORS_NOT_AUTHORS":25,"EVIDENCE_EMITTED":2,"INPUT_RECORDS":76,"MENTIONS_EMITTED":187,"REJECTED":3,"VENUES_EMITTED":5,"WORKS_EMITTED":73},"source-normalize":{"ACCEPTED":115,"AUTHOR_ENRICHMENT_EMITTED":30,"DOI_INVALID":4,"DUPLICATE":1218,"EVIDENCE_EMITTED":452,"INPUT_RECORDS":113,"INSTITUTIONS_EMITTED":239,"MENTIONS_EMITTED":313,"ROR_NORMALIZED":448,"TOPICS_EMITTED":101,"VENUES_EMITTED":28,"WORKS_EMITTED":85,"WORK_TOPIC_LINKS_EMITTED":120},"identifier-join":{"ACCEPTED":427,"CONFLICT":2,"IDENTIFIER_KEYS_SEEN":710,"IDENTIFIER_KEYS_SINGLETON":742,"IDENTIFIER_LINKS_EMITTED":121,"INPUT_RECORDS":427},"team-pair":{"AUTHOR_PAPERS_EMITTED":220,"CROSS_SOURCE_WORK":40,"EMITTED_PAIRS":370,"EMPTY_TEAM":14,"INPUT_RECORDS":158,"SELECTED_WORKS_EMITTED":86,"TEAMS_EMITTED":72},"blocking":{"ACCEPTED":86,"BLOCKING_KEYS_EMITTED":1446,"BLOCKS_SEEN":1278,"BLOCK_MEMBERS":1446,"BLOCK_SINGLETON":1124,"INPUT_RECORDS":86,"MATCH_CANDIDATES_EMITTED":133,"PAIR_DEDUP_SKIPPED":52}}
+Test run org.scholarchain.hadoop.PipelineSpec started
+org.scholarchain.hadoop.PipelineSpec: finished 10.357s
+Test run org.scholarchain.hadoop.PipelineSpec finished: 0 failed, 0 ignored, 14 total 10.357s
+Test run org.scholarchain.hadoop.GroupResolverSpec started
+org.scholarchain.hadoop.GroupResolverSpec: finished 0.016s
+Test run org.scholarchain.hadoop.GroupResolverSpec finished: 0 failed, 0 ignored, 9 total 0.016s
+Test run org.scholarchain.hadoop.RunConfigSpec started
+org.scholarchain.hadoop.RunConfigSpec: finished 0.007s
+Test run org.scholarchain.hadoop.RunConfigSpec finished: 0 failed, 0 ignored, 15 total 0.007s
+Test run org.scholarchain.hadoop.PipelineDriverArgsSpec started
+org.scholarchain.hadoop.PipelineDriverArgsSpec: finished 6.833s
+Test run org.scholarchain.hadoop.PipelineDriverArgsSpec finished: 0 failed, 0 ignored, 8 total 6.833s
+Test run org.scholarchain.hadoop.EnrichmentLinksSpec started
+org.scholarchain.hadoop.EnrichmentLinksSpec: finished 0.034s
+Test run org.scholarchain.hadoop.EnrichmentLinksSpec finished: 0 failed, 0 ignored, 8 total 0.034s
+Test run org.scholarchain.hadoop.TextNormSpec started
+org.scholarchain.hadoop.TextNormSpec: finished 0.003s
+Test run org.scholarchain.hadoop.TextNormSpec finished: 0 failed, 0 ignored, 9 total 0.003s
+Test run org.scholarchain.hadoop.XmlRecordInputFormatSpec started
+org.scholarchain.hadoop.XmlRecordInputFormatSpec: finished 0.595s
+Test run org.scholarchain.hadoop.XmlRecordInputFormatSpec finished: 0 failed, 0 ignored, 6 total 0.596s
+Test run org.scholarchain.hadoop.MapReduceHarnessSpec started
+org.scholarchain.hadoop.MapReduceHarnessSpec: finished 2.789s
+Test run org.scholarchain.hadoop.MapReduceHarnessSpec finished: 0 failed, 0 ignored, 12 total 2.789s
+Test run org.scholarchain.hadoop.StageBJobsSpec started
+org.scholarchain.hadoop.StageBJobsSpec: finished 0.008s
+Test run org.scholarchain.hadoop.StageBJobsSpec finished: 0 failed, 0 ignored, 5 total 0.008s
+Test run org.scholarchain.hadoop.LocalJobRunnerSpec started
+org.scholarchain.hadoop.LocalJobRunnerSpec: finished 19.922s
+Test run org.scholarchain.hadoop.LocalJobRunnerSpec finished: 0 failed, 0 ignored, 3 total 19.922s
+Test run org.scholarchain.hadoop.IdentifiersSpec started
+org.scholarchain.hadoop.IdentifiersSpec: finished 0.002s
+Test run org.scholarchain.hadoop.IdentifiersSpec finished: 0 failed, 0 ignored, 7 total 0.002s
+Test run org.scholarchain.hadoop.SecureXmlHostileSpec started
+org.scholarchain.hadoop.SecureXmlHostileSpec: finished 0.468s
+Test run org.scholarchain.hadoop.SecureXmlHostileSpec finished: 0 failed, 0 ignored, 2 total 0.468s
+WO01A-HEAP synthetic works.jsonl=100676314 bytes, rows=13463, {"maxHeapBytes":67108864,"peakHeapPoolsSumBytes":56800768,"pools":{"G1 Eden Space":30408704,"G1 Old Gen":21149184,"G1 Survivor Space":5242880},"sortBufferBytes":8388608,"files":[{"file":"selected-works.jsonl","lines":86,"sha256":"2678f29f049ece23a82604ab6e0d74a945ff0be14a6f680d84cb8dfebdd534f7"},{"file":"match-candidates.jsonl","lines":133,"sha256":"3bdb994ac8766bd3a1ba6d71449cce7392f8e7f5bc36dddf54d6738ab3b3b949"},{"file":"pair-candidates.jsonl","lines":370,"sha256":"f507a55f6691fe1b104e180d0be877789bdbac743776723b8db25329a5aa515c"},{"file":"works.jsonl","lines":13463,"sha256":"0c47b4e56ba57d3bac88361d1447a58a95ffe62abcdd60e39c8973fef1e36f54"}]}
+WO01A-HEAP synthetic, default buffer: {"maxHeapBytes":134217728,"peakHeapPoolsSumBytes":113695632,"pools":{"G1 Eden Space":51380224,"G1 Old Gen":55459328,"G1 Survivor Space":6856080},"sortBufferBytes":67108864,"files":[{"file":"selected-works.jsonl","lines":86,"sha256":"2678f29f049ece23a82604ab6e0d74a945ff0be14a6f680d84cb8dfebdd534f7"},{"file":"match-candidates.jsonl","lines":133,"sha256":"3bdb994ac8766bd3a1ba6d71449cce7392f8e7f5bc36dddf54d6738ab3b3b949"},{"file":"pair-candidates.jsonl","lines":370,"sha256":"f507a55f6691fe1b104e180d0be877789bdbac743776723b8db25329a5aa515c"},{"file":"works.jsonl","lines":13463,"sha256":"0c47b4e56ba57d3bac88361d1447a58a95ffe62abcdd60e39c8973fef1e36f54"}]}
+WO01A-HEAP committed samples: {"maxHeapBytes":67108864,"peakHeapPoolsSumBytes":44630528,"pools":{"G1 Eden Space":30408704,"G1 Old Gen":11076096,"G1 Survivor Space":3145728},"sortBufferBytes":67108864,"files":[{"file":"selected-works.jsonl","lines":86,"sha256":"2678f29f049ece23a82604ab6e0d74a945ff0be14a6f680d84cb8dfebdd534f7"},{"file":"match-candidates.jsonl","lines":133,"sha256":"3bdb994ac8766bd3a1ba6d71449cce7392f8e7f5bc36dddf54d6738ab3b3b949"},{"file":"pair-candidates.jsonl","lines":370,"sha256":"f507a55f6691fe1b104e180d0be877789bdbac743776723b8db25329a5aa515c"},{"file":"works.jsonl","lines":158,"sha256":"290b8626ac9ae4e8985d60bd9257e727b30617239563d39326c3ce25c0108caa"}]}
+Test run org.scholarchain.hadoop.Phase4JsonlExportSpec started
+org.scholarchain.hadoop.Phase4JsonlExportSpec: finished 14.022s
+Test run org.scholarchain.hadoop.Phase4JsonlExportSpec finished: 0 failed, 0 ignored, 28 total 14.023s
+Test run org.scholarchain.hadoop.XmlRecordScannerSpec started
+org.scholarchain.hadoop.XmlRecordScannerSpec: finished 0.304s
+Test run org.scholarchain.hadoop.XmlRecordScannerSpec finished: 0 failed, 0 ignored, 16 total 0.304s
+Test run org.scholarchain.hadoop.LargeTeamPairsSpec started
+org.scholarchain.hadoop.LargeTeamPairsSpec: finished 12.794s
+Test run org.scholarchain.hadoop.LargeTeamPairsSpec finished: 0 failed, 0 ignored, 8 total 12.794s
+Test run org.scholarchain.hadoop.DblpRecordParserSpec started
+org.scholarchain.hadoop.DblpRecordParserSpec: finished 0.007s
+Test run org.scholarchain.hadoop.DblpRecordParserSpec finished: 0 failed, 0 ignored, 9 total 0.007s
+Test run org.scholarchain.hadoop.CjkBlockingSpec started
+org.scholarchain.hadoop.CjkBlockingSpec: finished 0.655s
+Test run org.scholarchain.hadoop.CjkBlockingSpec finished: 0 failed, 0 ignored, 14 total 0.655s
+Test run org.scholarchain.hadoop.TeamLogicSpec started
+org.scholarchain.hadoop.TeamLogicSpec: finished 0.129s
+Test run org.scholarchain.hadoop.TeamLogicSpec finished: 0 failed, 0 ignored, 18 total 0.129s
+WO01-LOCAL-RUNNER frameworkCounters: {"blocking":{"COMBINE_INPUT_RECORDS":0,"CPU_MILLISECONDS":0,"DATA_LOCAL_MAPS":0,"FAILED_SHUFFLE":0,"GC_TIME_MILLIS":0,"MAP_INPUT_RECORDS":86,"MAP_OUTPUT_BYTES":503864,"MAP_OUTPUT_MATERIALIZED_BYTES":89936,"MAP_OUTPUT_RECORDS":1446,"MB_MILLIS_MAPS":0,"MB_MILLIS_REDUCES":0,"MILLIS_MAPS":0,"MILLIS_REDUCES":0,"NUM_FAILED_MAPS":0,"NUM_FAILED_REDUCES":0,"NUM_KILLED_MAPS":0,"NUM_KILLED_REDUCES":0,"OTHER_LOCAL_MAPS":0,"PHYSICAL_MEMORY_BYTES":0,"RACK_LOCAL_MAPS":0,"REDUCE_INPUT_GROUPS":1278,"REDUCE_INPUT_RECORDS":1446,"REDUCE_OUTPUT_RECORDS":0,"REDUCE_SHUFFLE_BYTES":89936,"SHUFFLED_MAPS":4,"SPILLED_RECORDS":2892,"SPLIT_RAW_BYTES":474,"TOTAL_LAUNCHED_MAPS":0,"TOTAL_LAUNCHED_REDUCES":0,"VCORES_MILLIS_MAPS":0,"VCORES_MILLIS_REDUCES":0,"fs.FILE_BYTES_READ":16240504,"fs.FILE_BYTES_WRITTEN":12785082},"dblp-extract":{"COMBINE_INPUT_RECORDS":0,"CPU_MILLISECONDS":0,"DATA_LOCAL_MAPS":0,"FAILED_SHUFFLE":0,"GC_TIME_MILLIS":5,"MAP_INPUT_RECORDS":76,"MAP_OUTPUT_BYTES":210717,"MAP_OUTPUT_MATERIALIZED_BYTES":25032,"MAP_OUTPUT_RECORDS":129,"MB_MILLIS_MAPS":0,"MB_MILLIS_REDUCES":0,"MILLIS_MAPS":0,"MILLIS_REDUCES":0,"NUM_FAILED_MAPS":0,"NUM_FAILED_REDUCES":0,"NUM_KILLED_MAPS":0,"NUM_KILLED_REDUCES":0,"OTHER_LOCAL_MAPS":0,"PHYSICAL_MEMORY_BYTES":0,"RACK_LOCAL_MAPS":0,"REDUCE_INPUT_GROUPS":78,"REDUCE_INPUT_RECORDS":129,"REDUCE_OUTPUT_RECORDS":0,"REDUCE_SHUFFLE_BYTES":25032,"SHUFFLED_MAPS":2,"SPILLED_RECORDS":258,"SPLIT_RAW_BYTES":160,"TOTAL_LAUNCHED_MAPS":0,"TOTAL_LAUNCHED_REDUCES":0,"VCORES_MILLIS_MAPS":0,"VCORES_MILLIS_REDUCES":0,"fs.FILE_BYTES_READ":3419708,"fs.FILE_BYTES_WRITTEN":1641065},"identifier-join":{"COMBINE_INPUT_RECORDS":0,"CPU_MILLISECONDS":0,"DATA_LOCAL_MAPS":0,"FAILED_SHUFFLE":0,"GC_TIME_MILLIS":7,"MAP_INPUT_RECORDS":427,"MAP_OUTPUT_BYTES":187789,"MAP_OUTPUT_MATERIALIZED_BYTES":34060,"MAP_OUTPUT_RECORDS":1583,"MB_MILLIS_MAPS":0,"MB_MILLIS_REDUCES":0,"MILLIS_MAPS":0,"MILLIS_REDUCES":0,"NUM_FAILED_MAPS":0,"NUM_FAILED_REDUCES":0,"NUM_KILLED_MAPS":0,"NUM_KILLED_REDUCES":0,"OTHER_LOCAL_MAPS":0,"PHYSICAL_MEMORY_BYTES":0,"RACK_LOCAL_MAPS":0,"REDUCE_INPUT_GROUPS":1277,"REDUCE_INPUT_RECORDS":1583,"REDUCE_OUTPUT_RECORDS":0,"REDUCE_SHUFFLE_BYTES":34060,"SHUFFLED_MAPS":16,"SPILLED_RECORDS":3166,"SPLIT_RAW_BYTES":3288,"TOTAL_LAUNCHED_MAPS":0,"TOTAL_LAUNCHED_REDUCES":0,"VCORES_MILLIS_MAPS":0,"VCORES_MILLIS_REDUCES":0,"fs.FILE_BYTES_READ":35389041,"fs.FILE_BYTES_WRITTEN":18737671},"source-normalize":{"COMBINE_INPUT_RECORDS":0,"CPU_MILLISECONDS":0,"DATA_LOCAL_MAPS":0,"FAILED_SHUFFLE":0,"GC_TIME_MILLIS":7,"MAP_INPUT_RECORDS":113,"MAP_OUTPUT_BYTES":1379555,"MAP_OUTPUT_MATERIALIZED_BYTES":84639,"MAP_OUTPUT_RECORDS":1821,"MB_MILLIS_MAPS":0,"MB_MILLIS_REDUCES":0,"MILLIS_MAPS":0,"MILLIS_REDUCES":0,"NUM_FAILED_MAPS":0,"NUM_FAILED_REDUCES":0,"NUM_KILLED_MAPS":0,"NUM_KILLED_REDUCES":0,"OTHER_LOCAL_MAPS":0,"PHYSICAL_MEMORY_BYTES":0,"RACK_LOCAL_MAPS":0,"REDUCE_INPUT_GROUPS":603,"REDUCE_INPUT_RECORDS":1821,"REDUCE_OUTPUT_RECORDS":0,"REDUCE_SHUFFLE_BYTES":84639,"SHUFFLED_MAPS":12,"SPILLED_RECORDS":3642,"SPLIT_RAW_BYTES":1981,"TOTAL_LAUNCHED_MAPS":0,"TOTAL_LAUNCHED_REDUCES":0,"VCORES_MILLIS_MAPS":0,"VCORES_MILLIS_REDUCES":0,"fs.FILE_BYTES_READ":17413605,"fs.FILE_BYTES_WRITTEN":9519754},"team-pair":{"COMBINE_INPUT_RECORDS":0,"CPU_MILLISECONDS":0,"DATA_LOCAL_MAPS":0,"FAILED_SHUFFLE":0,"GC_TIME_MILLIS":2,"MAP_INPUT_RECORDS":158,"MAP_OUTPUT_BYTES":475797,"MAP_OUTPUT_MATERIALIZED_BYTES":63478,"MAP_OUTPUT_RECORDS":158,"MB_MILLIS_MAPS":0,"MB_MILLIS_REDUCES":0,"MILLIS_MAPS":0,"MILLIS_REDUCES":0,"NUM_FAILED_MAPS":0,"NUM_FAILED_REDUCES":0,"NUM_KILLED_MAPS":0,"NUM_KILLED_REDUCES":0,"OTHER_LOCAL_MAPS":0,"PHYSICAL_MEMORY_BYTES":0,"RACK_LOCAL_MAPS":0,"REDUCE_INPUT_GROUPS":86,"REDUCE_INPUT_RECORDS":158,"REDUCE_OUTPUT_RECORDS":0,"REDUCE_SHUFFLE_BYTES":63478,"SHUFFLED_MAPS":8,"SPILLED_RECORDS":316,"SPLIT_RAW_BYTES":932,"TOTAL_LAUNCHED_MAPS":0,"TOTAL_LAUNCHED_REDUCES":0,"VCORES_MILLIS_MAPS":0,"VCORES_MILLIS_REDUCES":0,"fs.FILE_BYTES_READ":22786708,"fs.FILE_BYTES_WRITTEN":14890283}}
+WO01-LOCAL-RUNNER export files: [{"file":"selected-works.jsonl","sourceStream":"selected-works","contract":"WorkRecord","lines":86,"sha256":"fc746f0111f880fb82ec24356bab1d31313a32408b5e78695d4f80d28dfe4679"},{"file":"match-candidates.jsonl","sourceStream":"match-candidates","contract":"MatchCandidate","lines":133,"sha256":"a70110bb8201d2c74b3fb5d45bfe935f0758d61e146d8e91431423a3df41145d"},{"file":"pair-candidates.jsonl","sourceStream":"pair-candidates","contract":"CoauthorPairCandidate","lines":370,"sha256":"5ddb6d77b504afc0a523de8a9721a819f59aec697302c39d2bd50fa1f42739bb"},{"file":"works.jsonl","sourceStream":"works","contract":"WorkRecord","lines":158,"sha256":"404c34c8062cfca92fedd4a375697be0930dc7cd4d53ec63b4477a8d2a938f71"}]
+Test run org.scholarchain.hadoop.PipelineDriverExportSpec started
+org.scholarchain.hadoop.PipelineDriverExportSpec: finished 32.011s
+Test run org.scholarchain.hadoop.PipelineDriverExportSpec finished: 0 failed, 0 ignored, 18 total 32.011s
+Test run org.scholarchain.hadoop.CjkGoldenParitySpec started
+org.scholarchain.hadoop.CjkGoldenParitySpec: finished 0.002s
+Test run org.scholarchain.hadoop.CjkGoldenParitySpec finished: 0 failed, 0 ignored, 28 total 0.002s
+[info] Passed: Total 352, Failed 0, Errors 0, Passed 352
+[success] Total time: 120 s (0:02:00.0), completed Nov 28, 2026, 5:14:52 PM

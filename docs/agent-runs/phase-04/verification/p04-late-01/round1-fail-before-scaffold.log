@@ -1,0 +1,69 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from <HOME>/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:<HOME>/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to <HOME>/Downloads/cs441/ScholarChain/modules/hadoop/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run org.scholarchain.hadoop.LargeTeamPairsSpec started
+==> X org.scholarchain.hadoop.LargeTeamPairsSpec.P04-LATE-01: team of 4 with maxTeamSize 3: no pair-candidates, exactly 6 canonical large-team-pairs, overflow kept 0.085s munit.ComparisonFailException: modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:91
+90:      val large = rows(o, Streams.LargeTeamPairs)
+91:      assertEquals(large.size.toLong, expected)
+92:      assertEquals(PairExpansion.pairCount(n.toLong), expected)
+values are not the same
+=> Obtained
+0
+=> Diff (- expected, + obtained)
+-6
++0
+    at munit.FunSuite.assertEquals(FunSuite.scala:12)
+    at org.scholarchain.hadoop.LargeTeamPairsSpec.$init$$$anonfun$1$$anonfun$1(LargeTeamPairsSpec.scala:91)
+==> X org.scholarchain.hadoop.LargeTeamPairsSpec.P04-LATE-01: team of 5 with maxTeamSize 3: no pair-candidates, exactly 10 canonical large-team-pairs, overflow kept 0.007s munit.ComparisonFailException: modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:91
+90:      val large = rows(o, Streams.LargeTeamPairs)
+91:      assertEquals(large.size.toLong, expected)
+92:      assertEquals(PairExpansion.pairCount(n.toLong), expected)
+values are not the same
+=> Obtained
+0
+=> Diff (- expected, + obtained)
+-10
++0
+    at munit.FunSuite.assertEquals(FunSuite.scala:12)
+    at org.scholarchain.hadoop.LargeTeamPairsSpec.$init$$$anonfun$1$$anonfun$1(LargeTeamPairsSpec.scala:91)
+==> X org.scholarchain.hadoop.LargeTeamPairsSpec.P04-LATE-01: a 2,000-member team streams 1,999,000 rows to the sink; the outcome holds none 0.118s munit.ComparisonFailException: modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:242
+241:    val (o, stats) = TeamLogic.resolve(id, Iterator(json), params(100), sink)
+242:    assertEquals(sink.rows, 1999000L)
+243:    assertEquals(sink.others, 0L)
+values are not the same
+=> Obtained
+0
+=> Diff (- expected, + obtained)
+-1999000
++0
+    at munit.FunSuite.assertEquals(FunSuite.scala:12)
+    at org.scholarchain.hadoop.LargeTeamPairsSpec.$init$$$anonfun$5(LargeTeamPairsSpec.scala:242)
+==> X org.scholarchain.hadoop.LargeTeamPairsSpec.P04-LATE-01: above the large-team ceiling the team gets only the overflow record, counted 0.001s munit.ComparisonFailException: modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:270
+269:    assertEquals(rows(o, Streams.PairCandidates), Vector.empty)
+270:    assertEquals(o.counts.get(LARGE_TEAM_PAIRS_SKIPPED), 1L)
+271:    assertEquals(o.counts.get(LARGE_TEAM_PAIRS_EMITTED), 0L)
+values are not the same
+=> Obtained
+0
+=> Diff (- expected, + obtained)
+-1
++0
+    at munit.FunSuite.assertEquals(FunSuite.scala:12)
+    at org.scholarchain.hadoop.LargeTeamPairsSpec.$init$$$anonfun$6(LargeTeamPairsSpec.scala:270)
+==> X org.scholarchain.hadoop.LargeTeamPairsSpec.P04-LATE-01: TeamPairJob writes team-pair/large-team-pairs (harness and local job runner, deterministic) 0.205s munit.FailException: modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:350 assertion failed
+349:    val rcH = jobConfig(TestSupport.tempDir("ltp-h"), input)
+350:    assert(TeamPairJob.Streams_.contains(Streams.LargeTeamPairs))
+351:    val h = MrHarness.run(TeamPairJob.configure(new Configuration(), rcH))
+    at munit.FunSuite.assert(FunSuite.scala:12)
+    at org.scholarchain.hadoop.LargeTeamPairsSpec.$init$$$anonfun$7(LargeTeamPairsSpec.scala:350)
+org.scholarchain.hadoop.LargeTeamPairsSpec: finished 0.811s
+Test run org.scholarchain.hadoop.LargeTeamPairsSpec finished: 5 failed, 0 ignored, 8 total 0.816s
+[error] Failed: Total 8, Failed 5, Errors 0, Passed 3
+[error] Failed tests:
+[error] 	org.scholarchain.hadoop.LargeTeamPairsSpec
+[error] (hadoop / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 3 s, completed Nov 28, 2026, 5:10:15 PM

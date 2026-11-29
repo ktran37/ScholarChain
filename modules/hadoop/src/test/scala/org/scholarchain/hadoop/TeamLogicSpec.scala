@@ -4,7 +4,8 @@ import org.scholarchain.core.*
 
 /** Teams, author-paper rows and coauthor pairs with HAND-CHECKED counts: a team of n authors has
   * n*(n-1)/2 pairs: 1 -> 0, 2 -> 1, 3 -> 3, 4 -> 6, 5 -> 10, 10 -> 45, 100 -> 4,950; 101 members
-  * exceed the default `maxTeamSize` 100 (would-be 5,050 pairs) and are reported, not expanded.
+  * exceed the default `maxTeamSize` 100 (would-be 5,050 pairs) and are reported, not expanded into
+  * `pair-candidates` (their pairs go to `large-team-pairs`, see `LargeTeamPairsSpec`).
   */
 class TeamLogicSpec extends munit.FunSuite {
   import ScholarChainCounters.*
@@ -118,7 +119,7 @@ class TeamLogicSpec extends munit.FunSuite {
   }
 
   test(
-    "team of 101 is over the default bound: team and authorships kept, no pairs, explicit overflow"
+    "team of 101 is over the default bound: team and authorships kept, no pair-candidates rows, explicit overflow"
   ) {
     val (id, json) = work(101)
     val (o, stats) = resolve(Seq(json), id)

@@ -142,7 +142,9 @@ component membership is rejected as `INTEGRITY/METRICS_WITHOUT_COMPONENT`; it ne
 **`maxTeamSize` guard.** A work with `teamSize` strictly greater than `maxTeamSize` produces no pairs
 (`CoauthorGraphJob`, `r.teamSize > maxTeam`). Its candidates are dropped as
 `POLICY/TEAM_ABOVE_MAX_TEAM_SIZE`. It still counts in `P_r`, `T_r`, `A_r` and `M_r`, but adds nothing to
-`C_r` or `W_r`. The sample config has `maxTeamSize = 100`.
+`C_r` or `W_r`. The sample config has `maxTeamSize = 100`. `pair-candidates` is Spark's only pair input; Spark never
+reads the Hadoop job stream `team-pair/large-team-pairs`, which holds the pairs of teams above `maxTeamSize`
+(see [data-lineage.md](data-lineage.md) section 4.6).
 
 **Windows.** Windows come from `config-v1` `graph.windows`. Both ends are inclusive
 (`TimeWindow.contains(year) = year >= startYear && year <= endYear`). Windows may overlap. A row or pair

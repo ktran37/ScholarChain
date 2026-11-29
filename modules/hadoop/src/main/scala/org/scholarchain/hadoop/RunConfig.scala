@@ -33,7 +33,9 @@ import org.scholarchain.core.{IdFormat, StableIds}
   * @param maxTeamSize
   *   largest team that is expanded to coauthor pairs. DEFAULT 100 (4,950 pairs): DBLP computer
   *   science records rarely exceed it, while a team of 1,000 would emit 499,500 pairs for one work.
-  *   A larger team is NOT silently dropped (see `PairExpansion`). At most `MaxTeamSizeCeiling`.
+  *   A larger team is NOT silently dropped and NOT written to `pair-candidates`: it is counted
+  *   `OVERSIZED_TEAM`, gets a `team-overflow` record, and its full pair set is streamed to the
+  *   `large-team-pairs` stream (see `PairExpansion`, `TeamLogic`). At most `MaxTeamSizeCeiling`.
   * @param maxBlockSize
   *   largest blocking group that is expanded to candidate pairs (used by the blocking job). At most
   *   `MaxBlockSizeCeiling`.
@@ -139,9 +141,11 @@ object RunConfig {
   val DefaultMaxBlockSize = 500
   val DefaultMaxRecordBytes = 1 << 20
 
-  /** Hard ceiling of `maxTeamSize`: the reducer builds all `n*(n-1)/2` pair rows of one work in
-    * memory (the task output of one key), 1,000 authors = 499,500 rows (roughly 0.3 to 0.5 GB of
-    * JSON before object overhead). A run configured above it is refused by `problems`.
+  /** Hard ceiling of `maxTeamSize`: the reducer builds all `n*(n-1)/2` `pair-candidates` rows of
+    * one work in memory (the task output of one key), 1,000 authors = 499,500 rows (roughly 0.3 to
+    * 0.5 GB of JSON before object overhead). A run configured above it is refused by `problems`.
+    * Teams above `maxTeamSize` are not held in memory: their pairs are streamed to
+    * `large-team-pairs` (bounded by `TeamLogic.LargeTeamMemberCeiling`, an output bound).
     */
   val MaxTeamSizeCeiling = 1000
 

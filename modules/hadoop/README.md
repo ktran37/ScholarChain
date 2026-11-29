@@ -18,6 +18,7 @@ orcid synthetic XML ------>                           |    work-topic-links
         works + institutions + enrichment --> [3 identifier-join] --> identifier-links
         works                             --> [4 team-pair]       --> teams, author-papers,
                                                                       pair-candidates,
+                                                                      large-team-pairs,
                                                                       team-overflow, selected-works
         team-pair/selected-works          --> [5 blocking]        --> match-candidates,
                                                                       block-overflow
@@ -50,7 +51,8 @@ that is a core contract is written by `Contracts.write` and reads back with `Con
 | `work-topic-links` | SequenceFile | core `WorkTopicLink` (rank = position in the source list) | `workId\|topicId` |
 | `teams` | SequenceFile | core `PublicationTeam` | workId |
 | `author-papers` | SequenceFile | core `AuthorshipRecord` | `mentionId\|workId` |
-| `pair-candidates` | SequenceFile | core `CoauthorPairCandidate` v2 (canonical order, `PairOrder`; 1-based `authorPositionA/B`) | `researcherA\|researcherB\|workId` |
+| `pair-candidates` | SequenceFile | core `CoauthorPairCandidate` v2 (canonical order, `PairOrder`; 1-based `authorPositionA/B`); teams with at most `maxTeamSize` distinct members only | `researcherA\|researcherB\|workId` |
+| `large-team-pairs` | SequenceFile | the same record, key, provenance and order as `pair-candidates`, for teams ABOVE `maxTeamSize` (P04-LATE-01); job directory `team-pair/large-team-pairs` only, not exported, not read by Spark | `researcherA\|researcherB\|workId` |
 | `selected-works` | SequenceFile | core `WorkRecord`, the one representation per work ID | workId |
 | `match-candidates` | SequenceFile | core `MatchCandidate` | candidateId |
 | `identifier-links` | SequenceFile | `identifier-link-v1` (below) | `scheme:value` |
@@ -87,7 +89,12 @@ the rows. It is evidence only: no work ID is changed or dropped.
 ### `overflow-v1`
 
 `kind` `TEAM`: `workId`, `teamSize`, `wouldEmitPairs`, `maxTeamSize`, `teamEmitted: true`,
-`pairsEmitted: 0`. `kind` `BLOCK_TYPE_SKIPPED` (in `block-overflow`, written by the blocking
+`pairsEmitted: 0` (rows in `pair-candidates`), and since P04-LATE-01 `largeTeamPairsStream`
+(`large-team-pairs`, where the team's pairs are), `largeTeamPairsEmitted` (rows written there,
+`wouldEmitPairs` unless skipped), `largeTeamPairsSkipped` (true only above the ceiling),
+`largeTeamMemberCeiling` (10,000) and `largeTeamRuleVersion` (`hadoop-large-team-pairs/1`, the
+rule that wrote the large-team rows). The added fields are additive; the schema stays
+`overflow-v1`. `kind` `BLOCK_TYPE_SKIPPED` (in `block-overflow`, written by the blocking
 mapper): `reasonCode` `OVERSIZED_TEAM_CONTEXT_SKIPPED`, `blockType` `COAUTHOR_CONTEXT`, `workId`,
 `teamSize`, `maxTeamSize`: the work's COAUTHOR_CONTEXT blocks were not built because the team is
 above `maxTeamSize`. `kind` `BLOCK_CHUNK`: `blockType`, `blockKey`, `memberKind`, `chunkIndex`,
@@ -114,15 +121,16 @@ One group, enum `ScholarChainCounters` (Hadoop group name is the enum class name
 `WORKS_EMITTED`, `MENTIONS_EMITTED`, `TOPICS_EMITTED`, `INSTITUTIONS_EMITTED`, `VENUES_EMITTED`,
 `AUTHOR_ENRICHMENT_EMITTED`, `WORK_TOPIC_LINKS_EMITTED`, `SCORE_INVALID`, `INSTITUTION_NO_ID`,
 `TOPIC_NO_ID`, `NO_AUTHOR_NAME`, `TEAMS_EMITTED`, `AUTHOR_PAPERS_EMITTED`, `EMPTY_TEAM`,
-`CROSS_SOURCE_WORK`, `SELECTED_WORKS_EMITTED`, `BLOCKS_SEEN`, `BLOCK_SINGLETON`, `BLOCK_MEMBERS`,
-`MATCH_CANDIDATES_EMITTED`, `PAIR_DEDUP_SKIPPED`, `BLOCK_OVERFLOW_MEMBERS`,
+`CROSS_SOURCE_WORK`, `SELECTED_WORKS_EMITTED`, `LARGE_TEAM_PAIRS_EMITTED` (rows in
+`large-team-pairs`), `LARGE_TEAM_PAIRS_SKIPPED` (teams above the large-team ceiling),
+`BLOCKS_SEEN`, `BLOCK_SINGLETON`, `BLOCK_MEMBERS`, `MATCH_CANDIDATES_EMITTED`, `PAIR_DEDUP_SKIPPED`, `BLOCK_OVERFLOW_MEMBERS`,
 `BLOCKING_KEYS_EMITTED`, `OVERSIZED_TEAM_CONTEXT_SKIPPED`, `IDENTIFIER_LINKS_EMITTED`,
 `IDENTIFIER_KEYS_SINGLETON`, `IDENTIFIER_KEYS_SEEN`, `VENUE_UNUSABLE`, `MENTIONS_WITHOUT_NAME_KEY`,
 `MENTIONS_WITHOUT_ANY_KEY`, `NAME_KEYS_CJK_EMITTED`, `NAME_CJK_NAME_TOO_LONG`,
 `NAME_CJK_INVALID_TEXT`, `NAME_CJK_COARSE_BLOCKS_DROPPED`, and (only when the candidate cap is on,
 see "Per-block candidate cap" below) `CAP_BLOCKS_CAPPED`, `CAP_MEMBERS_CAPPED`,
-`CAP_CANDIDATES_DROPPED`, `CAP_CANDIDATES_KEPT`. The `*_EMITTED` counters of reducer-written streams equal the number of
-rows in the stream. Per-job counters are in `<job>/_job-manifest.json` and in
+`CAP_CANDIDATES_DROPPED`, `CAP_CANDIDATES_KEPT`. The `*_EMITTED` counters of reducer-written
+streams equal the number of rows in the stream. Per-job counters are in `<job>/_job-manifest.json` and in
 `_run-manifest.json`.
 
 `VENUE_UNUSABLE` (DBLP): the record has a venue name that cannot be a valid Venue (for example
@@ -145,18 +153,35 @@ the same member ID with different content is a `CONFLICT` (the member that sorts
 - Map output and job output are Gzip compressed (`GzipCodec`, no native library needed; Snappy can
   replace it by changing `JobSupport.Codec` where the native library is guaranteed). Entity
   streams: `SequenceFile` BLOCK compression.
-- Bounds (`RunConfig`): `maxTeamSize` 100 (4,950 pairs; a larger team is NOT expanded and NOT
-  dropped: the team and author-papers rows are written, an explicit `team-overflow` line records
-  the size and the pair count that would have been emitted, `OVERSIZED_TEAM` is counted),
+- Bounds (`RunConfig`): `maxTeamSize` 100 (4,950 pairs; a larger team gets NO `pair-candidates`
+  row and is NOT dropped: the team and author-papers rows are written, an explicit
+  `team-overflow` line records the size and the pair count, `OVERSIZED_TEAM` is counted, and the
+  team's full pair set is streamed to `large-team-pairs`, counted `LARGE_TEAM_PAIRS_EMITTED`),
   `maxBlockSize` 500 (a block of more members is `OVERSIZED_BLOCK`: its member ids are streamed to
   `block-overflow` in chunks, no candidate is emitted, nothing is dropped; the fallback is a
   second-level key in Phase 5 or a rerun with a larger bound; the reducer never holds more than
   `maxBlockSize` members), `maxRecordBytes` 1 MiB (XML record buffer), `maxLinkMembers` 1000.
   A block at the bound emits up to `maxBlockSize*(maxBlockSize-1)/2` = 124,750 candidates.
 - Hard ceilings (`RunConfig.problems` refuses a run above them): `maxTeamSize` 1,000 and
-  `maxBlockSize` 20,000. The ceiling is the memory bound: `team-pair` builds all pair rows of one
-  work in memory (not streamed), 1,000 authors = 499,500 rows (roughly 0.3 to 0.5 GB of JSON before
-  object overhead), so give reducers a heap to match when raising `maxTeamSize`. The `blocking`
+  `maxBlockSize` 20,000. The ceiling is the memory bound: `team-pair` builds all `pair-candidates`
+  rows of one work in memory (not streamed), 1,000 authors = 499,500 rows (roughly 0.3 to 0.5 GB of
+  JSON before object overhead), so give reducers a heap to match when raising `maxTeamSize`.
+  Teams above `maxTeamSize` are streamed instead (`PairExpansion.foreachPair` into the reducer's
+  `HadoopSink`): memory is the member list, not the pair count. Their remaining bound is
+  `TeamLogic.LargeTeamMemberCeiling` = 10,000 distinct members (49,995,000 rows from one work); it
+  is an output-volume bound, not a memory bound, and a code constant (not a `RunConfig` field, so
+  run IDs do not change). Above it only the `team-overflow` line is written
+  (`largeTeamPairsSkipped: true`) and `LARGE_TEAM_PAIRS_SKIPPED` is counted. While a large team
+  is written the reducer reports progress to Hadoop every `TeamLogic.ProgressEvery` = 100,000
+  rows (`Sink.progress`, `context.progress()`), so `mapreduce.task.timeout` does not kill a long
+  reduce call.
+- Rule version (P04-LATE-01 decision): the `team-pair` rule stays `hadoop-team-pair/2` on
+  purpose. Every pair record carries `ruleVersion` and `runId`, and the run ID is derived from the
+  rule versions, so a bump would change the run ID and therefore every `pair-candidates` byte,
+  which the change must leave identical. The large-team behaviour is named instead in each
+  `team-overflow` TEAM record: `largeTeamRuleVersion` = `hadoop-large-team-pairs/1`
+  (`TeamLogic.LargeTeamRuleVersion`). The `large-team-pairs` rows themselves carry the
+  `pair-candidates` provenance unchanged (`ruleVersion` `hadoop-team-pair/2`). The `blocking`
   reducer streams its pairs and holds only the member buffer (20,000 members is about 10 MB).
 - Order independence above the tracking bound: `GroupResolver` (64 distinct contents per id),
   `TeamLogic` (64 per work ID) and `IdentifierJoinLogic` (`maxLinkMembers`) keep the SMALLEST keys
@@ -466,7 +491,8 @@ directory also has `_job-manifest.json` with input sha256 and counters.
 - The `works` and `mentions` exports hold every source's record (see the collision note); use
   `selected-works` for one record per work ID.
 - Nothing here is final: `match-candidates` are candidates, researcher IDs are provisional,
-  `block-overflow` and `team-overflow` list the work that was deferred, `identifier-links` are
+  `block-overflow` and `team-overflow` list the work that was deferred (an oversized team's pairs
+  are in the job stream `team-pair/large-team-pairs`, not in the `pair-candidates` export), `identifier-links` are
   exact-key links only.
 
 ## Local run

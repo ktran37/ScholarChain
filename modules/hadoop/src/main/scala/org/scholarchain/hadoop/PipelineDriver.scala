@@ -85,7 +85,7 @@ final case class PipelineResult(
   *                     institutions, enrichment, work-topic-links, ...
   * identifier-join   : works, institutions, enrichment -> identifier-links, conflicts
   * team-pair         : works                          -> teams, author-papers, pair-candidates,
-  *                     team-overflow, selected-works
+  *                     large-team-pairs, team-overflow, selected-works
   * blocking          : team-pair/selected-works       -> match-candidates, block-overflow
   * }}}
   * The jobs run in the order listed. `blocking` reads `selected-works` (one representation per work
@@ -107,7 +107,11 @@ object PipelineDriver {
   val Version = "hadoop-pipeline/2"
   val ManifestSchema = "run-manifest-v1"
 
-  /** Export stream -> the (job, stream) pairs copied into it. */
+  /** Export stream -> the (job, stream) pairs copied into it. `team-pair/large-team-pairs` (pairs
+    * of teams above `maxTeamSize`, P04-LATE-01) is deliberately NOT exported: Spark reads only
+    * `pair-candidates`, so the coauthorship graph is unchanged; the stream stays in the job
+    * directory, counted `LARGE_TEAM_PAIRS_EMITTED` in the job and run manifests.
+    */
   val ExportMap: Vector[(String, Vector[(String, String)])] = {
     val both = Vector(DblpExtractJob.Name, SourceNormalizeJob.Name)
     val all = both ++ Vector(IdentifierJoinJob.Name, TeamPairJob.Name, BlockingJob.Name)

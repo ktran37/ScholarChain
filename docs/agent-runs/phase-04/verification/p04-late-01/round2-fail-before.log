@@ -1,0 +1,70 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from <HOME>/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:<HOME>/Downloads/cs441/ScholarChain/)
+[info] compiling 4 Scala sources to <HOME>/Downloads/cs441/ScholarChain/modules/hadoop/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 2 Scala sources to <HOME>/Downloads/cs441/ScholarChain/modules/hadoop/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run org.scholarchain.hadoop.LargeTeamPairsSpec started
+==> X org.scholarchain.hadoop.LargeTeamPairsSpec.P04-LATE-01: team of 4 with maxTeamSize 3: no pair-candidates, exactly 6 canonical large-team-pairs, overflow kept 0.092s java.util.NoSuchElementException: key not found: largeTeamRuleVersion
+    at scala.collection.MapOps.default(Map.scala:289)
+    at scala.collection.MapOps.default$(Map.scala:288)
+    at upickle.core.LinkedHashMap.default(LinkedHashMap.scala:12)
+    at scala.collection.MapOps.apply(Map.scala:176)
+    at scala.collection.MapOps.apply$(Map.scala:175)
+    at upickle.core.LinkedHashMap.apply(LinkedHashMap.scala:12)
+    at ujson.Value$Selector$StringSelector.apply(Value.scala:138)
+    at ujson.Value.apply(Value.scala:98)
+    at ujson.Value.apply$(Value.scala:9)
+    at ujson.Obj.apply(Value.scala:207)
+    at org.scholarchain.hadoop.LargeTeamPairsSpec.$init$$$anonfun$1$$anonfun$1(LargeTeamPairsSpec.scala:133)
+==> X org.scholarchain.hadoop.LargeTeamPairsSpec.P04-LATE-01: team of 5 with maxTeamSize 3: no pair-candidates, exactly 10 canonical large-team-pairs, overflow kept 0.01s java.util.NoSuchElementException: key not found: largeTeamRuleVersion
+    at scala.collection.MapOps.default(Map.scala:289)
+    at scala.collection.MapOps.default$(Map.scala:288)
+    at upickle.core.LinkedHashMap.default(LinkedHashMap.scala:12)
+    at scala.collection.MapOps.apply(Map.scala:176)
+    at scala.collection.MapOps.apply$(Map.scala:175)
+    at upickle.core.LinkedHashMap.apply(LinkedHashMap.scala:12)
+    at ujson.Value$Selector$StringSelector.apply(Value.scala:138)
+    at ujson.Value.apply(Value.scala:98)
+    at ujson.Value.apply$(Value.scala:9)
+    at ujson.Obj.apply(Value.scala:207)
+    at org.scholarchain.hadoop.LargeTeamPairsSpec.$init$$$anonfun$1$$anonfun$1(LargeTeamPairsSpec.scala:133)
+==> X org.scholarchain.hadoop.LargeTeamPairsSpec.P04-LATE-01: a 2,000-member team streams 1,999,000 rows to the sink; the outcome holds none 11.725s munit.ComparisonFailException: modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:263
+262:    assertEquals(TeamLogic.ProgressEvery, 100000L)
+263:    assertEquals(sink.progressCalls, 19L)
+264:    assertEquals(rows(o, Streams.LargeTeamPairs).size, 0, "pairs were materialised in the outcome")
+values are not the same
+=> Obtained
+0
+=> Diff (- expected, + obtained)
+-19
++0
+    at munit.FunSuite.assertEquals(FunSuite.scala:12)
+    at org.scholarchain.hadoop.LargeTeamPairsSpec.$init$$$anonfun$5(LargeTeamPairsSpec.scala:263)
+==> X org.scholarchain.hadoop.LargeTeamPairsSpec.P04-LATE-01 round 2: Sink.progress is called every progressEvery large-team rows 0.006s munit.ComparisonFailException: modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:306
+305:      assertEquals(sink.rows, 10L, s"every=$every")
+306:      assertEquals(sink.at.result(), calls, s"every=$every")
+307:      assertEquals(o.counts.get(LARGE_TEAM_PAIRS_EMITTED), 10L)
+every=5
+=> Obtained
+Nil
+=> Diff (- expected, + obtained)
+-Vector(
+-  5,
+-  10
+-)
++Nil
+    at munit.FunSuite.assertEquals(FunSuite.scala:12)
+    at org.scholarchain.hadoop.LargeTeamPairsSpec.$init$$$anonfun$6$$anonfun$1(LargeTeamPairsSpec.scala:306)
+    at scala.collection.immutable.HashMap.foreach(HashMap.scala:1115)
+    at org.scholarchain.hadoop.LargeTeamPairsSpec.$init$$$anonfun$6(LargeTeamPairsSpec.scala:301)
+org.scholarchain.hadoop.LargeTeamPairsSpec: finished 14.983s
+Test run org.scholarchain.hadoop.LargeTeamPairsSpec finished: 4 failed, 0 ignored, 9 total 14.989s
+[error] Failed: Total 9, Failed 4, Errors 0, Passed 5
+[error] Failed tests:
+[error] 	org.scholarchain.hadoop.LargeTeamPairsSpec
+[error] (hadoop / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 19 s, completed Nov 28, 2026, 5:25:13 PM

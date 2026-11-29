@@ -9,6 +9,12 @@ trait Sink {
   def emit(stream: String, key: String, value: String): Unit
   def count(c: ScholarChainCounters, n: Long = 1L): Unit
   def reject(r: RejectRecord): Unit
+
+  /** Tells the framework the task is alive during a long write (`HadoopSink`: `context.progress()`,
+    * so `mapreduce.task.timeout` does not kill it). No output; the default does nothing. Called by
+    * `TeamLogic` every `TeamParams.progressEvery` large-team rows (P04-LATE-01).
+    */
+  def progress(): Unit = ()
 }
 
 /** A `Sink` that collects an `Outcome`, for tests and small groups. */

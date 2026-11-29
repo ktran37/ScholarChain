@@ -136,3 +136,25 @@ NEXT GATE: none; the human gate for this phase is closed.
 - [reviews/review-reread.md](reviews/review-reread.md)
 - [reviews/review-round2.md](reviews/review-round2.md)
 - [reviews/review-technical-gate.md](reviews/review-technical-gate.md)
+
+## Late fix P04-LATE-01 (2026-11-28, after Phase 17)
+
+Coauthor pairs for teams above `maxTeamSize`, written to the new `team-pair/large-team-pairs` stream (hadoop-engineer, two rounds), and the matching documentation lines (documentation-engineer, P04-LATE-01b). Work orders `work-orders/P04-LATE-01-hadoop-engineer.md` and `work-orders/P04-LATE-01b-documentation-engineer.md`; reports `agent-reports/P04-LATE-01-hadoop-engineer.md` and `agent-reports/P04-LATE-01b-documentation-engineer.md`; review `reviews/P04-LATE-01-code-reviewer.md`; logs and `sbt check` output `verification/p04-late-01/`. Committed with a `phase-04` subject after the human's approval record. The files it changed outside `docs/agent-runs/`:
+
+FILES CREATED:
+- `modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala`
+
+FILES MODIFIED:
+- `modules/hadoop/README.md`
+- `modules/hadoop/src/main/scala/org/scholarchain/hadoop/BlockingLogic.scala`
+- `modules/hadoop/src/main/scala/org/scholarchain/hadoop/Counters.scala`
+- `modules/hadoop/src/main/scala/org/scholarchain/hadoop/JobSupport.scala`
+- `modules/hadoop/src/main/scala/org/scholarchain/hadoop/PairExpansion.scala`
+- `modules/hadoop/src/main/scala/org/scholarchain/hadoop/PipelineDriver.scala`
+- `modules/hadoop/src/main/scala/org/scholarchain/hadoop/Records.scala`
+- `modules/hadoop/src/main/scala/org/scholarchain/hadoop/RunConfig.scala`
+- `modules/hadoop/src/main/scala/org/scholarchain/hadoop/TeamLogic.scala`
+- `modules/hadoop/src/main/scala/org/scholarchain/hadoop/TeamPairJob.scala`
+- `modules/hadoop/src/test/scala/org/scholarchain/hadoop/TeamLogicSpec.scala`
+- `docs/data-lineage.md`
+- `docs/graph-analytics.md`

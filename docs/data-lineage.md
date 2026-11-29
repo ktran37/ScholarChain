@@ -158,9 +158,9 @@ Code: [`TeamPairJob.scala`](../modules/hadoop/src/main/scala/org/scholarchain/ha
 | Input key, value | work ID; work JSON |
 | Mapper output | identity |
 | Partitioner | `HashPartitioner` on work ID, so every source of one work meets in one reducer |
-| Reducer | picks one record per work (most authors, then source, then hash); output `selected-works`, `teams`, `author-papers`, `pair-candidates` (canonical order, 1-based positions), `team-overflow`, `conflicts`, `stats`. A team above 100 is written but not expanded: it goes to `team-overflow` |
-| Counters | Map: `INPUT_RECORDS`. Reduce: `SELECTED_WORKS_EMITTED`, `CROSS_SOURCE_WORK`, `TEAMS_EMITTED`, `EMPTY_TEAM`, `AUTHOR_PAPERS_EMITTED`, `EMITTED_PAIRS`, `OVERSIZED_TEAM`, `DUPLICATE`, `SCHEMA_FAILURE`, `REJECTED` |
-| Rejects | Map: none (identity). Reduce: `SCHEMA_FAILURE` (an invalid work, author row, team or pair). `OVERSIZED_TEAM` is an overflow reason, not a reject |
+| Reducer | picks one record per work (most authors, then source, then hash); output `selected-works`, `teams`, `author-papers`, `pair-candidates` (canonical order, 1-based positions), `large-team-pairs`, `team-overflow`, `conflicts`, `stats`. A team above `maxTeamSize` (default 100) distinct members is written but gets no `pair-candidates` row: it still goes to `team-overflow`, and its full pair set (same record, key and provenance as `pair-candidates`) is streamed to `large-team-pairs`, up to 10,000 members (`TeamLogic.LargeTeamMemberCeiling`); above that only the `team-overflow` record is written |
+| Counters | Map: `INPUT_RECORDS`. Reduce: `SELECTED_WORKS_EMITTED`, `CROSS_SOURCE_WORK`, `TEAMS_EMITTED`, `EMPTY_TEAM`, `AUTHOR_PAPERS_EMITTED`, `EMITTED_PAIRS`, `OVERSIZED_TEAM`, `LARGE_TEAM_PAIRS_EMITTED` (rows in `large-team-pairs`), `LARGE_TEAM_PAIRS_SKIPPED` (teams above 10,000 members), `DUPLICATE`, `SCHEMA_FAILURE`, `REJECTED` |
+| Rejects | Map: none (identity). Reduce: `SCHEMA_FAILURE` (an invalid work, author row, team or pair). `OVERSIZED_TEAM` is an overflow reason, not a reject; the pairs of an oversized team are in `large-team-pairs` |
 | Fixture | [`TeamLogicSpec`](../modules/hadoop/src/test/scala/org/scholarchain/hadoop/TeamLogicSpec.scala), [`PairExpansionSpec`](../modules/hadoop/src/test/scala/org/scholarchain/hadoop/PairExpansionSpec.scala), [`StageBJobsSpec`](../modules/hadoop/src/test/scala/org/scholarchain/hadoop/StageBJobsSpec.scala) |
 
 Researcher IDs here are provisional: one `scid-v1` per mention, making no identity claim.
@@ -269,7 +269,7 @@ A schema written `-v1` or `-v2` is the table's singular name with that version; 
 | 12 | `leftOuterJoin`, `join`, `cogroup`, `groupByKey`, `reduceByKey` (13 steps) | none | links, authors, references, edges; none | 6; `hasTopic`, `affiliatedWith`, `authorsJoined` |
 | 13 | one `repartitionAndSortWithinPartitions` per table, keyed by `:ID`; `fullOuterJoin` key check | yes | rows; none | 43 (file validation, keys equal); `rows/<layout>` |
 
-Hot keys are bounded: a work holds at most `maxTeamSize` 100 expanded authors, and edge aggregates keep at most 20 work IDs. Definitions and algorithm limits are in [graph-analytics.md](graph-analytics.md) section 5; step tables are in the [module README](../modules/spark/README.md). Stage metrics of the real run are in `_spark-metrics.json` beside [A3 manifest].
+Hot keys are bounded: a work holds at most `maxTeamSize` 100 expanded authors, and edge aggregates keep at most 20 work IDs. This holds for `pair-candidates`, Spark's only pair input; the pairs of larger teams, up to 10,000 members, exist only in the Hadoop job stream `team-pair/large-team-pairs`, which is not exported and not read by Spark. Definitions and algorithm limits are in [graph-analytics.md](graph-analytics.md) section 5; step tables are in the [module README](../modules/spark/README.md). Stage metrics of the real run are in `_spark-metrics.json` beside [A3 manifest].
 
 **Hand-checkable graphs** (triangle plus pendant, two cliques with a bridge, star, disconnected graph): [`AnalyticsFixturesSpec`](../modules/spark/src/test/scala/org/scholarchain/spark/AnalyticsFixturesSpec.scala) and [`GraphFixturesSpec`](../modules/spark/src/test/scala/org/scholarchain/spark/GraphFixturesSpec.scala).
 
@@ -304,7 +304,7 @@ A semantic hit can support a labelled description only, never a count or a path.
 | DBLP works + enrichment works | 10,500 + 85 = 10,585 | 47,704 + 85 = 47,789 |
 | Selected works (32 work IDs in several sources: all OpenAlex with Crossref, none with DBLP; derived, [DOI check](agent-runs/phase-17/verification/doi-overlap.txt)) | 10,553 | 47,757 |
 | Works with a team + without authors | 7,358 + 3,195 | 36,907 + 10,850 |
-| Oversized teams; pairs | 0; 7,250 | 38; 370,176 |
+| Oversized teams; pairs (note 2026-11-28: these runs predate the `large-team-pairs` change, P04-LATE-01; the pair counts are `pair-candidates` only) | 0; 7,250 | 38; 370,176 |
 | Match candidates = identity + work input | 518,867 = 52,882 + 465,985 | 774,173 = 718,765 + 55,408 |
 | Identity accepted / unresolved / conflict | 983 / 24,603 / 1 | 68,587 / 23,013 / 7,502 |
 | Researchers; AUTHORED | 11,090; 11,702 | 86,395; 120,440 |

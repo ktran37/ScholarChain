@@ -20,6 +20,8 @@ enum ScholarChainCounters extends java.lang.Enum[ScholarChainCounters] {
   case TOPIC_NO_ID, NO_AUTHOR_NAME
   // Stage B: team-pair job.
   case TEAMS_EMITTED, AUTHOR_PAPERS_EMITTED, EMPTY_TEAM, CROSS_SOURCE_WORK, SELECTED_WORKS_EMITTED
+  // P04-LATE-01: pairs of teams above maxTeamSize (team-pair stream large-team-pairs).
+  case LARGE_TEAM_PAIRS_EMITTED, LARGE_TEAM_PAIRS_SKIPPED
   // Stage B: blocking job.
   case BLOCKS_SEEN, BLOCK_SINGLETON, BLOCK_MEMBERS, MATCH_CANDIDATES_EMITTED, PAIR_DEDUP_SKIPPED
   case BLOCK_OVERFLOW_MEMBERS, BLOCKING_KEYS_EMITTED, OVERSIZED_TEAM_CONTEXT_SKIPPED

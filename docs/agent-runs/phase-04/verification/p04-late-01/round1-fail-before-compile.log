@@ -1,0 +1,295 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from <HOME>/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:<HOME>/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to <HOME>/Downloads/cs441/ScholarChain/modules/hadoop/target/scala-3.3.9/test-classes ...
+[error] -- Error: <HOME>/Downloads/cs441/ScholarChain/modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:28:29 
+[error] 28 |      largeTeamMemberCeiling = ceiling
+[error]    |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]    |method apply in object TeamParams: (runId: String, datasetSnapshot: String, inputPath: String, maxTeamSize: Int,
+[error]    |  ruleVersion: String): org.scholarchain.hadoop.TeamParams does not have a parameter largeTeamMemberCeiling
+[error] -- [E008] Not Found Error: <HOME>/Downloads/cs441/ScholarChain/modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:22:56 
+[error] 22 |  private def params(max: Int, ceiling: Int = TeamLogic.LargeTeamMemberCeiling) =
+[error]    |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]    |value LargeTeamMemberCeiling is not a member of object org.scholarchain.hadoop.TeamLogic, but could be made available as an extension method.
+[error]    |
+[error]    |The following import might make progress towards fixing the problem:
+[error]    |
+[error]    |  import munit.Clue.generate
+[error]    |
+[error] -- [E008] Not Found Error: <HOME>/Downloads/cs441/ScholarChain/modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:84:34 
+[error] 84 |      val large = rows(o, Streams.LargeTeamPairs)
+[error]    |                          ^^^^^^^^^^^^^^^^^^^^^^
+[error]    |value LargeTeamPairs is not a member of object org.scholarchain.hadoop.Streams, but could be made available as an extension method.
+[error]    |
+[error]    |The following import might make progress towards fixing the problem:
+[error]    |
+[error]    |  import munit.Clue.generate
+[error]    |
+[error] -- [E171] Type Error: <HOME>/Downloads/cs441/ScholarChain/modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:106:18 
+[error] 106 |      assertEquals(o.counts.get(OVERSIZED_TEAM), 1L)
+[error]     |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |missing argument for parameter clue of method assertEquals in trait Assertions: (obtained: A, expected: B, clue: => Any)
+[error]     |  (implicit loc: munit.Location, compare: munit.Compare[A, B], diffOptions:
+[error]     |    munit.diff.DiffOptions): Unit
+[error] -- [E171] Type Error: <HOME>/Downloads/cs441/ScholarChain/modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:107:18 
+[error] 107 |      assertEquals(o.counts.get(LARGE_TEAM_PAIRS_EMITTED), expected)
+[error]     |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |missing argument for parameter clue of method assertEquals in trait Assertions: (obtained: A, expected: B, clue: => Any)
+[error]     |  (implicit loc: munit.Location, compare: munit.Compare[A, B], diffOptions:
+[error]     |    munit.diff.DiffOptions): Unit
+[error] -- [E171] Type Error: <HOME>/Downloads/cs441/ScholarChain/modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:108:18 
+[error] 108 |      assertEquals(o.counts.get(LARGE_TEAM_PAIRS_SKIPPED), 0L)
+[error]     |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |missing argument for parameter clue of method assertEquals in trait Assertions: (obtained: A, expected: B, clue: => Any)
+[error]     |  (implicit loc: munit.Location, compare: munit.Compare[A, B], diffOptions:
+[error]     |    munit.diff.DiffOptions): Unit
+[error] -- [E171] Type Error: <HOME>/Downloads/cs441/ScholarChain/modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:109:18 
+[error] 109 |      assertEquals(o.counts.get(EMITTED_PAIRS), 0L)
+[error]     |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |missing argument for parameter clue of method assertEquals in trait Assertions: (obtained: A, expected: B, clue: => Any)
+[error]     |  (implicit loc: munit.Location, compare: munit.Compare[A, B], diffOptions:
+[error]     |    munit.diff.DiffOptions): Unit
+[error] -- [E008] Not Found Error: <HOME>/Downloads/cs441/ScholarChain/modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:125:68 
+[error] 125 |      assertEquals(j("largeTeamMemberCeiling").num.toInt, TeamLogic.LargeTeamMemberCeiling)
+[error]     |                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value LargeTeamMemberCeiling is not a member of object org.scholarchain.hadoop.TeamLogic, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E171] Type Error: <HOME>/Downloads/cs441/ScholarChain/modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:128:18 
+[error] 128 |      assertEquals(
+[error]     |      ^
+[error]     |missing argument for parameter clue of method assertEquals in trait Assertions: (obtained: A, expected: B, clue: => Any)
+[error]     |  (implicit loc: munit.Location, compare: munit.Compare[A, B], diffOptions:
+[error]     |    munit.diff.DiffOptions): Unit
+[error]     |
+[error] 129 |        large.map(e => (e.key, e.value)),
+[error] 130 |        rows(normal, Streams.PairCandidates).map(e => (e.key, e.value))
+[error] 131 |      )
+[error] -- [E008] Not Found Error: <HOME>/Downloads/cs441/ScholarChain/modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:143:32 
+[error] 143 |    val n: Long = PairExpansion.foreachPair(Vector("C", "A", "B", "A", "D", "C"))((a, b) => got += ((a, b)))
+[error]     |                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value foreachPair is not a member of object org.scholarchain.hadoop.PairExpansion, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: <HOME>/Downloads/cs441/ScholarChain/modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:152:18 
+[error] 152 |    PairExpansion.foreachPair(ids.reverse)((a, b) => streamed += ((a, b)))
+[error]     |    ^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value foreachPair is not a member of object org.scholarchain.hadoop.PairExpansion, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: <HOME>/Downloads/cs441/ScholarChain/modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:154:31 
+[error] 154 |    assertEquals(PairExpansion.foreachPair(Vector("only"))((_, _) => fail("no pair")), 0L)
+[error]     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value foreachPair is not a member of object org.scholarchain.hadoop.PairExpansion, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: <HOME>/Downloads/cs441/ScholarChain/modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:155:31 
+[error] 155 |    assertEquals(PairExpansion.foreachPair(Vector.empty)((_, _) => fail("no pair")), 0L)
+[error]     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value foreachPair is not a member of object org.scholarchain.hadoop.PairExpansion, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- Error: <HOME>/Downloads/cs441/ScholarChain/modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:172:78 
+[error] 172 |      val (streamed, s2) = TeamLogic.resolve(id, Iterator(json), params(100), NoSink)
+[error]     |                                                                              ^^^^^^
+[error]     |too many arguments for method resolve in object TeamLogic: (workId: String, values: Iterator[String], p: org.scholarchain.hadoop.TeamParams
+[error]     |  ): (org.scholarchain.hadoop.Outcome, org.scholarchain.hadoop.TeamStats)
+[error] -- [E008] Not Found Error: <HOME>/Downloads/cs441/ScholarChain/modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:175:35 
+[error] 175 |      assertEquals(rows(o, Streams.LargeTeamPairs), Vector.empty)
+[error]     |                           ^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value LargeTeamPairs is not a member of object org.scholarchain.hadoop.Streams, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E171] Type Error: <HOME>/Downloads/cs441/ScholarChain/modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:176:18 
+[error] 176 |      assertEquals(o.counts.get(LARGE_TEAM_PAIRS_EMITTED), 0L)
+[error]     |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |missing argument for parameter clue of method assertEquals in trait Assertions: (obtained: A, expected: B, clue: => Any)
+[error]     |  (implicit loc: munit.Location, compare: munit.Compare[A, B], diffOptions:
+[error]     |    munit.diff.DiffOptions): Unit
+[error] -- [E171] Type Error: <HOME>/Downloads/cs441/ScholarChain/modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:177:18 
+[error] 177 |      assertEquals(o.counts.get(OVERSIZED_TEAM), 0L)
+[error]     |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |missing argument for parameter clue of method assertEquals in trait Assertions: (obtained: A, expected: B, clue: => Any)
+[error]     |  (implicit loc: munit.Location, compare: munit.Compare[A, B], diffOptions:
+[error]     |    munit.diff.DiffOptions): Unit
+[error] -- [E008] Not Found Error: <HOME>/Downloads/cs441/ScholarChain/modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:200:28 
+[error] 200 |      if (stream != Streams.LargeTeamPairs) others += 1
+[error]     |                    ^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value LargeTeamPairs is not a member of object org.scholarchain.hadoop.Streams, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: <HOME>/Downloads/cs441/ScholarChain/modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:218:39 
+[error] 218 |    val returned: Long = PairExpansion.foreachPair(ids.reverse) { (a, b) =>
+[error]     |                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value foreachPair is not a member of object org.scholarchain.hadoop.PairExpansion, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- Error: <HOME>/Downloads/cs441/ScholarChain/modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:235:72 
+[error] 235 |    val (o, stats) = TeamLogic.resolve(id, Iterator(json), params(100), sink)
+[error]     |                                                                        ^^^^
+[error]     |too many arguments for method resolve in object TeamLogic: (workId: String, values: Iterator[String], p: org.scholarchain.hadoop.TeamParams
+[error]     |  ): (org.scholarchain.hadoop.Outcome, org.scholarchain.hadoop.TeamStats)
+[error] -- [E008] Not Found Error: <HOME>/Downloads/cs441/ScholarChain/modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:238:33 
+[error] 238 |    assertEquals(rows(o, Streams.LargeTeamPairs).size, 0, "pairs were materialised in the outcome")
+[error]     |                         ^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value LargeTeamPairs is not a member of object org.scholarchain.hadoop.Streams, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E171] Type Error: <HOME>/Downloads/cs441/ScholarChain/modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:242:16 
+[error] 242 |    assertEquals(o.counts.get(LARGE_TEAM_PAIRS_EMITTED), 1999000L)
+[error]     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |missing argument for parameter clue of method assertEquals in trait Assertions: (obtained: A, expected: B, clue: => Any)
+[error]     |  (implicit loc: munit.Location, compare: munit.Compare[A, B], diffOptions:
+[error]     |    munit.diff.DiffOptions): Unit
+[error] -- [E171] Type Error: <HOME>/Downloads/cs441/ScholarChain/modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:243:16 
+[error] 243 |    assertEquals(o.counts.get(OVERSIZED_TEAM), 1L)
+[error]     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |missing argument for parameter clue of method assertEquals in trait Assertions: (obtained: A, expected: B, clue: => Any)
+[error]     |  (implicit loc: munit.Location, compare: munit.Compare[A, B], diffOptions:
+[error]     |    munit.diff.DiffOptions): Unit
+[error] -- [E008] Not Found Error: <HOME>/Downloads/cs441/ScholarChain/modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:255:27 
+[error] 255 |    assertEquals(TeamLogic.LargeTeamMemberCeiling, 10000)
+[error]     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value LargeTeamMemberCeiling is not a member of object org.scholarchain.hadoop.TeamLogic, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: <HOME>/Downloads/cs441/ScholarChain/modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:257:37 
+[error] 257 |      TeamParams("r", "s", "i", 100).largeTeamMemberCeiling,
+[error]     |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value largeTeamMemberCeiling is not a member of org.scholarchain.hadoop.TeamParams, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: <HOME>/Downloads/cs441/ScholarChain/modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:258:16 
+[error] 258 |      TeamLogic.LargeTeamMemberCeiling
+[error]     |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value LargeTeamMemberCeiling is not a member of object org.scholarchain.hadoop.TeamLogic, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: <HOME>/Downloads/cs441/ScholarChain/modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:262:33 
+[error] 262 |    assertEquals(rows(o, Streams.LargeTeamPairs), Vector.empty)
+[error]     |                         ^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value LargeTeamPairs is not a member of object org.scholarchain.hadoop.Streams, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E171] Type Error: <HOME>/Downloads/cs441/ScholarChain/modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:264:16 
+[error] 264 |    assertEquals(o.counts.get(LARGE_TEAM_PAIRS_SKIPPED), 1L)
+[error]     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |missing argument for parameter clue of method assertEquals in trait Assertions: (obtained: A, expected: B, clue: => Any)
+[error]     |  (implicit loc: munit.Location, compare: munit.Compare[A, B], diffOptions:
+[error]     |    munit.diff.DiffOptions): Unit
+[error] -- [E171] Type Error: <HOME>/Downloads/cs441/ScholarChain/modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:265:16 
+[error] 265 |    assertEquals(o.counts.get(LARGE_TEAM_PAIRS_EMITTED), 0L)
+[error]     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |missing argument for parameter clue of method assertEquals in trait Assertions: (obtained: A, expected: B, clue: => Any)
+[error]     |  (implicit loc: munit.Location, compare: munit.Compare[A, B], diffOptions:
+[error]     |    munit.diff.DiffOptions): Unit
+[error] -- [E171] Type Error: <HOME>/Downloads/cs441/ScholarChain/modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:266:16 
+[error] 266 |    assertEquals(o.counts.get(OVERSIZED_TEAM), 1L)
+[error]     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |missing argument for parameter clue of method assertEquals in trait Assertions: (obtained: A, expected: B, clue: => Any)
+[error]     |  (implicit loc: munit.Location, compare: munit.Compare[A, B], diffOptions:
+[error]     |    munit.diff.DiffOptions): Unit
+[error] -- [E008] Not Found Error: <HOME>/Downloads/cs441/ScholarChain/modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:275:34 
+[error] 275 |    assertEquals(rows(o5, Streams.LargeTeamPairs).size, 10)
+[error]     |                          ^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value LargeTeamPairs is not a member of object org.scholarchain.hadoop.Streams, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E171] Type Error: <HOME>/Downloads/cs441/ScholarChain/modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:276:16 
+[error] 276 |    assertEquals(o5.counts.get(LARGE_TEAM_PAIRS_SKIPPED), 0L)
+[error]     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |missing argument for parameter clue of method assertEquals in trait Assertions: (obtained: A, expected: B, clue: => Any)
+[error]     |  (implicit loc: munit.Location, compare: munit.Compare[A, B], diffOptions:
+[error]     |    munit.diff.DiffOptions): Unit
+[error] -- [E008] Not Found Error: <HOME>/Downloads/cs441/ScholarChain/modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:312:52 
+[error] 312 |    val expLarge = expected.flatMap(rows(_, Streams.LargeTeamPairs)).map(e => (e.key, e.value))
+[error]     |                                            ^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value LargeTeamPairs is not a member of object org.scholarchain.hadoop.Streams, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: <HOME>/Downloads/cs441/ScholarChain/modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:317:48 
+[error] 317 |    val parts = OutputReader.files(dir, Streams.LargeTeamPairs)
+[error]     |                                        ^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value LargeTeamPairs is not a member of object org.scholarchain.hadoop.Streams, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: <HOME>/Downloads/cs441/ScholarChain/modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:319:51 
+[error] 319 |    val large = OutputReader.sequence(dir, Streams.LargeTeamPairs)
+[error]     |                                           ^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value LargeTeamPairs is not a member of object org.scholarchain.hadoop.Streams, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: <HOME>/Downloads/cs441/ScholarChain/modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:322:56 
+[error] 322 |    assertEquals(OutputReader.sequenceInfo(dir, Streams.LargeTeamPairs), (true, "GzipCodec"))
+[error]     |                                                ^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value LargeTeamPairs is not a member of object org.scholarchain.hadoop.Streams, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: <HOME>/Downloads/cs441/ScholarChain/modules/hadoop/src/test/scala/org/scholarchain/hadoop/LargeTeamPairsSpec.scala:344:49 
+[error] 344 |    assert(TeamPairJob.Streams_.contains(Streams.LargeTeamPairs))
+[error]     |                                         ^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value LargeTeamPairs is not a member of object org.scholarchain.hadoop.Streams, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] 37 errors found
+[error] (hadoop / Test / compileIncremental) Compilation failed
+[error] Total time: 4 s, completed Nov 28, 2026, 5:09:15 PM

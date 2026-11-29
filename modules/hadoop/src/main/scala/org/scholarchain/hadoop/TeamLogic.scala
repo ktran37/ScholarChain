@@ -32,7 +32,9 @@ final case class TeamParams(
     datasetSnapshot: String,
     inputPath: String,
     maxTeamSize: Int,
-    ruleVersion: String = TeamLogic.RuleVersion
+    ruleVersion: String = TeamLogic.RuleVersion,
+    largeTeamMemberCeiling: Int = TeamLogic.LargeTeamMemberCeiling,
+    progressEvery: Long = TeamLogic.ProgressEvery
 )
 
 /** Largest values seen by one reducer (the pipeline reports the maximum over reducers). */
@@ -68,26 +70,76 @@ final case class TeamStats(
   * two different name spellings inside a block.
   *
   * Outputs for the winner with `n >= 1` authors: one `author-papers` row per author, one `teams`
-  * row, and (for `2 <= n <= maxTeamSize`) the `n*(n-1)/2` `pair-candidates` rows.
-  * `n > maxTeamSize`: the team and author-papers ARE written, the pairs are NOT, and an explicit
-  * `team-overflow` line (team size, the pair count that would have been emitted) is written and
-  * `OVERSIZED_TEAM` counted. `n == 0`: nothing is written, `EMPTY_TEAM` is counted.
+  * row, and (for `2 <= n <= maxTeamSize`) the `n*(n-1)/2` `pair-candidates` rows. `n > maxTeamSize`
+  * (distinct members): the team and author-papers ARE written, NO row goes to `pair-candidates`,
+  * `OVERSIZED_TEAM` is counted and an explicit `team-overflow` line is written (team size,
+  * `wouldEmitPairs`, `maxTeamSize`, `pairsEmitted: 0` for `pair-candidates`). The team's full
+  * `n*(n-1)/2` pair set (P04-LATE-01) goes to the separate stream `large-team-pairs`: the same
+  * `CoauthorPairCandidate` record, key (`researcherA|researcherB|workId`) and provenance as
+  * `pair-candidates`, in the same canonical sorted order, counted `LARGE_TEAM_PAIRS_EMITTED`. The
+  * overflow line says where they are: `largeTeamPairsStream`, `largeTeamPairsEmitted`,
+  * `largeTeamPairsSkipped`, `largeTeamMemberCeiling`. Those rows are streamed to a `Sink`
+  * (`PairExpansion.foreachPair`), never materialised, so memory is bounded by the member list.
+  * Remaining bound: a team above `TeamParams.largeTeamMemberCeiling` (default
+  * `LargeTeamMemberCeiling`, 10,000) gets the overflow line with `largeTeamPairsSkipped: true` and
+  * no pairs, counted `LARGE_TEAM_PAIRS_SKIPPED`. `pair-candidates` stays the pairs of teams within
+  * `maxTeamSize`, which is what the export and Spark read. `n == 0`: nothing is written,
+  * `EMPTY_TEAM` is counted.
   */
 object TeamLogic {
+
+  /** Rule version of `team-pair`, written into every record's provenance and into the run ID.
+    * P04-LATE-01 left it unchanged ON PURPOSE: the run ID is derived from the rule versions and
+    * every `pair-candidates` record carries `ruleVersion` and `runId`, so a bump would change every
+    * `pair-candidates` byte, which that change had to keep identical. The large-team behaviour is
+    * named by `LargeTeamRuleVersion` in the `team-overflow` record instead.
+    */
   val RuleVersion = "hadoop-team-pair/2"
+
+  /** The rule that writes `large-team-pairs` (P04-LATE-01); field `largeTeamRuleVersion` of every
+    * `team-overflow` TEAM record, so a record shows which behaviour produced it.
+    */
+  val LargeTeamRuleVersion = "hadoop-large-team-pairs/1"
+
+  /** Large-team rows between two `Sink.progress()` calls (keeps a long reduce call alive). */
+  val ProgressEvery = 100000L
   val OverflowSchema = "overflow-v1"
   val stage = "team-pair"
   private val MaxTracked = GroupResolver.MaxDistinct
+
+  /** Hard ceiling of the large-team path (distinct members). A team above `maxTeamSize` and at most
+    * this size has all its pairs streamed to `large-team-pairs`; a larger team gets only the
+    * `team-overflow` record (`largeTeamPairsSkipped: true`) and `LARGE_TEAM_PAIRS_SKIPPED`. The
+    * bound is NOT a memory bound (the pairs are streamed; memory is the member list): it limits the
+    * output of ONE work, which one reducer writes in one `reduce` call. 10,000 members are
+    * 49,995,000 rows, several GB of gzip SequenceFile from one record. It is a code constant, not a
+    * `RunConfig` field, so the run ID and every existing output stay unchanged.
+    */
+  val LargeTeamMemberCeiling = 10000
+
+  /** `resolve` that collects the large-team pairs into the returned `Outcome` (tests and small
+    * teams). The job uses the four-argument form with a streaming `Sink`.
+    */
+  def resolve(workId: String, values: Iterator[String], p: TeamParams): (Outcome, TeamStats) = {
+    val sink = new CollectingSink
+    val (o, s) = resolve(workId, values, p, sink)
+    (o ++ sink.outcome, s)
+  }
 
   private final case class Cand(work: WorkRecord, raw: String, count: Long)
 
   private def rank(h: String, c: Cand): (Int, String, String) =
     (-c.work.authors.size, c.work.source.id, h)
 
+  /** All source records of ONE work ID. Every output except the `large-team-pairs` rows is returned
+    * in the `Outcome`; those rows (and any reject they cause) are written to `largePairs` as they
+    * are produced, so they are never held in memory.
+    */
   def resolve(
       workId: String,
       values: Iterator[String],
-      p: TeamParams
+      p: TeamParams,
+      largePairs: Sink
   ): (Outcome, TeamStats) = {
     var out = Outcome.empty
     // Ordered by the selection rank; the tracked set is the MaxTracked SMALLEST keys seen, so the
@@ -159,7 +211,7 @@ object TeamLogic {
       out = out
         .emit(Streams.SelectedWorks, workId, winner.raw)
         .count(ScholarChainCounters.SELECTED_WORKS_EMITTED)
-      val (o, stats) = team(workId, winner.work, p)
+      val (o, stats) = team(workId, winner.work, p, largePairs)
       (out ++ o, stats)
     }
   }
@@ -194,8 +246,16 @@ object TeamLogic {
         )
       )
 
-  /** Team, authorships and pairs of one chosen work. */
+  /** Team, authorships and pairs of one chosen work; large-team pairs are collected in the outcome.
+    */
   def team(workId: String, w: WorkRecord, p: TeamParams): (Outcome, TeamStats) = {
+    val sink = new CollectingSink
+    val (o, s) = team(workId, w, p, sink)
+    (o ++ sink.outcome, s)
+  }
+
+  /** Team, authorships and pairs of one chosen work; large-team pairs go to `largePairs`. */
+  def team(workId: String, w: WorkRecord, p: TeamParams, largePairs: Sink): (Outcome, TeamStats) = {
     val n = w.authors.size
     if (n == 0) (Outcome.empty.count(ScholarChainCounters.EMPTY_TEAM), TeamStats(works = 1L))
     else {
@@ -265,8 +325,14 @@ object TeamLogic {
           val wouldEmit = PairExpansion.pairCount(exp.distinctMembers.toLong)
           exp.overflow match {
             case Some(ov) =>
+              val skipped = ov.teamSize > p.largeTeamMemberCeiling
+              val largeEmitted =
+                if (skipped) 0L
+                else largeTeamPairs(workId, w, n, rids, positions, p, largePairs)
               out = out
                 .count(ScholarChainCounters.OVERSIZED_TEAM)
+                .count(ScholarChainCounters.LARGE_TEAM_PAIRS_EMITTED, largeEmitted)
+                .count(ScholarChainCounters.LARGE_TEAM_PAIRS_SKIPPED, if (skipped) 1L else 0L)
                 .emit(
                   Streams.TeamOverflow,
                   workId,
@@ -281,6 +347,11 @@ object TeamLogic {
                       "maxTeamSize" -> ov.maxTeamSize,
                       "teamEmitted" -> true,
                       "pairsEmitted" -> 0,
+                      "largeTeamPairsStream" -> Streams.LargeTeamPairs,
+                      "largeTeamPairsEmitted" -> ujson.Num(largeEmitted.toDouble),
+                      "largeTeamPairsSkipped" -> skipped,
+                      "largeTeamMemberCeiling" -> p.largeTeamMemberCeiling,
+                      "largeTeamRuleVersion" -> LargeTeamRuleVersion,
                       "runId" -> p.runId
                     )
                   )
@@ -326,5 +397,53 @@ object TeamLogic {
           (out, TeamStats(n, wouldEmit, out.counts.get(ScholarChainCounters.EMITTED_PAIRS), 1L))
       }
     }
+  }
+
+  /** Streams the `n*(n-1)/2` pairs of a team above `maxTeamSize` to `sink` (stream
+    * `large-team-pairs`), one row at a time, in `PairExpansion` canonical order. The record, key
+    * and provenance are those of `pair-candidates`. Returns the number of rows written. Every
+    * `p.progressEvery` rows `sink.progress()` is called (no output; keeps the task alive). A core
+    * `Left` (unreachable for distinct, validated researcher IDs) is counted `SCHEMA_FAILURE` and
+    * written to `rejects` through the sink, never dropped.
+    */
+  private def largeTeamPairs(
+      workId: String,
+      w: WorkRecord,
+      n: Int,
+      rids: Vector[String],
+      positions: Map[String, Int],
+      p: TeamParams,
+      sink: Sink
+  ): Long = {
+    var emitted = 0L
+    val pairProv =
+      prov(p, SchemaVersions.CoauthorPairCandidate, workId, Map("team_size" -> n.toLong))
+    def failed(vs: Vector[Violation]): Unit = {
+      sink.count(ScholarChainCounters.SCHEMA_FAILURE)
+      fail(p, workId, vs).rejects.foreach(sink.reject)
+    }
+    PairExpansion.foreachPair(rids) { (x, y) =>
+      CoauthorPairCandidate.canonical(
+        x,
+        y,
+        workId,
+        w.year,
+        n,
+        positions(x),
+        positions(y),
+        pairProv
+      ) match {
+        case Left(v)  => failed(Vector(v))
+        case Right(c) =>
+          Contracts.write(c) match {
+            case Right(j) =>
+              sink.emit(Streams.LargeTeamPairs, s"${c.researcherA}|${c.researcherB}|$workId", j)
+              emitted += 1
+              if (p.progressEvery > 0 && emitted % p.progressEvery == 0) sink.progress()
+            case Left(vs) => failed(vs)
+          }
+      }
+    }
+    emitted
   }
 }
