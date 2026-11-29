@@ -23,7 +23,7 @@ No penetration test, fuzzing campaign or external security review was done. "Off
 | Human approval records and the agent control plane (`.claude/**`, `CLAUDE.md`, `docs/agents.md`) | they decide who may change what |
 | Committed experiment evidence | the grading record |
 
-All corpus data is public bibliographic metadata. The project holds no private personal data set; names and ORCID iDs of researchers come from public sources, and the committed ORCID inputs are synthetic ([evaluation.md](evaluation.md#31-measured-facts)).
+All corpus data is public bibliographic metadata. The project holds no private personal data set; names and ORCID iDs of researchers come from public sources, and the committed ORCID inputs are synthetic ([evaluation.md](evaluation.md#31-measured-facts)). Since 2026-11-28 the machine of the human also holds 63 minimised real public ORCID records (names, employment organisation and country, work titles, years, journals and DOIs) in the git-ignored cache `datasets/.cache/orcid/real-2026-11-28/`, and local run outputs under the git-ignored `target/` that contain them. None is committed and none was sent to AWS; the human deletes them after the course grade is final, no later than 2026-12-31 ([approval record](agent-runs/phase-17/human-gate-orcid-real-subset.md), [rerun report](agent-runs/phase-17/agent-reports/P17-LATE-04c-spark-engineer.md)).
 
 ## 2. Trust boundaries
 

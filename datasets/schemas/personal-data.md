@@ -34,10 +34,20 @@ The ORCID sample (`samples/orcid/orcid-synthetic-*.xml`) is synthetic: three inv
 placeholder names and iDs in the 9999-0000-0000-* range. It names no real person. `samples/orcid/source-record/`
 holds Figshare metadata about the ORCID Public Data File, not ORCID person records.
 
-No real ORCID record is ingested or committed. The ORCID iDs listed above are the ones that DBLP, OpenAlex
-and Crossref themselves publish; they are not expanded to ORCID profiles anywhere in this repository.
-This stays so unless a human later decides otherwise (`datasets.orcid.subset_rule.integrated_run`,
-`datasets.orcid.license.sample_redistribution`).
+No real ORCID record is committed. The ORCID iDs listed above are the ones that DBLP, OpenAlex
+and Crossref themselves publish; no committed file expands them to ORCID profiles.
+
+A bounded real subset is held in the git-ignored cache only, under the human-signed record
+`docs/agent-runs/phase-17/human-gate-orcid-real-subset.md` (Decision: ACCEPTED, 2026-11-28). One anonymous
+run on 2026-11-28 wrote 63 minimised public records (of 138 selected iDs; it stopped on the per-response
+byte cap at request 64, and by human decision there is no second run) to `datasets/.cache/orcid/real-2026-11-28/`.
+They keep names, employment organisation and country, and work titles, years, journals and self DOIs;
+e-mails, addresses, keywords, biography, URLs, other names and every other section are dropped, and raw
+response bodies are hashed, not stored. Only counts, run manifests and sha256 digests may be committed;
+any run manifest is checked for names and iDs before commit. Deletion rule (from the record): the human
+deletes `datasets/.cache/orcid/real-*` and the local run outputs that contain real ORCID data after the
+course grade is final, and no later than 2026-12-31. Details: `datasets.orcid.subset_rule.integrated_run`
+and `datasets.orcid.license.sample_redistribution` in the manifest.
 
 ## 2. Licence position, stated carefully
 

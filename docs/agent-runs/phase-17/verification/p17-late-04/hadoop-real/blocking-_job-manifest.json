@@ -1,0 +1,35 @@
+{
+  "manifestSchemaVersion": "job-manifest-v1",
+  "job": "blocking",
+  "executor": "hadoop-job-runner",
+  "runId": "run-41dcd1009c1dd90b6cfbde45177e0b26",
+  "datasetSnapshot": "snapshot-2026-11-05",
+  "codeVersion": "hadoop-pipeline/2",
+  "ruleVersion": "hadoop-blocking/2",
+  "success": true,
+  "reducers": 2,
+  "outputDir": "/Users/ktran/Downloads/cs441/ScholarChain/target/p17-late-04c/real/p4-out/snapshot-2026-11-05/run-41dcd1009c1dd90b6cfbde45177e0b26/blocking",
+  "inputs": [
+    {
+      "path": "file:/Users/ktran/Downloads/cs441/ScholarChain/target/p17-late-04c/real/p4-out/snapshot-2026-11-05/run-41dcd1009c1dd90b6cfbde45177e0b26/team-pair/selected-works/part-r-00000",
+      "sha256": "f64984e765894323cba7c362d528b7c48116d601090f01beb9230161ef2d35c0"
+    },
+    {
+      "path": "file:/Users/ktran/Downloads/cs441/ScholarChain/target/p17-late-04c/real/p4-out/snapshot-2026-11-05/run-41dcd1009c1dd90b6cfbde45177e0b26/team-pair/selected-works/part-r-00001",
+      "sha256": "86fd4d9666c024dcc6a30e4ef9d3c5b1c72b53555af513fb87162e2131501db1"
+    }
+  ],
+  "counters": {
+    "ACCEPTED": 3457,
+    "BLOCKING_KEYS_EMITTED": 16968,
+    "BLOCKS_SEEN": 6191,
+    "BLOCK_MEMBERS": 16968,
+    "BLOCK_SINGLETON": 5350,
+    "INPUT_RECORDS": 3457,
+    "MATCH_CANDIDATES_EMITTED": 1179518,
+    "PAIR_DEDUP_SKIPPED": 52
+  },
+  "variable": {
+    "elapsedMillis": 26205
+  }
+}

@@ -1,0 +1,290 @@
+{
+  "note": "Order-independent record digests (RecordDigest, msum-v1) of each table as read back (Parquet rows as canonical JSON; JSON-lines tables line by line; Neptune CSV tables as one header-to-value object per data record); equal across runs and JVMs for the same records. contentHash in the manifests is ContentHash.ofFiles over the file bytes, which can differ between JVMs for Parquet (footer encoding order).",
+  "tables": {
+    "researchers": {
+      "recordCount": 205,
+      "recordDigest": "msum-v1:205:c59e9ebd8837bd589de9a0d237e0130f",
+      "contentHash": "sha256:816cf0a3eb90a240d495ebb0249bff5a97be03def7e8117d870724d88612d8c6"
+    },
+    "researcher-resolution": {
+      "recordCount": 205,
+      "recordDigest": "msum-v1:205:ed10087bc70d97de189723c01b702563",
+      "contentHash": "sha256:7e96c89bf6f356feacc4917edbc41de7172473f36889762ffe910a3653e1e0cc"
+    },
+    "works": {
+      "recordCount": 86,
+      "recordDigest": "msum-v1:86:54bb0323193402b9b29029c2e199e2d3",
+      "contentHash": "sha256:885c4aaa58da1e3c1b4216fd8838a7a5966fc2d4901f40fa62269f8908a38bc3"
+    },
+    "work-resolution": {
+      "recordCount": 86,
+      "recordDigest": "msum-v1:86:abae146e2f8b80a211e94a36093a9a25",
+      "contentHash": "sha256:a9459299a50644db599784fe9dfdcb377e5c1368273dff138082c06b52ca5acd"
+    },
+    "venues": {
+      "recordCount": 33,
+      "recordDigest": "msum-v1:33:fa181c616a6c4df878575733d5ce7d74",
+      "contentHash": "sha256:5df36e726768c471d500c83b8ba216b5ca616a51e421a7a5a556864952009c1c"
+    },
+    "topics": {
+      "recordCount": 101,
+      "recordDigest": "msum-v1:101:b0f6544304605024d115d44679574a20",
+      "contentHash": "sha256:c04f09e15c9af0e0834af8057dc1356addf5eb927f9159da714d2bc4b6099aec"
+    },
+    "institutions": {
+      "recordCount": 239,
+      "recordDigest": "msum-v1:239:7e148fbaf3fc14422be7f48afaab06d3",
+      "contentHash": "sha256:1d282e29fab4ac697380fe49e2eaaddf1ded7676e2e43b0cee42ade541f94ce4"
+    },
+    "authored": {
+      "recordCount": 220,
+      "recordDigest": "msum-v1:220:7ebabf054ab913ae22bff52f976b1873",
+      "contentHash": "sha256:ecccfaf4c2cdc3c36e1aeb7da867315c9889f1115aa1f56c1d0f8a73a93ebb1b"
+    },
+    "published-in": {
+      "recordCount": 68,
+      "recordDigest": "msum-v1:68:b6f2af373b153a8e6264a995f2e22385",
+      "contentHash": "sha256:fc0bda9549b2eba4408eec6a4a32948e79d570f80138f573373b9429df67b226"
+    },
+    "coauthor-edges": {
+      "recordCount": 360,
+      "recordDigest": "msum-v1:360:815d2d791c55cd3e757326e9c261a69e",
+      "contentHash": "sha256:d9c3d6f074734102042165526ea0445a5e1821f39ffc985114e8936171b37e08"
+    },
+    "edge-support": {
+      "recordCount": 370,
+      "recordDigest": "msum-v1:370:dc6853ca8c9101b11c0f96740fe8e907",
+      "contentHash": "sha256:caddae14e6f5f90db29368f8d3258482e7d8e05bf8652bc3d4bab5dc2cd93f2e"
+    },
+    "collaboration-stats": {
+      "recordCount": 207,
+      "recordDigest": "msum-v1:207:e3c43f103c53e2298aa34e59d0a6559e",
+      "contentHash": "sha256:6f47f2b00f8504bb9d0a7d9082f25e18e707edd6fb4a9aa311bf013885edc8d1"
+    },
+    "researcher-uncertainty": {
+      "recordCount": 207,
+      "recordDigest": "msum-v1:207:6bfd77f12f5425b0848284df8324ee48",
+      "contentHash": "sha256:6ae869b30d55e1709a1507f300c0fa2638e8d91da610bf87a97af6381d10547d"
+    },
+    "researcher-metrics": {
+      "recordCount": 207,
+      "recordDigest": "msum-v1:207:aeb536b43e66c4c931f832181f681261",
+      "contentHash": "sha256:72e39e5a1b314914c8937e6d765248c5a154f05eb14733e58efb09eadd28fa1a"
+    },
+    "component-membership": {
+      "recordCount": 207,
+      "recordDigest": "msum-v1:207:52af88e537e79579a797c9b53e03bee0",
+      "contentHash": "sha256:945934d5795d3ae668fcd06fa4fd9ee6b71d07669027adc6f017370402d3990b"
+    },
+    "components": {
+      "recordCount": 66,
+      "recordDigest": "msum-v1:66:7347a2f3f4c255de36cfce638a5ca3f3",
+      "contentHash": "sha256:39ca1eb13b7351c0659f867e990a5b86317d6e7ba0701c8a88c0d5c6e49101da"
+    },
+    "component-summaries": {
+      "recordCount": 3,
+      "recordDigest": "msum-v1:3:a3fae8abc2aff4e50300b40f85182c02",
+      "contentHash": "sha256:1733ba924e4982ad26e4a26b926c3af08a685818d1a931a2d001781a345cab44"
+    },
+    "path-evidence": {
+      "recordCount": 9,
+      "recordDigest": "msum-v1:9:e51d3173b121a4709c9d4f30e1935251",
+      "contentHash": "sha256:8143a3e5f3f0fa64f3fbc4371362076dc5bc6d36dabffba4d527c7a0ea4cedce"
+    },
+    "distance-estimates": {
+      "recordCount": 48,
+      "recordDigest": "msum-v1:48:682fd6672fc0d9548f17c33035df629a",
+      "contentHash": "sha256:38c16b99f43865257b550e27e09766bfb5166359b34fc32debcdf1080e8f2682"
+    },
+    "community-membership": {
+      "recordCount": 207,
+      "recordDigest": "msum-v1:207:c309ef5d586e406bf30e18985299e161",
+      "contentHash": "sha256:30dbf1197c62bb9acd9e8bf3bd6d73828419c32ca7e458180479f15b006f98be"
+    },
+    "communities": {
+      "recordCount": 66,
+      "recordDigest": "msum-v1:66:86c11e84469d3fc15c04c5c4028944ab",
+      "contentHash": "sha256:c30171158684b7333ba044593b368a5e42fbc3a09b7f054962508f37642a2840"
+    },
+    "cross-community-edges": {
+      "recordCount": 0,
+      "recordDigest": "msum-v1:0:00000000000000000000000000000000",
+      "contentHash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "bridges": {
+      "recordCount": 207,
+      "recordDigest": "msum-v1:207:5a98c8f651cfd6cdb8a9d2adee1c49c5",
+      "contentHash": "sha256:5863142769acd6168004c69dd4eb21c83911854f349bbd6bcd66fed22c48f802"
+    },
+    "coreness": {
+      "recordCount": 207,
+      "recordDigest": "msum-v1:207:fbac71be2f122e01f7487be5cddf3ebf",
+      "contentHash": "sha256:144f18cbe0aa9720a4147f9c2f6353ddf393d9cab66a499051284f3973f93f69"
+    },
+    "temporal-changes": {
+      "recordCount": 268,
+      "recordDigest": "msum-v1:268:afcfe20b6341a8c9ca8ab6d100bdecef",
+      "contentHash": "sha256:afdd4affd43cbc79c4d2e751ecc178801e7eb0275f8bcc5be95747178cc7c2ee"
+    },
+    "community-matches": {
+      "recordCount": 2,
+      "recordDigest": "msum-v1:2:2378d61c196dbb3d7bcae94cc1357ea4",
+      "contentHash": "sha256:2e58e73e956a74af3f248c598bae698a89114cefc6cf9ebfdd057a0a3427ac8d"
+    },
+    "window-summaries": {
+      "recordCount": 3,
+      "recordDigest": "msum-v1:3:9b8030732a682320d12a030b2df22e19",
+      "contentHash": "sha256:c20f2a90eb2c72f0c7d7b100ef65d6c4f04caf9c547d9320e830ad16a4646aee"
+    },
+    "semantic-summaries": {
+      "recordCount": 368,
+      "recordDigest": "msum-v1:368:08c7d8980566298d5ee7924bda95a93a",
+      "contentHash": "sha256:a9be114478a42c5b894610d90c4019b61b29336bf5edd4e0c17814f3577a2b3c"
+    },
+    "drop-records": {
+      "recordCount": 0,
+      "recordDigest": "msum-v1:0:00000000000000000000000000000000",
+      "contentHash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "work-topic-links": {
+      "recordCount": 120,
+      "recordDigest": "msum-v1:120:6015952e293f2bc9639bcf01b20ee11e",
+      "contentHash": "sha256:9d5cca27a7583f25ae4c86a943194b8becb5e98f598c24fb5391683c242e2303"
+    },
+    "affiliation-edges": {
+      "recordCount": 50,
+      "recordDigest": "msum-v1:50:cd6fed93a67c500b85f24b8bdfc4e8e9",
+      "contentHash": "sha256:713834bd4cb93ec066ceeda6790d86a2869e9a8b22b6fc9de147f75de04a9d20"
+    },
+    "loader-drop-records": {
+      "recordCount": 22,
+      "recordDigest": "msum-v1:22:6564885a117a0906797d5c7dc4dd90d4",
+      "contentHash": "sha256:78c4cc7bf8fe4fd66ff6a7f691285b9e6dcdef752f828d8c32b240702d188120"
+    },
+    "resolution-unresolved-decisions": {
+      "recordCount": 126,
+      "recordDigest": "msum-v1:126:21f8a440a9d5ed8adae72bafbf1eac39",
+      "contentHash": "sha256:471710237db91eed7567e0746ecece2d86d7846b2beb30bf5febb32a3f7f83f5"
+    },
+    "resolution-conflict-decisions": {
+      "recordCount": 30,
+      "recordDigest": "msum-v1:30:45569c96962b27e033ea9599320426f5",
+      "contentHash": "sha256:ee1e572b7760ffaf37410b939b47b5dc864fe0055b223679ad296d95e8e11ae3"
+    },
+    "resolution-non-linked-links": {
+      "recordCount": 75,
+      "recordDigest": "msum-v1:75:21fcf69838a3a1ab1b5a16be5e5a88fc",
+      "contentHash": "sha256:8d982622145d26bba6081dd6cff9e2839c58d9a2d47463b96d768f7b3631c721"
+    },
+    "neptune/Researcher": {
+      "recordCount": 205,
+      "recordDigest": "msum-v1:205:ff7a1766a2b29488b423935499c2d8b8",
+      "contentHash": "sha256:c03d4246f842c6ef8ccbc3ce66b32462b11fee6c70593138d3eed10ad70f4448"
+    },
+    "neptune/Work": {
+      "recordCount": 86,
+      "recordDigest": "msum-v1:86:98571566335a9dc60d800fa2b6cdd2fb",
+      "contentHash": "sha256:27580581e41d368d4f623724257054c54f8a44d935b1a993c9af581c8cf953aa"
+    },
+    "neptune/Venue": {
+      "recordCount": 33,
+      "recordDigest": "msum-v1:33:79be6b050c608cc31a38c94dec5e5851",
+      "contentHash": "sha256:6324c50d90f7cf19be6e0d019fdfca6fad587da0022dec2897386b35286a7d0b"
+    },
+    "neptune/Topic": {
+      "recordCount": 101,
+      "recordDigest": "msum-v1:101:c02f7bba9e1398dfc91ed87b56319570",
+      "contentHash": "sha256:853e53d6f1e30ea58dfe6ff1ee612c04e3860ee130d655addad7641139cdcbd2"
+    },
+    "neptune/Institution": {
+      "recordCount": 239,
+      "recordDigest": "msum-v1:239:fbb1ca4c6d2857e6b46ab2a01f2b4fe0",
+      "contentHash": "sha256:737b6e53ce220634d034f3a2810048ad0ca090450de1c33922b24ce1ae759082"
+    },
+    "neptune/AUTHORED": {
+      "recordCount": 220,
+      "recordDigest": "msum-v1:220:f28cf660d3e40236cdae6064e4cd1165",
+      "contentHash": "sha256:bf146bc7387d7528ff3760d10fbd20d375c64484f6cd4cfc954090af76e3fec1"
+    },
+    "neptune/PUBLISHED_IN": {
+      "recordCount": 68,
+      "recordDigest": "msum-v1:68:bdb87e217f08bdb18d64ac084f55dab6",
+      "contentHash": "sha256:af2c40033420b3fde84ff20718b1957b3ff94ad71d64b03f77f2befb03db1e9e"
+    },
+    "neptune/COAUTHORED_WITH": {
+      "recordCount": 360,
+      "recordDigest": "msum-v1:360:fc14c0974b82a831199b679b6fe4866e",
+      "contentHash": "sha256:0ae41e540d65c3095dee08b0168ba6006935868a7e9457709496051e95d95053"
+    },
+    "neptune/HAS_TOPIC": {
+      "recordCount": 120,
+      "recordDigest": "msum-v1:120:9c2994a96658c2eeef59a96a49a82440",
+      "contentHash": "sha256:4e0fe4e3663b495b21bb3eedd6a20c6530848088e92445da73750200cfbebe5e"
+    },
+    "neptune/AFFILIATED_WITH": {
+      "recordCount": 50,
+      "recordDigest": "msum-v1:50:9902cf78b072fd00a6a2a188829077e2",
+      "contentHash": "sha256:6bc0ff45f6f04e6273af95ad0908a3c36ae782210017b7d9af6d08b28376b227"
+    },
+    "jsonl/researcher-metrics": {
+      "recordCount": 207,
+      "recordDigest": "msum-v1:207:aeb536b43e66c4c931f832181f681261",
+      "contentHash": "sha256:0186ffe3f1a67b3fc8d8a45a79fbd54850e71679a7dd04a12dd4a585f90c162c"
+    },
+    "jsonl/researcher-resolution": {
+      "recordCount": 205,
+      "recordDigest": "msum-v1:205:ed10087bc70d97de189723c01b702563",
+      "contentHash": "sha256:a5bfd184cd5318fef332dfa8b59aad380b13cff6df1610b4ecb6cb6a1740cfde"
+    },
+    "jsonl/researcher-uncertainty": {
+      "recordCount": 207,
+      "recordDigest": "msum-v1:207:6bfd77f12f5425b0848284df8324ee48",
+      "contentHash": "sha256:26bc41e81ffb4c6a7aecafc3ffe8f7a344dec33a071b8f04aa1513498920a746"
+    },
+    "jsonl/component-membership": {
+      "recordCount": 207,
+      "recordDigest": "msum-v1:207:52af88e537e79579a797c9b53e03bee0",
+      "contentHash": "sha256:7be1fcdb5bb0df8eb4021d0a8af3a83dd4d98c291cb79a219629237c90ff9a96"
+    },
+    "jsonl/community-membership": {
+      "recordCount": 207,
+      "recordDigest": "msum-v1:207:c309ef5d586e406bf30e18985299e161",
+      "contentHash": "sha256:9827ad5b122461129bd903b20ee16ac4a53ab55c6f4dc9b93756f83728d9374b"
+    },
+    "jsonl/bridges": {
+      "recordCount": 207,
+      "recordDigest": "msum-v1:207:5a98c8f651cfd6cdb8a9d2adee1c49c5",
+      "contentHash": "sha256:0d79502be3fcbded3f2459fe3853c116e74835475ec9ccb167e0dc4b1217c85a"
+    },
+    "jsonl/coreness": {
+      "recordCount": 207,
+      "recordDigest": "msum-v1:207:fbac71be2f122e01f7487be5cddf3ebf",
+      "contentHash": "sha256:4fc25e3fd52693e8721c9448df900480fc5984a8324f0c5a0bdba89948d8c9bd"
+    },
+    "jsonl/path-evidence": {
+      "recordCount": 9,
+      "recordDigest": "msum-v1:9:e51d3173b121a4709c9d4f30e1935251",
+      "contentHash": "sha256:e810c7435584f892885df019c36556bd5e045812cbcedbb3f7e378220bee711f"
+    },
+    "jsonl/edge-support": {
+      "recordCount": 370,
+      "recordDigest": "msum-v1:370:dc6853ca8c9101b11c0f96740fe8e907",
+      "contentHash": "sha256:5aec10d227110f748c14d73397e27ef74d9a565276a48321d14d81c786c53f42"
+    },
+    "jsonl/affiliation-edges": {
+      "recordCount": 50,
+      "recordDigest": "msum-v1:50:cd6fed93a67c500b85f24b8bdfc4e8e9",
+      "contentHash": "sha256:bd5a404459f88010c2c3cbfd352158470485564741a2a19577b5bb7cdd7e50ee"
+    },
+    "jsonl/work-topic-links": {
+      "recordCount": 120,
+      "recordDigest": "msum-v1:120:6015952e293f2bc9639bcf01b20ee11e",
+      "contentHash": "sha256:07052a46b9d9ef5dfcf879740f44c049f9c8c552305c342f19d3fb89a51c2c08"
+    },
+    "jsonl/semantic-summaries": {
+      "recordCount": 368,
+      "recordDigest": "msum-v1:368:08c7d8980566298d5ee7924bda95a93a",
+      "contentHash": "sha256:fbab3006d38c1fb2f233cd9336e8e89d146b5f28e72d658bab17356daf1c89e3"
+    }
+  }
+}

@@ -48,7 +48,11 @@ MAX_COUNT_DEFAULT_CEILING = 100                # a count-bound option may not de
 # Modules allowed to call urlopen or build_opener directly. build_opener is detected since
 # P15-WO-03a; fetch_crossref_author_retry.py (P5-WO-36, human-approved, its own no-redirect
 # opener) already used it and was not visible to the urlopen-only rule before.
-URLOPEN_ALLOWED_IN = {"sc_common.py", "fetch_dblp_sample.py", "fetch_crossref_author_retry.py"}
+# fetch_orcid_public_records.py (P17-LATE-04a) needs its own no-redirect, no-retry opener because
+# sc_common.http_get retries on 429 and 503; it refuses every network run without the
+# human-written approval record docs/agent-runs/phase-17/human-gate-orcid-real-subset.md.
+URLOPEN_ALLOWED_IN = {"sc_common.py", "fetch_dblp_sample.py", "fetch_crossref_author_retry.py",
+                      "fetch_orcid_public_records.py"}
 SUBPROCESS_ALLOWED_IN = {"gen_orcid_synthetic.py", "validate_manifest.py"}
 
 

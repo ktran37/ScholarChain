@@ -1,0 +1,76 @@
+{
+  "approval_record": "docs/agent-runs/phase-17/human-gate-orcid-real-subset.md",
+  "approval_record_sha256": "bf560cab080070ee2ed04ddaf617998a54e16a36542925671371b4454c51ceab",
+  "counters": {
+    "activity_sections_dropped": 623,
+    "bytes_received": 21332409,
+    "bytes_written": 3380530,
+    "dois_dropped_not_self": 12,
+    "employments_kept": 74,
+    "employments_without_org_name": 0,
+    "person_sections_dropped": 418,
+    "records_ok": 63,
+    "records_unavailable": 0,
+    "records_with_name": 63,
+    "requests_sent": 64,
+    "work_summaries_kept": 4133,
+    "work_summaries_with_self_doi": 3342
+  },
+  "endpoint": "https://pub.orcid.org/v3.0/{orcid}/record",
+  "finished_at_utc": "2026-11-29T05:13:53Z",
+  "inputs_sha256": {
+    "datasets/samples/crossref/crossref-works-sample.jsonl": "fff0caf73f83d782535f968a281277b46264e73ccdbe228726720ffe2b035db6",
+    "datasets/samples/dblp/dblp-2026-11-01-sample.xml": "7c74327ae5b507746a8ce5cb5a5cb0795540ce21228063bc68aa50f1cc4a27e8",
+    "datasets/samples/openalex/openalex-authors-sample.jsonl": "b13000b6cc6b73b900c3a4bdd9cf2dfd0d8c41b33855f680f95f00e721d4df83",
+    "datasets/samples/openalex/openalex-works-sample.jsonl": "85000b9d01ab4acd4debf793ef480c6746e9c13550d31a72c2d9cd8c04830f75"
+  },
+  "minimise_rule": "orcid-record-minimise/1",
+  "note": "Counts and digests only; no ORCID iD, name, organisation or work is listed.",
+  "records_dir_combined_sha256": "ed2f6c8b56b94cd8a56dc2e2ddf82938d04324ac6fd4a49f6fa6987db03812cc",
+  "rule_version": "orcid-real-public-record/1",
+  "script_sha256": "b9b1ff64c4bff910f62b68b145220a21b4803a08336b14ae4e86473bc6ca1e64",
+  "selection_counts": {
+    "dblp_and_in_at_least_2_families": 27,
+    "in_all_3_families": 17,
+    "in_at_least_2_families": 35,
+    "per_family": {
+      "crossref": 26,
+      "dblp": 54,
+      "openalex": 110
+    },
+    "per_input": {
+      "crossref/crossref-works-sample.jsonl": {
+        "distinct": 26,
+        "distinct_valid": 26,
+        "invalid_check_digit_or_shape": 0,
+        "values": 26
+      },
+      "dblp/dblp-2026-11-01-sample.xml": {
+        "distinct": 54,
+        "distinct_valid": 54,
+        "invalid_check_digit_or_shape": 0,
+        "values": 54
+      },
+      "openalex/openalex-authors-sample.jsonl": {
+        "distinct": 22,
+        "distinct_valid": 22,
+        "invalid_check_digit_or_shape": 0,
+        "values": 22
+      },
+      "openalex/openalex-works-sample.jsonl": {
+        "distinct": 110,
+        "distinct_valid": 110,
+        "invalid_check_digit_or_shape": 0,
+        "values": 111
+      }
+    },
+    "selected": 138,
+    "selected_in_at_least_2_families": 35,
+    "union_distinct_valid": 138
+  },
+  "selection_rule": "orcid-real-by-sample-ids/1",
+  "source_dataset": "orcid",
+  "source_version": "ORCID Public API v3.0 (pub.orcid.org), live public data retrieved on 2026-11-28",
+  "started_at_utc": "2026-11-29T05:12:31Z",
+  "status": "stopped S-CAP: body exceeds --max-response-bytes 4194304"
+}

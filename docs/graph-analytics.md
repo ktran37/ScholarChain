@@ -1195,6 +1195,26 @@ once `contentHash` is ignored. The run ID is the same because the inputs and con
 **5. Cluster entry point:** `SparkAnalyticsMain` takes the same flags without `--master`, through
 `spark-submit` and `scripts/run-bounded-spark.sh`. **It has not been run** (section 12).
 
+**6. Note, 2026-11-28: a local rerun with a bounded real ORCID subset (P17-LATE-04c).** The run above, with
+its synthetic ORCID input, is unchanged. spark-engineer reran steps 1 and 2 locally with `--orcid-xml`
+pointed at 63 real public ORCID records in the git-ignored cache `datasets/.cache/orcid/real-2026-11-28/`
+and `--sv orcid=pub.orcid.org-v3.0-2026-11-28`, with new output roots under `target/p17-late-04c/`. Run IDs:
+Hadoop `run-41dcd1009c1dd90b6cfbde45177e0b26`, resolve `run-260a4cac3ad126a8b4e5f4f89ca56bad`, Spark
+`run-630387e105a651835929861de261bf21` (110 graph invariants, 0 failures). A synthetic rerun with the same
+code reproduced Hadoop `run-b0a79192…` and every count of `run-9e35908d…` (its Spark run ID and digests
+differ). Result: work IDs in several source records 40 to 45, that is, 5 sample works became cross-source (18 ORCID work
+IDs are shared with DBLP, OpenAlex or Crossref works);
+enrichment authors, joins, mapped mentions, affiliation, topic and coauthor-edge counts unchanged. ORCID people
+are not identity-resolved: `ResolveCli` reads the committed review queue, which never saw the ORCID mentions, so
+each ORCID owner position is its own UNLINKED researcher. Researchers 205 to 3,576 and components 36 to 2,467
+(2010-2029 window) are inflation, not better linkage; blocking match candidates 133 to 1,179,518. The run was
+local only, not on AWS, and was not replayed by documentation-engineer (it needs the cache, which is never
+committed). The cache and the local outputs with real ORCID data are deleted by the human after the course grade
+is final, no later than 2026-12-31. Sources: the
+[report](agent-runs/phase-17/agent-reports/P17-LATE-04c-spark-engineer.md), the privacy-checked run files and fetch counts in
+[`verification/p17-late-04/`](agent-runs/phase-17/verification/p17-late-04/), the
+[approval record](agent-runs/phase-17/human-gate-orcid-real-subset.md).
+
 ## 14. Read-only checks replayed by `documentation-engineer`
 
 These checks read files only and write nothing. They are run from the repository root with `python3 -I`.

@@ -1,0 +1,34 @@
+{
+  "manifestSchemaVersion": "job-manifest-v1",
+  "job": "dblp-extract",
+  "executor": "hadoop-job-runner",
+  "runId": "run-41dcd1009c1dd90b6cfbde45177e0b26",
+  "datasetSnapshot": "snapshot-2026-11-05",
+  "codeVersion": "hadoop-pipeline/2",
+  "ruleVersion": "hadoop-dblp-extract/1",
+  "success": true,
+  "reducers": 2,
+  "outputDir": "/Users/ktran/Downloads/cs441/ScholarChain/target/p17-late-04c/real/p4-out/snapshot-2026-11-05/run-41dcd1009c1dd90b6cfbde45177e0b26/dblp-extract",
+  "inputs": [
+    {
+      "path": "file:/Users/ktran/Downloads/cs441/ScholarChain/datasets/samples/dblp/dblp-2026-11-01-sample.xml",
+      "sha256": "7c74327ae5b507746a8ce5cb5a5cb0795540ce21228063bc68aa50f1cc4a27e8"
+    }
+  ],
+  "counters": {
+    "ACCEPTED": 73,
+    "CONFLICT": 1,
+    "DBLPNOTE_STUB": 3,
+    "DUPLICATE": 49,
+    "EDITORS_NOT_AUTHORS": 25,
+    "EVIDENCE_EMITTED": 2,
+    "INPUT_RECORDS": 76,
+    "MENTIONS_EMITTED": 187,
+    "REJECTED": 3,
+    "VENUES_EMITTED": 5,
+    "WORKS_EMITTED": 73
+  },
+  "variable": {
+    "elapsedMillis": 1265
+  }
+}

@@ -1,0 +1,210 @@
+{
+ "note": "Extract of jobGraph[].counters and config from two local Hadoop PipelineDriver run manifests (P17-LATE-04c). sourceInputs, observed.largestBlockingGroup and sourceVersions are omitted: the real-run manifest lists ORCID record file names (iDs) and a name-derived block key. ORCID source version of the real run is given in the P17-LATE-04c report.",
+ "runs": {
+  "real-orcid-subset": {
+   "config": {
+    "candidateCapRule": "off",
+    "defaultReducers": 2,
+    "maxBlockSize": 500,
+    "maxCandidatesPerMember": 0,
+    "maxLinkMembers": 1000,
+    "maxRecordBytes": 1048576,
+    "maxTeamSize": 100,
+    "reducers": {}
+   },
+   "jobs": {
+    "blocking": {
+     "counters": {
+      "ACCEPTED": 3457,
+      "BLOCKING_KEYS_EMITTED": 16968,
+      "BLOCKS_SEEN": 6191,
+      "BLOCK_MEMBERS": 16968,
+      "BLOCK_SINGLETON": 5350,
+      "INPUT_RECORDS": 3457,
+      "MATCH_CANDIDATES_EMITTED": 1179518,
+      "PAIR_DEDUP_SKIPPED": 52
+     },
+     "ruleVersion": "hadoop-blocking/2"
+    },
+    "dblp-extract": {
+     "counters": {
+      "ACCEPTED": 73,
+      "CONFLICT": 1,
+      "DBLPNOTE_STUB": 3,
+      "DUPLICATE": 49,
+      "EDITORS_NOT_AUTHORS": 25,
+      "EVIDENCE_EMITTED": 2,
+      "INPUT_RECORDS": 76,
+      "MENTIONS_EMITTED": 187,
+      "REJECTED": 3,
+      "VENUES_EMITTED": 5,
+      "WORKS_EMITTED": 73
+     },
+     "ruleVersion": "hadoop-dblp-extract/1"
+    },
+    "identifier-join": {
+     "counters": {
+      "ACCEPTED": 3862,
+      "CONFLICT": 8,
+      "IDENTIFIER_KEYS_SEEN": 3316,
+      "IDENTIFIER_KEYS_SINGLETON": 3307,
+      "IDENTIFIER_LINKS_EMITTED": 142,
+      "INPUT_RECORDS": 3862
+     },
+     "ruleVersion": "hadoop-identifier-join/1"
+    },
+    "source-normalize": {
+     "counters": {
+      "ACCEPTED": 4034,
+      "AUTHOR_ENRICHMENT_EMITTED": 30,
+      "CONFLICT": 481,
+      "DUPLICATE": 3131,
+      "EVIDENCE_EMITTED": 448,
+      "INPUT_RECORDS": 173,
+      "INSTITUTIONS_EMITTED": 285,
+      "MENTIONS_EMITTED": 3702,
+      "REJECTED": 209,
+      "ROR_NORMALIZED": 448,
+      "TOPICS_EMITTED": 101,
+      "VENUES_EMITTED": 1080,
+      "WORKS_EMITTED": 3474,
+      "WORK_TOPIC_LINKS_EMITTED": 120
+     },
+     "ruleVersion": "hadoop-source-normalize/1"
+    },
+    "team-pair": {
+     "counters": {
+      "AUTHOR_PAPERS_EMITTED": 3591,
+      "CROSS_SOURCE_WORK": 45,
+      "EMITTED_PAIRS": 370,
+      "EMPTY_TEAM": 14,
+      "INPUT_RECORDS": 3547,
+      "SELECTED_WORKS_EMITTED": 3457,
+      "TEAMS_EMITTED": 3443
+     },
+     "ruleVersion": "hadoop-team-pair/2"
+    }
+   },
+   "observed": {
+    "largestBlockingGroupSize": 478,
+    "largestBlockingGroupType": "NAME_INITIALS",
+    "largestEmittedPairsForOneWork": 36,
+    "largestPairExpansion": 36,
+    "maxTeamSize": 9,
+    "oversizedBlocks": 0,
+    "peakBufferedMembersInOneReducer": 478
+   },
+   "pipelineVersion": "hadoop-pipeline/2",
+   "ruleVersions": {
+    "blocking": "hadoop-blocking/2",
+    "dblp-extract": "hadoop-dblp-extract/1",
+    "identifier-join": "hadoop-identifier-join/1",
+    "source-normalize": "hadoop-source-normalize/1",
+    "team-pair": "hadoop-team-pair/2"
+   },
+   "runId": "run-41dcd1009c1dd90b6cfbde45177e0b26"
+  },
+  "synthetic-orcid-baseline": {
+   "config": {
+    "candidateCapRule": "off",
+    "defaultReducers": 2,
+    "maxBlockSize": 500,
+    "maxCandidatesPerMember": 0,
+    "maxLinkMembers": 1000,
+    "maxRecordBytes": 1048576,
+    "maxTeamSize": 100,
+    "reducers": {}
+   },
+   "jobs": {
+    "blocking": {
+     "counters": {
+      "ACCEPTED": 86,
+      "BLOCKING_KEYS_EMITTED": 1446,
+      "BLOCKS_SEEN": 1278,
+      "BLOCK_MEMBERS": 1446,
+      "BLOCK_SINGLETON": 1124,
+      "INPUT_RECORDS": 86,
+      "MATCH_CANDIDATES_EMITTED": 133,
+      "PAIR_DEDUP_SKIPPED": 52
+     },
+     "ruleVersion": "hadoop-blocking/2"
+    },
+    "dblp-extract": {
+     "counters": {
+      "ACCEPTED": 73,
+      "CONFLICT": 1,
+      "DBLPNOTE_STUB": 3,
+      "DUPLICATE": 49,
+      "EDITORS_NOT_AUTHORS": 25,
+      "EVIDENCE_EMITTED": 2,
+      "INPUT_RECORDS": 76,
+      "MENTIONS_EMITTED": 187,
+      "REJECTED": 3,
+      "VENUES_EMITTED": 5,
+      "WORKS_EMITTED": 73
+     },
+     "ruleVersion": "hadoop-dblp-extract/1"
+    },
+    "identifier-join": {
+     "counters": {
+      "ACCEPTED": 427,
+      "CONFLICT": 2,
+      "IDENTIFIER_KEYS_SEEN": 710,
+      "IDENTIFIER_KEYS_SINGLETON": 742,
+      "IDENTIFIER_LINKS_EMITTED": 121,
+      "INPUT_RECORDS": 427
+     },
+     "ruleVersion": "hadoop-identifier-join/1"
+    },
+    "source-normalize": {
+     "counters": {
+      "ACCEPTED": 115,
+      "AUTHOR_ENRICHMENT_EMITTED": 30,
+      "DOI_INVALID": 4,
+      "DUPLICATE": 1218,
+      "EVIDENCE_EMITTED": 452,
+      "INPUT_RECORDS": 113,
+      "INSTITUTIONS_EMITTED": 239,
+      "MENTIONS_EMITTED": 313,
+      "ROR_NORMALIZED": 448,
+      "TOPICS_EMITTED": 101,
+      "VENUES_EMITTED": 28,
+      "WORKS_EMITTED": 85,
+      "WORK_TOPIC_LINKS_EMITTED": 120
+     },
+     "ruleVersion": "hadoop-source-normalize/1"
+    },
+    "team-pair": {
+     "counters": {
+      "AUTHOR_PAPERS_EMITTED": 220,
+      "CROSS_SOURCE_WORK": 40,
+      "EMITTED_PAIRS": 370,
+      "EMPTY_TEAM": 14,
+      "INPUT_RECORDS": 158,
+      "SELECTED_WORKS_EMITTED": 86,
+      "TEAMS_EMITTED": 72
+     },
+     "ruleVersion": "hadoop-team-pair/2"
+    }
+   },
+   "observed": {
+    "largestBlockingGroupSize": 4,
+    "largestBlockingGroupType": "NAME_INITIALS",
+    "largestEmittedPairsForOneWork": 36,
+    "largestPairExpansion": 36,
+    "maxTeamSize": 9,
+    "oversizedBlocks": 0,
+    "peakBufferedMembersInOneReducer": 4
+   },
+   "pipelineVersion": "hadoop-pipeline/2",
+   "ruleVersions": {
+    "blocking": "hadoop-blocking/2",
+    "dblp-extract": "hadoop-dblp-extract/1",
+    "identifier-join": "hadoop-identifier-join/1",
+    "source-normalize": "hadoop-source-normalize/1",
+    "team-pair": "hadoop-team-pair/2"
+   },
+   "runId": "run-b0a79192d40ed5333bdd078e11be8650"
+  }
+ }
+}

@@ -2,7 +2,7 @@
 
 Schema notes version: `orcid-schema-notes/1`. Upstream schema: ORCID record 3.0 XSDs, pinned by SHA-256 in `datasets/schemas/orcid/xsd-pins.json` (25 files from `ORCID/orcid-model` at commit `cc7e9f18b72307a7861c8e0e6f641d83aaa01a63`; restored into `datasets/.cache/orcid/xsd-cc7e9f18/` by `fetch_orcid_xsd.py`, not committed because the files carry an "MIT-Style License" header and the repository reports no SPDX license).
 
-Scope: record shape and linkage inputs. No script ingests real ORCID records (see the manifest, `subset_rule.integrated_run` and `privacy`). Parsing belongs to `hadoop-engineer`.
+Scope: record shape and linkage inputs. Parsing belongs to `hadoop-engineer`. No real ORCID record is committed. A bounded real subset is held in the git-ignored cache only: `fetch_orcid_public_records.py` ran once on 2026-11-28 under the human-signed record `docs/agent-runs/phase-17/human-gate-orcid-real-subset.md` and wrote 63 minimised record-3.0 XML files (from `https://pub.orcid.org/v3.0/<iD>/record`; 138 iDs selected, stopped on the per-response cap at request 64) to `datasets/.cache/orcid/real-2026-11-28/records/orcid-real-<iD>.xml`. They keep the original element names and namespaces and only the fields the Hadoop ORCID parser reads (rule `orcid-record-minimise/1`; see the script docstring). Deletion rule (from the record): the human deletes `datasets/.cache/orcid/real-*` and the local run outputs holding real ORCID data after the course grade is final, and no later than 2026-12-31. See the manifest, `subset_rule.integrated_run`, `license.sample_redistribution` and `privacy`.
 
 ## Prerequisite of a zero-skip `validate_manifest.py --xml-checks` run
 

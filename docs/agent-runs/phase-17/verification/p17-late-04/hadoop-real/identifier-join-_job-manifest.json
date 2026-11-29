@@ -1,0 +1,57 @@
+{
+  "manifestSchemaVersion": "job-manifest-v1",
+  "job": "identifier-join",
+  "executor": "hadoop-job-runner",
+  "runId": "run-41dcd1009c1dd90b6cfbde45177e0b26",
+  "datasetSnapshot": "snapshot-2026-11-05",
+  "codeVersion": "hadoop-pipeline/2",
+  "ruleVersion": "hadoop-identifier-join/1",
+  "success": true,
+  "reducers": 2,
+  "outputDir": "/Users/ktran/Downloads/cs441/ScholarChain/target/p17-late-04c/real/p4-out/snapshot-2026-11-05/run-41dcd1009c1dd90b6cfbde45177e0b26/identifier-join",
+  "inputs": [
+    {
+      "path": "file:/Users/ktran/Downloads/cs441/ScholarChain/target/p17-late-04c/real/p4-out/snapshot-2026-11-05/run-41dcd1009c1dd90b6cfbde45177e0b26/dblp-extract/works/part-r-00000",
+      "sha256": "3b5fbee2ac6588ebb89b8be9849907fe752fb222b6659ed92853037836b09699"
+    },
+    {
+      "path": "file:/Users/ktran/Downloads/cs441/ScholarChain/target/p17-late-04c/real/p4-out/snapshot-2026-11-05/run-41dcd1009c1dd90b6cfbde45177e0b26/dblp-extract/works/part-r-00001",
+      "sha256": "d1abbad5a5e5c63fc7d838556242b9f2a485212fbd636750282e3262a30e98e2"
+    },
+    {
+      "path": "file:/Users/ktran/Downloads/cs441/ScholarChain/target/p17-late-04c/real/p4-out/snapshot-2026-11-05/run-41dcd1009c1dd90b6cfbde45177e0b26/source-normalize/enrichment/part-r-00000",
+      "sha256": "c844126dc7cbb43826fd3604ac19a8ff4cd9ac1eaa26e874f4e0604a8b502199"
+    },
+    {
+      "path": "file:/Users/ktran/Downloads/cs441/ScholarChain/target/p17-late-04c/real/p4-out/snapshot-2026-11-05/run-41dcd1009c1dd90b6cfbde45177e0b26/source-normalize/enrichment/part-r-00001",
+      "sha256": "b4eb3ffcd73606158a145738a4e8c072515d6ae6fabe46aa44978fa72208cbd6"
+    },
+    {
+      "path": "file:/Users/ktran/Downloads/cs441/ScholarChain/target/p17-late-04c/real/p4-out/snapshot-2026-11-05/run-41dcd1009c1dd90b6cfbde45177e0b26/source-normalize/institutions/part-r-00000",
+      "sha256": "820465b19e42ddefb487063634270edd1d6bda6bbce2d87b7666713ca638b763"
+    },
+    {
+      "path": "file:/Users/ktran/Downloads/cs441/ScholarChain/target/p17-late-04c/real/p4-out/snapshot-2026-11-05/run-41dcd1009c1dd90b6cfbde45177e0b26/source-normalize/institutions/part-r-00001",
+      "sha256": "190a8512354643cd6762cada6e5f475d566ccc012701d2f83ac70982eb22fe94"
+    },
+    {
+      "path": "file:/Users/ktran/Downloads/cs441/ScholarChain/target/p17-late-04c/real/p4-out/snapshot-2026-11-05/run-41dcd1009c1dd90b6cfbde45177e0b26/source-normalize/works/part-r-00000",
+      "sha256": "3325847e762f22fa52d4e5ec6363a46ae12a9e60f9cab9a661578f7f90500abd"
+    },
+    {
+      "path": "file:/Users/ktran/Downloads/cs441/ScholarChain/target/p17-late-04c/real/p4-out/snapshot-2026-11-05/run-41dcd1009c1dd90b6cfbde45177e0b26/source-normalize/works/part-r-00001",
+      "sha256": "be20285229ca4989070bcaccc5031133274b56c688a586d83f82f02a0e16213f"
+    }
+  ],
+  "counters": {
+    "ACCEPTED": 3862,
+    "CONFLICT": 8,
+    "IDENTIFIER_KEYS_SEEN": 3316,
+    "IDENTIFIER_KEYS_SINGLETON": 3307,
+    "IDENTIFIER_LINKS_EMITTED": 142,
+    "INPUT_RECORDS": 3862
+  },
+  "variable": {
+    "elapsedMillis": 1151
+  }
+}
