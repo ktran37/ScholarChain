@@ -15,7 +15,8 @@ SC_FAKE_CURL_MODE, comma-separated: 'unmarked' (a replay answers 200 WITHOUT the
 'replay503' (a replay answers 503), 'explain403', 'graph503', 'graph429', 'api503' (evidence and
 explain reads answer 503), 'graphslow' (graph calls sleep SC_FAKE_CURL_SLEEP_MS, default 50, and
 report it: curl's elapsed time is measured by the caller), 'replayslow' and 'queryslow' (a replay or a
-real query sleeps SC_FAKE_CURL_SLEEP_MS first), 'noresearchers' (answers name no researcher).
+real query sleeps SC_FAKE_CURL_SLEEP_MS first), 'noresearchers' (answers name no researcher),
+'auth401' and 'auth403' (every call answers 401 or 403, as with a stale or wrong header file; P17-RD-WO-03).
 """
 import hashlib
 import json
@@ -59,6 +60,10 @@ append("calls.log", {"method": method, "path": path})
 status, body, extra = 404, {"error": "fake: no route"}, []
 if not any(h.startswith("@") for h in headers):
     status, body = 401, {"error": "no auth header file"}
+elif "auth401" in modes:
+    status, body = 401, {"error": "UNAUTHORIZED"}
+elif "auth403" in modes:
+    status, body = 403, {"error": "FORBIDDEN"}
 elif method == "POST" and route == "/v1/query":
     raw = sys.stdin.read()
     doc = json.loads(raw)

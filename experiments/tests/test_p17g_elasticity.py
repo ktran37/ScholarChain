@@ -573,7 +573,7 @@ class ElasticityRunTest(unittest.TestCase):
             self.assertNotIn(SENTINEL, b)
             self.assertNotIn("Bearer", b)
         ctx = self.sb.json("run-context.json")
-        self.assertEqual(ctx["version"], "experiment-elasticity-load/1")
+        self.assertEqual(ctx["version"], "experiment-elasticity-load/2")  # /2: P17-RD-WO-03 auth fail-fast
         self.assertEqual(ctx["busiestConcurrentClients"], 13)
 
     def test_refusals_before_any_request(self):

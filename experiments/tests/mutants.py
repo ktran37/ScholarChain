@@ -985,6 +985,23 @@ MUTANTS = [
 ] + [
     ("M360", "experiments/lib/sc_summarize.py", "        if window and (t is None or (lo and t < lo) or (hi and t > hi)):",
      "        if False:", ["test_p17g_elasticity.ElasticityRunTest.test_full_run_caps_replays_pacing_scaling_window_and_no_token"]),
+] + [
+    # P17-RD-WO-03: authentication fail-fast (rule experiment-auth-fail-fast/1, experiment-elasticity-load/2)
+    (mid, "load-tests/elasticity_load.py", old, new, ["test_p17g_elasticity_r1." + t for t in tests])
+    for mid, old, new, tests in [
+        ("M361", "and all(s in AUTH_STATUSES for s in self.auth_first)", "and False",
+         ["AuthRuleTest.test_first_three_401_or_403_trip_and_stop_all_load",
+          "AuthFailFastRunTest.test_every_call_401_stops_before_the_burst_and_exits_5"]),
+        ("M362", "        if run.auth_failed.is_set():  # rule experiment-auth-fail-fast/1: no burst, no low phase; sealed below",
+         "        if False:", ["AuthFailFastRunTest.test_every_call_401_stops_before_the_burst_and_exits_5"]),
+        ("M363", "            self.auth_failed.set()\n            self.all_stop.set()\n", "            self.auth_failed.set()\n",
+         ["AuthRuleTest.test_first_three_401_or_403_trip_and_stop_all_load",
+          "AuthFailFastRunTest.test_every_call_401_stops_before_the_burst_and_exits_5"]),
+        ("M364", "                tripped = len(self.auth_first) == AUTH_FIRST_N and all(",
+         "                tripped = len(self.auth_first) >= 1 and all(", ["AuthRuleTest.test_two_are_not_enough"]),
+        ("M365", "AUTH_STATUSES = (401, 403)", "AUTH_STATUSES = (401,)",
+         ["AuthFailFastRunTest.test_every_call_403_stops_before_the_burst_and_exits_5"]),
+    ]
 ]
 
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Experiment G: elasticity of both runtime ECS services (owner: experiment-engineer; rule
-experiment-elasticity-load/1; work order P17-RD-WO-01, design D3 of the Phase 17 redeploy plan,
+experiment-elasticity-load/2; work order P17-RD-WO-01 (/1) and P17-RD-WO-03 (/2: the auth fail-fast), design D3 of the Phase 17 redeploy plan,
 section 5 step 14). Run ONLY by scripts/run-experiment.sh. Base: Experiment D (load-tests/query_load.py,
 experiments/lib/*), whose API never scaled out.
 
@@ -57,6 +57,14 @@ a client timeout (--read-timeout-seconds for reads, graph calls and replays; --q
 for a real POST). Clients above SC_EXPERIMENT_MAX_CLIENTS (API threads + graph clients + the query
 client, at the busiest moment) are refused before any request.
 
+Authentication fail-fast (rule experiment-auth-fail-fast/1, P17-RD-WO-03; attempt 1 of
+p17-g-elasticity ran 15,017 requests on a stale header file, every one HTTP 401): every request
+carries the header file, so when each of the run's first 3 completed requests (any client, any
+service) answers 401 or 403, all load stops at once, the burst and the low phase are not run, an
+event is journalled (stop-events.jsonl, rule experiment-auth-fail-fast/1) and summary.json
+authFailFast says so; the raw output is sealed as for any run and the command exits 5. A 401 or
+403 later in the run is only journalled (it never trips this rule).
+
 Raw output (create-only, append-only; experiments/lib/sc_experiment.py RawStore): requests.jsonl
 (one line per request: at, endedAt, phase, step, service, route, kind, client, status, latencyMs,
 modelCall, modelCallPossible, replayed), queries.jsonl (the real queries, answer text removed, the
@@ -86,9 +94,13 @@ from sc_tools import Api, Tools, head_sha, tf_output, REPO_ROOT  # noqa: E402
 import sc_query  # noqa: E402
 import sc_summarize as S  # noqa: E402
 
-VERSION = "experiment-elasticity-load/1"
+VERSION = "experiment-elasticity-load/2"
 REPLAY_RULE = "experiment-replay-guard/1"
 STOP_RULE = "experiment-elasticity-stop/1"
+AUTH_RULE = "experiment-auth-fail-fast/1"
+AUTH_FIRST_N = 3      # the run's first N completed requests
+AUTH_STATUSES = (401, 403)
+AUTH_EXIT = 5
 API_LOG_GROUP = "/scholarchain-course/services"
 API_TG_NAME = "scholarchain-course-svc"
 GRAPH_TG_NAME = "scholarchain-course-graph"
@@ -263,6 +275,8 @@ class Run:
         self.replay_events = store.journal("replay-events.jsonl")
         self.replay_sem = threading.Semaphore(1)
         self.replay_enabled = True
+        self.auth_first = []                    # statuses of the run's first AUTH_FIRST_N completed requests
+        self.auth_failed = threading.Event()    # rule experiment-auth-fail-fast/1 tripped
 
     def add_ids(self, kind, ids):
         pool = {"evidence": self.evidence_ids, "query": self.query_ids, "node": self.node_ids}[kind]
@@ -286,6 +300,22 @@ class Run:
             with self.lock:
                 self.counts[("lateRequests", row["phase"])] += 1
         self.stop_rules.observe(row["service"], self.clock(), row["status"], row["latencyMs"])
+        tripped = False
+        with self.lock:
+            if len(self.auth_first) < AUTH_FIRST_N:
+                self.auth_first.append(row["status"])
+                tripped = len(self.auth_first) == AUTH_FIRST_N and all(s in AUTH_STATUSES for s in self.auth_first)
+        if tripped:  # rule experiment-auth-fail-fast/1: a wrong or stale header file; stop all load at once
+            self.auth_failed.set()
+            self.all_stop.set()
+            try:
+                self.stop_events.append({"at": iso(), "rule": AUTH_RULE, "service": "all", "state": "triggered",
+                                         "phase": self.phase, "firstStatuses": list(self.auth_first),
+                                         "action": "all load stopped; burst and low phase not run; exit %d" % AUTH_EXIT})
+            except ValueError:
+                pass
+            log("authentication failed: the first %d requests answered %s (rule %s); stopping before the burst; "
+                "check SC_API_AUTH_HEADER_FILE (scripts/write-api-auth-header.sh)" % (AUTH_FIRST_N, self.auth_first, AUTH_RULE))
 
 
 def route_of(method, path):
@@ -777,7 +807,7 @@ def main():
     run_nonce = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     ctx.record_start(sys.argv, {
         "version": VERSION, "replayRule": REPLAY_RULE, "stopRule": STOP_RULE, "queryRule": sc_query.QUERY_VERSION,
-        "scalingRule": S.SCALING_RULE, "headSha": head_sha(),
+        "authRule": AUTH_RULE, "scalingRule": S.SCALING_RULE, "headSha": head_sha(),
         "querySet": {"path": a.queryset, "sha256": a.queryset_sha256, "rule": qs.get("rule")},
         "busiestConcurrentClients": busiest, "runNonce": run_nonce, "stopRules": a.stop,
         "terraformOutputsRead": sorted(tf), "graphSteps": [{"clients": c, "seconds": s} for c, s in steps]})
@@ -956,7 +986,11 @@ def main():
         qt = spawn(load_threads, query_client)
         wait_until(dl, never)
         join(ts, a.read_timeout_seconds + 15)
-        end_phase("baseline", "planned duration")
+        end_phase("baseline", "authentication failed" if run.auth_failed.is_set() else "planned duration")
+        if run.auth_failed.is_set():  # rule experiment-auth-fail-fast/1: no burst, no low phase; sealed below
+            raise ExperimentError("authentication failed: the first %d requests of the run answered 401 or 403 (rule %s); "
+                                  "stopped before the burst; check SC_API_AUTH_HEADER_FILE "
+                                  "(scripts/write-api-auth-header.sh)" % (AUTH_FIRST_N, AUTH_RULE), AUTH_EXIT)
         # ---- burst
         skip = run.burst_stop.is_set() or run.all_stop.is_set()
         if skip:
@@ -1066,6 +1100,9 @@ def main():
                         "chargedUsd": round(gate.replay_charged, 6), "replaysStopped": not run.replay_enabled,
                         "events": read_rows(store, "replay-events.jsonl")},
             "stopRuleEvents": read_rows(store, "stop-events.jsonl"),
+            "authFailFast": {"rule": AUTH_RULE, "firstRequests": AUTH_FIRST_N, "statuses": list(AUTH_STATUSES),
+                             "triggered": run.auth_failed.is_set(), "firstStatuses": list(run.auth_first),
+                             "exitCode": AUTH_EXIT if run.auth_failed.is_set() else None},
             "idPools": {"evidenceIds": len(run.evidence_ids), "queryIds": len(run.query_ids), "nodeIds": len(run.node_ids)},
             "skippedNoIds": {k[1]: v for k, v in run.counts.items() if k[0] == "skippedNoIds"},
             "lateRequests": sum(v for k, v in run.counts.items() if k[0] in ("lateRequests", "lateQueries")),
