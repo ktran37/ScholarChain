@@ -20,7 +20,7 @@ Every claim about the system is in one of three classes, and the words are used 
 | Are the three research questions answered? | Spark computed the metrics for all three on AWS. The live API answered coauthor and connection questions about **named** researchers. It answered **no ranking** question, and no live bridge question is recorded (section 2) |
 | Are answers trustworthy? | Every edge, path, publication, identifier and number checked in verified claims **agreed with the project's own data**: edges, paths, publications and identifiers with the local rebuild of the graph, numbers with the cited evidence. They were not checked against Neptune or an outside source. 19 of 60 claims failed the system's own wording check, and whether they were true is unknown (section 18) |
 | Is entity resolution good? | No wrong decision on the held-out set. Recall is 0.875 (identity) and 0.636 (works), on small sets; a human condition on the held-out report was not met (section 8) |
-| Were three real enrichment datasets linked? | **No.** Two real ones (OpenAlex, Crossref) were processed on AWS. **None of their records joined a DBLP work by DOI in the A and B runs**; they do join locally, on the committed DBLP sample. The ORCID records are synthetic and link to nothing by design (section 3) |
+| Were three real enrichment datasets linked? | **No.** Two real ones (OpenAlex, Crossref) were processed on AWS. **None of their records joined a DBLP work by DOI in the A and B runs**; they do join locally, on the committed DBLP sample. The ORCID records are synthetic and link to nothing by design; a bounded real subset of 63 public ORCID records was used in one local rerun only, with its people not identity-resolved (section 3) |
 | Did it scale? | EMR and the embedding worker scaled out and in. The API never scaled out in Phase 15's D; **in Phase 17's G it scaled out 1 to 3 and back in to 1**. **The graph service did not scale** in G (section 17) |
 | What did it cost? | $6.89 billed at the last reading (2026-11-30, read by the human), a lower bound, against a $25 cap; $4.41 at the 2026-11-23 reading. The Phase 17 redeploy is estimated at about $3.5 to $4.4 from public prices; the billed change between the two readings is +$2.48 (section 20) |
 
@@ -66,7 +66,7 @@ Three causes of the missing rankings are recorded ([run log][rs] lines 190 to 19
 
 ## 3. Dataset selection and licenses
 
-DBLP is the seed, because it gives clean ordered author lists. Three enrichment sources are in the manifest and the pipeline, but **only two of them, OpenAlex and Crossref, supplied real records**. The course asks for at least three additional real datasets to be linked, so **this requirement is not met**, and no instructor approval of the shortfall is recorded. The ORCID input is "three invented researchers" that "deliberately reference no real DBLP, OpenAlex or Crossref work" ([manifest][dm], ORCID `subset_rule.sample`), a privacy choice. Real ORCID iDs enter only as identifiers already present in the other sources. A "strong" portfolio of five or more was not reached either, because no license was read for a fifth ([manifest][dm], `selection.gap_to_strong_submission`).
+DBLP is the seed, because it gives clean ordered author lists. Four datasets are in the manifest and the pipeline: DBLP and three enrichment sources (OpenAlex, Crossref, ORCID). In the committed samples and every AWS run **only two of the enrichment sources, OpenAlex and Crossref, supplied real records**. The course asks for at least three additional real datasets to be linked, so **this requirement is not met**, and no instructor approval of the shortfall is recorded. The ORCID input of the committed samples and of every AWS run is "three invented researchers" that "deliberately reference no real DBLP, OpenAlex or Crossref work" ([manifest][dm], ORCID `subset_rule.sample`), a privacy choice, and links to nothing. In those runs real ORCID iDs enter only as identifiers already present in the other sources. A bounded real subset was used once, locally (P17-LATE-04): 63 public ORCID records fetched on 2026-11-28 for iDs that the committed samples publish, held only in a git-ignored cache. The human deletes that cache and the local run outputs that hold real ORCID data after the course grade is final and no later than 2026-12-31 ([approval][orgate]). They were processed in one local rerun of the committed-sample pipeline, not on AWS. There, work IDs in several source records went from 40 to 45, but ORCID people were not identity-resolved, so the rise in researchers (205 to 3,576) is inflation, not linkage. No instructor approval of the subset is recorded ([manifest][dm], ORCID `subset_rule.integrated_run`; [report][l04c]; [README][readme], "Known limitations"). A "strong" portfolio of five or more was not reached either, because no license was read for a fifth ([manifest][dm], `selection.gap_to_strong_submission`).
 
 | Dataset | Version | License as recorded | What the AWS runs used |
 |---|---|---|---|
@@ -167,7 +167,7 @@ The repository is the work of one student. All 194 commits up to `ad262f3` have 
 
 **Why Hadoop MapReduce.** First-stage ingestion is record-at-a-time parsing followed by grouping on a key. A custom input format keeps XML records whole across byte splits, the shuffle groups candidates without one machine holding them, and counters and reject files come with the model. Identity is **not** decided here.
 
-Five jobs run in order: `dblp-extract`, `source-normalize`, `identifier-join`, `team-pair` and `blocking`. Their inputs, keys, reducers, counters, reject codes and idempotency rules are in the [Hadoop module README][had]. A malformed record is counted and written to `rejects`; it is never dropped silently. Oversized teams and blocks become overflow records with no pairs emitted.
+Five jobs run in order: `dblp-extract`, `source-normalize`, `identifier-join`, `team-pair` and `blocking`. Their inputs, keys, reducers, counters, reject codes and idempotency rules are in the [Hadoop module README][had]. A malformed record is counted and written to `rejects`; it is never dropped silently. Oversized blocks become overflow records with no pairs emitted. A team above `maxTeamSize` (default 100) gets a `team-overflow` record and no `pair-candidates` row. Since late fix P04-LATE-01 (commit `0571b51`, 2026-11-28) the `team-pair` job also writes all n(n-1)/2 canonical pairs of such a team, streamed, with the record, key and provenance of `pair-candidates`, to `team-pair/large-team-pairs`, up to 10,000 members; above that only the overflow record is written and `LARGE_TEAM_PAIRS_SKIPPED` is counted. `pair-candidates`, the export and Spark are unchanged, so Spark never reads these pairs ([Hadoop module README][had], streams table, `overflow-v1` and bounds). The change is shown **locally** only: by tests (`sbt check` exit 0, 4,986 tests, 0 failed, 1 skipped) and by the local job runner. The human's approval plans no EMR run for it ([approval][gl04], [report][l04]), and none took place in the Phase 17 redeploy ([redeploy plan][rplan17], EMR row; [deployment report][dep17]). The AWS runs A and B predate it, so their pair counts below are `pair-candidates` only (B had 38 oversized teams; [data-lineage.md][lin] section 9).
 
 | Counter, on AWS | A (A1-r5) | B (B1 attempt 8) |
 |---|---|---|
@@ -282,6 +282,16 @@ The safety of an answer rests on four rules. An ambiguous or missing name makes 
 One JVM process serves the API: 11 routes, bearer-token scopes, typed errors with trace IDs, bounded queues and timeouts, idempotency keys, health and readiness ([api-reference.md][api], [rest-api.md][rest]). A query not answered within the synchronous deadline is handed off as a job with 202.
 
 **Deviation.** The course baseline ([course assignment][basec], "Baseline submission") asks for at least three independently deployable runtime services. What was deployed in Phases 14 and 15 is two ECS services (the API and the embedding worker), plus one-off task families for the loader, embedding and entity resolution; graph retrieval, vector retrieval and synthesis ran in-process in the API ([Terraform README][inf], "Deviations and limitations"). **No instructor approval of this deviation is recorded.** The recorded reason is that the services module is one process and one service bounds the runtime cost ([Phase 12 run log][rs12], O2). It is also why experiment D cannot show per-stage elasticity. Late fix P10-LATE-01 (2026-11-28) moved graph retrieval to its own service, `graph`, running the same image in role `graph`. The Phase 17 redeploy ran all three, `services`, `graph` and `embedding-worker` (idle at 0 tasks) ([describe-services][desc17]); the graph service answered its routes live (smoke step 4b and Experiment G) but did not scale (section 17). Vector retrieval and synthesis still run in the API, and the graph task holds the API's task role.
+
+**Why the compute, orchestration and model services.** The reasons for Hadoop, Spark, the four stores, a model at all and Terraform are in sections 7, 9, 10, 12 and 14; the rest, from [architecture.md][arch] section 5:
+
+| Technology | Why it is used | What it costs or limits |
+|---|---|---|
+| EMR | Clusters exist only during a step, and managed scaling adds a node under YARN pressure | Start-up takes minutes; the added node arrived late in B ([architecture.md][arch] section 7) |
+| Fargate (ECS) | The API waits on other services (ECS CPU peaked at 33 % under 10 clients, D); batch tasks run for minutes (A2 379 s, B2 561 s) | Start-up delay on each scale-out; the public-subnet egress deviation (section 14) |
+| Step Functions | Bounded, inspectable cloud runs that always stop the cluster or task | Not used for queries, which are in-process |
+| SQS | A backlog signal to scale on, redelivery and a dead-letter queue | One worker only, because its look-up-then-write assumes one writer |
+| Claude Haiku 5.5, Voyage | Understand a question; phrase verified facts; adjudicate ambiguous pairs; embed short text | Non-deterministic, so every output is schema-checked and verified by code (sections 8 and 12) |
 
 ## 14. Terraform architecture
 
@@ -430,7 +440,7 @@ The full list is in [evaluation.md][eval] section 11. In short:
 ## 23. Limitations
 
 - **The live system answered no ranking or bridge question**, and the course assignment's representative query was not answered on AWS (section 2).
-- **Two real enrichment datasets, not three, and none of their records joined a DBLP work by DOI in A or B**: the samples match another part of DBLP, 0 of 30 enrichment authors joined, every topic link is on a non-DBLP work, and ORCID is synthetic. Linking is shown locally on the committed sample. No instructor approval of the shortfall is recorded (section 3).
+- **Two real enrichment datasets, not three, and none of their records joined a DBLP work by DOI in A or B**: the samples match another part of DBLP, 0 of 30 enrichment authors joined, every topic link is on a non-DBLP work, and ORCID is synthetic; a bounded real subset of 63 ORCID records was used in one local rerun only. Linking is shown locally on the committed sample. No instructor approval of the shortfall is recorded (section 3).
 - **Most entity-resolution input was never decided** in B's identity task (13.9 % decided) and A's work task (21.5 %), and the model saw at most 100 pairs per run (section 8).
 - **A human condition on the held-out report was not met**: no per-source cells and no fixed caveat (section 8).
 - **A title question is refused** by design of the planner; there is no title lookup.
@@ -519,6 +529,10 @@ To regenerate the result tables, make the derived tables with `python3 -I experi
 [rb]: ../../docs/runbook.md
 [demo]: ../../docs/demo-script.md
 [had]: ../../modules/hadoop/README.md
+[gl04]: ../../docs/agent-runs/phase-04/human-gate-late-fix-large-team-pairs.md
+[l04]: ../../docs/agent-runs/phase-04/agent-reports/P04-LATE-01-hadoop-engineer.md
+[orgate]: ../../docs/agent-runs/phase-17/human-gate-orcid-real-subset.md
+[l04c]: ../../docs/agent-runs/phase-17/agent-reports/P17-LATE-04c-spark-engineer.md
 [inf]: ../../infra/terraform/README.md
 [scr]: ../../scripts/README.md
 [models]: ../../prompts/models/models-v4.md
