@@ -49,6 +49,7 @@ services            -> core, rag
 9. **Hub and spoke.** Subagents do not invoke each other. All routing passes through the orchestrator. A blocked agent returns `BLOCKED-ON OWNER` or `BLOCKED-ON EVIDENCE`.
 10. **No self-approval.** No agent approves its own work. Review is by `code-reviewer`; gates are passed by the human.
 11. **Memory layers.** Role rules live in `.claude/agents/*.md`; shared memory in this file and `docs/agents.md`; one-run details in the work order or `docs/agent-runs/`. Hidden model reasoning is never stored.
+12. **One phase, one session.** One project phase uses one fresh orchestrator session (or `/clear`) and normally one commit; a clearly labelled late-fix or repair commit is the exception. This is a process rule; no hook enforces it.
 
 ## Commands
 

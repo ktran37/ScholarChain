@@ -4,7 +4,7 @@ Authoritative one-writer ownership map, routing, escalation, and MCP trust docum
 
 ## Topology
 
-The main Claude Code session is the orchestrator. It is not an agent file. Subagents do not invoke one another; all routing passes through the orchestrator, which reads reports, routes blocked work, validates repairs, reruns blocked agents in fresh contexts, and presents results to the human. No agent approves its own work.
+The main Claude Code session is the orchestrator. It is not an agent file. Subagents do not invoke one another; all routing passes through the orchestrator, which reads reports, routes blocked work, validates repairs, reruns blocked agents in fresh contexts, and presents results to the human. No agent approves its own work. One project phase uses one fresh orchestrator session (or `/clear`) and normally one commit (`CLAUDE.md` rule 12).
 
 ## Ownership map
 
