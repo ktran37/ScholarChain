@@ -1,6 +1,6 @@
 # Evaluation of ScholarChain
 
-This page reports the Phase 16 evaluation required by the README ("Phase 16", groups 1 to 7). It was written after the raw output was frozen, and it adds no measurement of its own. Numbers come from six places only: the frozen Phase 16 output [frozen], the local preflight [p0], the human rating sheet [sheet], the Phase 15 frozen and derived files [p15x] [p15d], the records that approved the runs, and one **post-hoc** comparison of ER files [er-fields], marked as post hoc wherever it is used. Two counts in section 13 (commands 5 and 7) were also made after the suite, so they are post-hoc counts like that comparison.
+This page reports the Phase 16 evaluation required by the course assignment (["Phase 16"](course-assignment.md#phase-16-evaluate-data-quality-retrieval-answers-and-the-agentic-factory), groups 1 to 7). It was written after the raw output was frozen, and it adds no measurement of its own. Numbers come from six places only: the frozen Phase 16 output [frozen], the local preflight [p0], the human rating sheet [sheet], the Phase 15 frozen and derived files [p15x] [p15d], the records that approved the runs, and one **post-hoc** comparison of ER files [er-fields], marked as post hoc wherever it is used. Two counts in section 13 (commands 5 and 7) were also made after the suite, so they are post-hoc counts like that comparison.
 
 **Added after the Phase 16 gate (2026-11-24, P17-WO-06b, review P17-WO-08 A findings 3 and 17).** The definition of leak-free (section 1.2), the timed EMR releases (section 6.1, from [p15d]), item 14 of section 9, item 13 of section 11 and the first missing-data line of section 12. They add no measurement. Their extra sources are the two Phase 13b human records [g13a] and [split7] and the review [r13b7]. No evaluation was rerun.
 
@@ -280,7 +280,7 @@ Largest drivers: D-r1 model calls 0.381754, B Spark EMR 0.220599, B Hadoop EMR 0
 
 The counts are **by text rule over this project's own records** (679 files, Phases 0 to 15; 307 report units and 68 review units, 375 in all). They are counts, not quality. The rules are in [suite], `factoryCountingRules`; every matched line is in `S/6-agentic-factory/factory-matches.jsonl`. Results are in `S/6-agentic-factory/factory-metrics.json`.
 
-| README metric | Result | Field |
+| Course metric | Result | Field |
 |---|---|---|
 | First-pass acceptance by agent | table below | `M1_firstPassAcceptanceByAgent` |
 | BLOCKED-ON events | 224: 98 OWNER, 126 EVIDENCE | `M2_blockedOnEvents` |
@@ -351,7 +351,7 @@ Source: `M5_repairIterationsPerPhase` and the `byPhase` fields of M3 and M7. Fol
 
 ### 8.1 Measured facts
 
-| README item | Result | Source |
+| Course item | Result | Source |
 |---|---|---|
 | Clean-checkout build | Fresh clone, `sbt clean check` exit 0; 10 test summary lines, each "Failed 0, Errors 0", two with one skipped test | `raw/steps.jsonl` step `fresh-clone-sbt-clean-check`; [log] |
 | Full gate in the clone | `scripts/check.sh` exit 0, "ALL GATES PASSED (13 steps)" | `raw/logs/fresh-clone-check-sh.stdout` |

@@ -77,9 +77,11 @@ The manifest [`dataset-manifest.yaml`](../datasets/dataset-manifest.yaml) holds 
 
 ## 4. Hadoop jobs
 
-### 4.1 README names and the jobs that exist
+### 4.1 Course job names and the jobs that exist
 
-| README | This repository | Change |
+Job names from the course assignment's ["Detailed Hadoop requirements"](course-assignment.md#detailed-hadoop-requirements).
+
+| Course | This repository | Change |
 |---|---|---|
 | J01 DblpExtractJob | `dblp-extract` | same |
 | J02 SourceNormalizeJob | `source-normalize` | OpenAlex works and authors, Crossref, synthetic ORCID. OpenCitations, arXiv, S2 and Papers with Code are **not implemented** |

@@ -241,7 +241,7 @@ Optional or planned components:
 | Neptune | Fixed instance; changed by hand | B4 **FAILED** on `db.t4g.medium` (one nodes load recorded `OUT_OF_MEMORY_ERROR`). Loaded later, outside the experiment, after the class (`db.r6g.large`) and LOW parallelism changed together; the fix cannot be attributed to either |
 | Retry and dead letter | SQS maximum receive count 3 | **F**: poison received 3 times, dead-lettered, corrected message processed, duplicate not rewritten |
 
-Sources: [experiments.md](experiments.md) sections 2 and 3, which link each raw file and plot. Data sizes: A about 10,500 works, B about 50,000 (B's Neptune edge files hold 428,776 rows). The README's 1,000,000-edge recommendation was not reached.
+Sources: [experiments.md](experiments.md) sections 2 and 3, which link each raw file and plot. Data sizes: A about 10,500 works, B about 50,000 (B's Neptune edge files hold 428,776 rows). The 1,000,000-edge recommendation of the course assignment (["Required dataset scope"](course-assignment.md#required-dataset-scope)) was not reached.
 
 **Reading of these results.** Query latency is dominated by the synthesis model call (p50 about 10.3 s of 12.2 s at one client), not by Neptune (249 ms) or S3 Vectors (206 ms). So more API tasks help queueing, not single-query latency. In B1 the added node ran at 8.9 to 14.2 % average CPU peak, so a larger node count was not shown to help at 50,000 works.
 

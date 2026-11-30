@@ -1,6 +1,7 @@
 # Experiments: results, costs, failures and limitations (Phases 15 and 17)
 
-Phase 15 ran the data pipeline and the elasticity experiments A to F of the README Phase 15 work order on the
+Phase 15 ran the data pipeline and the elasticity experiments A to F of the Phase 15 work order in the
+[course assignment](course-assignment.md#phase-15-run-the-data-pipeline-and-elasticity-experiments) on the
 live course stack in us-east-1, from 2026-11-21 to 2026-11-23 (UTC). This page summarises the recorded
 evidence. It adds no new measurement. One input was collected after the runs: the read-only EMR EC2 CPU
 collection [cpucol] (section 1.4). Every number cites a committed source: the orchestrator's log [rs], the
@@ -23,7 +24,7 @@ Contents: 1 Scope and method; 2 Results A to G; 3 Elasticity; 4 Costs; 5 Failure
 
 ### 1.1 The experiments
 
-| Experiment | What it measures (README Phase 15) | Final run(s) reported here |
+| Experiment | What it measures (course Phase 15) | Final run(s) reported here |
 |---|---|---|
 | A, Hadoop and Spark baseline | the bounded corpus at minimum EMR capacity (fixed, 2 nodes) | the attempt-5 chain A1-r5, A2-r5, A3-r5, A4-r5-r2 |
 | B, Hadoop and Spark burst | a larger input under EMR managed scaling (up to 3 nodes) | the attempt-8 chain B1, B2, B3, B4-r3 (B4 FAILED), plus a separate B4 fix outside the experiment |
@@ -31,7 +32,7 @@ Contents: 1 Scope and method; 2 Results A to G; 3 Elasticity; 4 Costs; 5 Failure
 | D, query load | latency, throughput, errors and resources at 1, 3, 5 and 10 clients | D-r1 |
 | E, retrieval modes | graph-only, vectors-only and fused retrieval | E-r2 |
 | F, failure and recovery | retry, dead-letter, idempotency, recovery after a poison message | F |
-| G, API and graph service elasticity (Phase 17; not a README Phase 15 item) | scale-out and scale-in of the two long-running query services under a load that needs few model calls | G-r1 (`p17-g-elasticity-r1`); attempt 1 FAILED (section 5) |
+| G, API and graph service elasticity (Phase 17; not a course Phase 15 item) | scale-out and scale-in of the two long-running query services under a load that needs few model calls | G-r1 (`p17-g-elasticity-r1`); attempt 1 FAILED (section 5) |
 
 The derived set holds exactly the A to F runs, plus B1 attempt 7 (whose chain stopped at B2), as listed in the committed
 run list [fr] ("runSelection"). Every other attempt is kept under `target/` and listed in section 5. G is not in
@@ -186,7 +187,7 @@ definition `loader:15`) then ran on B3's unchanged Spark run `run-6754312695924b
   00:39:18 ([b4r] `ledger-after-pass-2.redacted.json`; [rs] lines 494-501). Neptune's "records" count property
   values as well as nodes and edges ([rs] line 501).
 
-**Recorded departure.** This is a departure from the README rule "Do not tune the implementation during a run and
+**Recorded departure.** This is a departure from the course rule "Do not tune the implementation during a run and
 report the result as one experiment". The human approved it knowingly ("Commit, direct task", [rs] line 477):
 
 - B's loader completion came from direct batch tasks, not a `stage_run.py` stage;
@@ -371,7 +372,7 @@ Neptune CPU max 22 %; ALB target 4xx and 5xx: no data points (0); DynamoDB Write
 (0). Highest one-minute consumed write capacity: evidence-bundle 166, query-job 156, query-session 128,
 evidence-lookup 83. ECS LiveTaskCount max 1.
 
-- **Adjusted for budget.** The README suggests levels "such as 1, 10, 50, and 100 concurrent clients, adjusted for
+- **Adjusted for budget.** The course assignment suggests levels "such as 1, 10, 50, and 100 concurrent clients, adjusted for
   budget". D used 1, 3, 5 and 10, a deviation the human accepted in the D record (review condition C2). Each in-flight
   query reserves the $0.11 worst case. The service holds at most 3 tasks x 4 workflows, so 50 or 100 clients would
   mostly measure queueing [rd]; [mD] `concurrencyChoice`.
@@ -539,9 +540,9 @@ request reaches the ALB; there is one client host, and latencies include CloudFr
 ![G latency per phase](agent-runs/phase-17/verification/derived/p17-g-elasticity-r1/latency.svg)
 ![G CPU of the API and graph services](agent-runs/phase-17/verification/derived/p17-g-elasticity-r1/cpu.svg)
 
-## 3. Elasticity: the README scaling table against what was built and shown
+## 3. Elasticity: the course scaling table against what was built and shown
 
-| README component | Rule built | Evidence shown |
+| Course component | Rule built | Evidence shown |
 |---|---|---|
 | EMR | A: fixed, 2 on-demand m6g.xlarge nodes (baseline). B: EMR managed scaling, primary 1 plus core 1 to 2 (InstanceFleetUnits min 1, max 2) ([rs] line 235) | Capacity over time, section 2.2: B1 attempt 7, B1 attempt 8 and B3 each scaled out 2 to 3; B1 attempts 7 and 8 also scaled in to 2 before the end. Durations in [ca] and [cb] `windows`. Pending work (YARN `ContainerPending`, `AppsPending`; CloudWatch Maximum per 60 s period, `experiments/pipeline/collect_pipeline.py` lines 111-114) is derived per EMR run (P15-WO-57; section 6, item 16): A1-r5 [csv](agent-runs/phase-15/verification/derived/runs/p15-a1-hadoop-10k-r5_raw-run-01/emr-metrics.csv), [svg](agent-runs/phase-15/verification/derived/runs/p15-a1-hadoop-10k-r5_raw-run-01/emr-metrics.svg); A3-r5 [csv](agent-runs/phase-15/verification/derived/runs/p15-a3-spark-10k-r5_raw-run-01/emr-metrics.csv), [svg](agent-runs/phase-15/verification/derived/runs/p15-a3-spark-10k-r5_raw-run-01/emr-metrics.svg); B1 raw-run-03 [csv](agent-runs/phase-15/verification/derived/runs/p15-b1-hadoop-50k_raw-run-03/emr-metrics.csv), [svg](agent-runs/phase-15/verification/derived/runs/p15-b1-hadoop-50k_raw-run-03/emr-metrics.svg); B1 raw-run-04 [csv](agent-runs/phase-15/verification/derived/runs/p15-b1-hadoop-50k_raw-run-04/emr-metrics.csv), [svg](agent-runs/phase-15/verification/derived/runs/p15-b1-hadoop-50k_raw-run-04/emr-metrics.svg); B3 [csv](agent-runs/phase-15/verification/derived/runs/p15-b3-spark-50k_raw-run-01/emr-metrics.csv), [svg](agent-runs/phase-15/verification/derived/runs/p15-b3-spark-50k_raw-run-01/emr-metrics.svg). EMR CPU is now derived per instance, with its role MASTER or CORE from the raw `list-instance-fleets.json` and `list-instances.json` (P15-WO-59 [wo59]; section 6, item 18): EC2 `CPUUtilization` Average and Maximum from basic monitoring, so 5-minute points although Period 60 was requested, each timestamp marking the start of its period; collected after the run, read-only, on 2026-11-23 (`collectedAtUtc` 2026-11-23T20:27:28Z [cpujson]): A1-r5 [csv](agent-runs/phase-15/verification/derived/runs/p15-a1-hadoop-10k-r5_raw-run-01/emr-cpu.csv), [svg](agent-runs/phase-15/verification/derived/runs/p15-a1-hadoop-10k-r5_raw-run-01/emr-cpu.svg); A3-r5 [csv](agent-runs/phase-15/verification/derived/runs/p15-a3-spark-10k-r5_raw-run-01/emr-cpu.csv), [svg](agent-runs/phase-15/verification/derived/runs/p15-a3-spark-10k-r5_raw-run-01/emr-cpu.svg); B1 raw-run-03 [csv](agent-runs/phase-15/verification/derived/runs/p15-b1-hadoop-50k_raw-run-03/emr-cpu.csv), [svg](agent-runs/phase-15/verification/derived/runs/p15-b1-hadoop-50k_raw-run-03/emr-cpu.svg); B1 raw-run-04 [csv](agent-runs/phase-15/verification/derived/runs/p15-b1-hadoop-50k_raw-run-04/emr-cpu.csv), [svg](agent-runs/phase-15/verification/derived/runs/p15-b1-hadoop-50k_raw-run-04/emr-cpu.svg); B3 [csv](agent-runs/phase-15/verification/derived/runs/p15-b3-spark-50k_raw-run-01/emr-cpu.csv), [svg](agent-runs/phase-15/verification/derived/runs/p15-b3-spark-50k_raw-run-01/emr-cpu.svg) |
 | Embedding workers | ECS step scaling on SQS `ApproximateNumberOfMessagesVisible`: start alarm (0 to 1), backlog alarm (to `max_workers`), queue-empty alarm (to 0); `max_workers` 1 (`infra/terraform/modules/embedding-worker/main.tf`; `envs/course/variables.tf`) | Queue depth, desired and running tasks, drain time: section 2.4 (C-r2, C-r3) and 2.7 (F). Peak 1 worker |
@@ -581,12 +582,19 @@ the original in `atRaw` ([idx]; per-run `provenance.json`).
 | 2026-11-22 about 06:40 | $1.19 | $0.60 | $0 | [rs] line 236 |
 | 2026-11-22, after B4-r1 | $1.92 | $0.63 | $0 | [rs] line 315 |
 | 2026-11-22, after the `0e4f441` deploy | $3.78 | not re-read | not re-read | [rs] line 436 |
-| **2026-11-23, for this write-up** | **$3.78** | **$0.63** | **$0** | human decision in [wo56] |
+| 2026-11-23, for the Phase 15 write-up | $3.78 | $0.63 | $0 | human decision in [wo56] |
+| **read on 2026-11-30** | **$6.18** | **$0.71** | **$0** | the human, in chat, 2026-11-30 entry of [p17rs] |
 
 **Billed total read on 2026-11-23: $3.78 + $0.63 + $0 = $4.41.** This is a **lower bound**. AWS billing lags by up
-to about 24 hours ([rs] lines 197, 316 and 436). The last reading may not include the final day's usage: the B4 fix
-on `db.r6g.large`, the reruns and the hours up to the teardown. There is no final total here. A final figure needs a
-later bill reading.
+to about 24 hours ([rs] lines 197, 316 and 436). That reading may not include the final day's usage: the B4 fix
+on `db.r6g.large`, the reruns and the hours up to the teardown. A later reading follows.
+
+**Billed total read on 2026-11-30: $6.18 + $0.71 + $0 = $6.89**, 27.56 % of the $25 cap (derived). It is spend to
+date, read by the human from the bills on the same basis as the 2026-11-23 reading; no agent made a cost call
+([p17rs], 2026-11-30 entry). It is also a **lower bound**: AWS billing lags by up to about a day, and the Phase 17
+cleanup ended at about 2026-11-30T06:47Z. The change since 2026-11-23 (derived) is AWS +$2.40, Anthropic +$0.08,
+Voyage $0, total +$2.48. It covers the Phase 17 redeploy window (2026-11-29 to 2026-11-30) and anything else billed
+in between, so it is not the window's cost alone (section 4.4). No final bill is recorded.
 
 The run log also recorded the orchestrator's own estimate on 2026-11-22, including unbilled usage: "about $8 to
 $10" ([rs] line 436). That is an estimate, not a bill.
@@ -637,10 +645,13 @@ call logs ([dsum], [esum] `modelCallCosts`).
   class adds $0.2357 per hour at public prices ([rs] line 465). The full stack was up from 2026-11-21 14:03 ([rs]
   line 418) to the teardown on 2026-11-23, about 00:47 to 01:05 ([rs] line 512).
 
-### 4.4 Phase 17 redeploy window (an estimate; no bill was read)
+### 4.4 Phase 17 redeploy window (an estimate and the billed change)
 
-No account cost call was made for the Phase 17 window, and the billed amount was **not read** ([rplan] header and
-section 2; [p17rs]). Everything in this section is derived from public prices.
+No account cost call was made for the Phase 17 window ([rplan] header and section 2; [p17rs]). The table below is
+derived from public prices. On 2026-11-30 the human read the bills (section 4.1): the billed change since 2026-11-23
+is +$2.48 (derived), below the window estimate of about $3.5 to $4.4. Neither figure is the window's exact cost: the
+reading is a lower bound (billing lags by up to about a day, and the cleanup ended at about 06:47Z that day), and
+the change also holds anything else billed between 2026-11-23 and 2026-11-30.
 
 | Item | Estimate | Source |
 |---|---|---|
@@ -657,7 +668,8 @@ the $5 window bound at about 2026-11-30T09:30Z; the teardown finished before tha
 queries in the window: 20 of the 30 the plan allowed (3 smoke tests, 12 in G, 2 demo checks, 3 in the rehearsal;
 attempt 1's 11 POSTs were refused at authentication) ([p17rs]). G's record bounded it at $0.75 [gr7b]. With the
 plan's "about $6 to $10" spent before the window ([rplan] section 2.3), the project total is about $9.5 to $14.4 by
-estimate, inside the $25 cap; no final bill is recorded.
+estimate, inside the $25 cap. The human's billed reading of 2026-11-30 is $6.89, a lower bound (section 4.1); no
+final bill is recorded.
 
 ## 5. Failures and attempts
 
@@ -811,7 +823,7 @@ Each item is checked against the cited evidence.
     demo later", [wo56]; [rs] line 567). In Phase 17 the stack was redeployed, but on 2026-11-30 the human decided
     "tear down now" with no live recording ([p17rs]). The human recorded the video on 2026-11-30 from archived
     evidence and the results of 2026-11-29: <https://youtu.be/5lEImj1jUN8>.
-15. **Graph size against the README minimum.** The README recommends at least 1,000,000 graph edges in the scale
+15. **Graph size against the course minimum.** The course assignment recommends at least 1,000,000 graph edges in the scale
     experiment, "subject to course budget". B's Neptune edge files hold 428,776 rows: AUTHORED 120,440 +
     PUBLISHED_IN 28,066 + COAUTHORED_WITH 280,150 + HAS_TOPIC 120 + AFFILIATED_WITH 0, the PARQUET entries of [cb]
     `spark.entries`. The professor approved reduced work counts [prof].

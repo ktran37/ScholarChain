@@ -25,7 +25,7 @@ local and stand-in embedders), except the loader rule version in section 4, whic
   - the conditions from code review round 1 ([rv1], APPROVE for code and build), in sections 11, 12, 15 and 16.
 
 All results here are local, over in-memory fakes, with a stand-in or local embedder. **Nothing here is an AWS
-measurement.** Live AWS ingestion is **NOT RUN**, and the README gate item that asks for it is **NOT MET**, by
+measurement.** Live AWS ingestion is **NOT RUN**, and the course gate item that asks for it is **NOT MET**, by
 human decision ([run-status]). No price was verified in this phase (section 7.3).
 
 **Gate run of record (current tree).** P8-REPAIR-04 (test-engineer) ran `sbt -batch check` after the last edit. It
@@ -82,7 +82,7 @@ sections 7, 9 and 13.
 13. Retrieval smoke tests (in-memory fakes, local embedder; not Titan)
 14. Cross-module gate tests (P8-WO-03 and repair 04)
 15. Known limits
-16. README Phase 8 gate items: evidence status
+16. Course Phase 8 gate items: evidence status
 17. Reproduction
 18. Read-only checks replayed by `documentation-engineer`
 19. Live embedding path (Phase 13b Part B)
@@ -91,7 +91,7 @@ sections 7, 9 and 13.
 
 | Label | File | What it gives |
 |---|---|---|
-| [prompt] | `agent-runs/phase-08/work-orders/prompt.md` | README Phase 8 work order and gate, copied verbatim |
+| [prompt] | `agent-runs/phase-08/work-orders/prompt.md` | Course Phase 8 work order and gate ([course assignment](course-assignment.md#phase-8-create-embeddings-and-populate-s3-vectors)), copied verbatim |
 | [run-status] | `agent-runs/phase-08/run-status.md` | Human decisions of 2026-11-12 (including the module-graph decision `tests/adversarial -> rag`), baseline P8-WO-00, scope, orchestrator notes |
 | [assign] | `agent-runs/phase-08/work-orders/assignments.md` | Routing P8-WO-00 to P8-WO-05 |
 | [s01] | `agent-runs/phase-08/agent-reports/p8-wo-01-storage-engineer-report.md` | Storage report: ports, metadata schema, batches, retry policy, measured item 7, risks |
@@ -193,13 +193,13 @@ Other files:
 
 ## 2. Purpose, and where exact metrics come from
 
-Purpose (README Phase 8, [prompt]): "Build durable semantic retrieval indexes that explain researcher interests,
+Purpose (course Phase 8, [prompt]): "Build durable semantic retrieval indexes that explain researcher interests,
 collaboration communities, representative publications, and graph paths while leaving exact graph metrics in
 deterministic stores."
 
 **Rule.** Exact counts, shortest paths, components and bridge metrics come from the graph store (Neptune) or the
-metric stores (DynamoDB loader tables). They never come from vector similarity. In the README's words: "the LLM
-must never recompute or guess deterministic collaboration metrics from text". The README gate item reads: "Exact
+metric stores (DynamoDB loader tables). They never come from vector similarity. In the course assignment's words: "the LLM
+must never recompute or guess deterministic collaboration metrics from text". The course gate item reads: "Exact
 counts, shortest paths, components, and bridge metrics come from graph or metric stores, not vector similarity"
 ([prompt]).
 
@@ -326,8 +326,8 @@ observations). This is an open observation for the later composition root, not a
 (section 15).
 
 - **Indexes:** `researcher-profile-v1`, `collaboration-community-v1`, `paper-abstract-v1`, `collaboration-path-v1`,
-  `topic-institution-summary-v1`. These are the five the README requires ([prompt]; [storage] section 7.1).
-- **Metadata schema:** [storage] section 7.2 lists, per key, the compact keys the README asks for ([prompt]
+  `topic-institution-summary-v1`. These are the five the course assignment requires ([prompt]; [storage] section 7.1).
+- **Metadata schema:** [storage] section 7.2 lists, per key, the compact keys the course assignment asks for ([prompt]
   storage-engineer work):
   - vector key;
   - researcher or community ID;
@@ -575,7 +575,7 @@ The synthetic indexes hold 4,000 vectors each: 2,000 per run, over two runs. The
 
 ## 6. Live AWS ingestion: NOT RUN
 
-The README asks for "a bounded AWS ingestion of at least 10,000 vectors or an instructor-approved smaller corpus"
+The course assignment asks for "a bounded AWS ingestion of at least 10,000 vectors or an instructor-approved smaller corpus"
 ([prompt]). It was **NOT RUN**.
 
 On 2026-11-12 the human chose "Local now, live later (Recommended)": "build and test locally against fakes with a
@@ -1362,15 +1362,15 @@ Recorded, not failing. None is a Phase 8 defect, and each is owned outside this 
   filter key must exist on every queried index; an unknown Spark template version is silent at run level; the
   topic index's `institutionId` is unfilled; 11 shared texts, including same-name researchers and synthetic
   ORCID records (section 14.3).
-- **Live load NOT RUN.** There was no live Bedrock call and no live 10,000-vector AWS load. The README gate item is
+- **Live load NOT RUN.** There was no live Bedrock call and no live 10,000-vector AWS load. The course gate item is
   NOT MET by human decision (section 6).
 - **Prices not verified.** No unit price was checked (section 7.3).
 - **Smoke tests are not a quality measure.** The local embedder is lexical, and the real-sample queries are name and
   title lookups (section 13).
 
-## 16. README Phase 8 gate items: evidence status
+## 16. Course Phase 8 gate items: evidence status
 
-This table gives the evidence status of each README Phase 8 gate item and work-order line ([prompt]). It is not a
+This table gives the evidence status of each course Phase 8 gate item and work-order line ([prompt]). It is not a
 gate verdict.
 
 - **Met with local evidence** means that passing tests in the gate run of record ([v04], `SBT_CHECK_EXIT=0`) show

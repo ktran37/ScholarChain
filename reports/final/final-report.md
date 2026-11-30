@@ -22,11 +22,11 @@ Every claim about the system is in one of three classes, and the words are used 
 | Is entity resolution good? | No wrong decision on the held-out set. Recall is 0.875 (identity) and 0.636 (works), on small sets; a human condition on the held-out report was not met (section 8) |
 | Were three real enrichment datasets linked? | **No.** Two real ones (OpenAlex, Crossref) were processed on AWS. **None of their records joined a DBLP work by DOI in the A and B runs**; they do join locally, on the committed DBLP sample. The ORCID records are synthetic and link to nothing by design (section 3) |
 | Did it scale? | EMR and the embedding worker scaled out and in. The API never scaled out in Phase 15's D; **in Phase 17's G it scaled out 1 to 3 and back in to 1**. **The graph service did not scale** in G (section 17) |
-| What did it cost? | $4.41 billed at the last reading, a lower bound, against a $25 cap; the Phase 17 redeploy is estimated at about $3.5 to $4.4 from public prices, and its bill was not read (section 20) |
+| What did it cost? | $6.89 billed at the last reading (2026-11-30, read by the human), a lower bound, against a $25 cap; $4.41 at the 2026-11-23 reading. The Phase 17 redeploy is estimated at about $3.5 to $4.4 from public prices; the billed change between the two readings is +$2.48 (section 20) |
 
 ### Where the Phase 17 items are
 
-| README Phase 17 item | Section |
+| Phase 17 item of the [course assignment][p17c] | Section |
 |---|---|
 | problem, motivation | 1, 2 |
 | architecture | 4, 10, 12, 13, 14; diagrams in [architecture.md][arch] |
@@ -40,7 +40,7 @@ Every claim about the system is in one of three classes, and the words are used 
 
 ## 1. Problem and motivation
 
-Publication counts do not describe collaboration. A researcher with one hundred papers and the same three coauthors is structurally different from one with thirty papers and eighty coauthors, and a researcher with few coauthors can still be the only bridge between two groups ([README][readme], "Required final capability"). Answering such questions needs three things at once: decisions about which records are the same person, graph computation at a scale where one large author team expands into many pairs, and answers that a reader can check.
+Publication counts do not describe collaboration. A researcher with one hundred papers and the same three coauthors is structurally different from one with thirty papers and eighty coauthors, and a researcher with few coauthors can still be the only bridge between two groups ([course assignment][capc], "Required final capability"). Answering such questions needs three things at once: decisions about which records are the same person, graph computation at a scale where one large author team expands into many pairs, and answers that a reader can check.
 
 The last need is the reason for the design. A language model can phrase an answer, but it cannot be the source of a count or a path. In ScholarChain every count, path and score is computed by batch code and stored with its run ID. The identities under those numbers are not fully deterministic: entity resolution lets a model decide a bounded set of pairs (91 in each of the A and B runs, section 8), and other verdicts give other researcher IDs ([answer quality][aq], rule on model-adjudicated pairs). At query time the model chooses an operation from an allowlist and words the result. A verifier that is not a model then compares each claim with the stored record and removes what it cannot support. A question without stored evidence is refused.
 
@@ -62,7 +62,7 @@ Locally, the Phase 9 benchmark asks 46 questions of the 86-work sample with a de
 
 Sources: rows and edges, [combined A][ca] and [combined B][cb] (`spark.entries`); bridges, [B3 run manifest][b3man] (`jobs`, `bridges`, `bridgingResearchers/*`); live counts, [experiments.md][exp] section 2.6 and [evaluation.md][eval] section 5; rankings, [run log][rs] lines 190 to 194.
 
-Three causes of the missing rankings are recorded ([run log][rs] lines 190 to 194). A ranking reads at most 500 candidates, but A's windows 1996-2009 and 2010-2029 hold 4,939 and 6,306 researchers, so the stage truncates and the workflow abstains. A topic ranking has no candidates, because the run holds only 120 topic links, all on OpenAlex works that are not DBLP works (section 3). In the 1960-1995 window (26 researchers) the ranking ran, but the model's sentence was not the canonical rendering, so the verifier removed it. The README's representative query (top ten in distributed systems since 2015) was therefore **not answered on AWS**. The names ranked first in A and B are not recorded in the repository: the result tables were in S3 and were destroyed at teardown.
+Three causes of the missing rankings are recorded ([run log][rs] lines 190 to 194). A ranking reads at most 500 candidates, but A's windows 1996-2009 and 2010-2029 hold 4,939 and 6,306 researchers, so the stage truncates and the workflow abstains. A topic ranking has no candidates, because the run holds only 120 topic links, all on OpenAlex works that are not DBLP works (section 3). In the 1960-1995 window (26 researchers) the ranking ran, but the model's sentence was not the canonical rendering, so the verifier removed it. The course assignment's representative query (top ten in distributed systems since 2015) was therefore **not answered on AWS**. The names ranked first in A and B are not recorded in the repository: the result tables were in S3 and were destroyed at teardown.
 
 ## 3. Dataset selection and licenses
 
@@ -146,7 +146,7 @@ The repository holds no per-file register of these classes, so the table says wh
 | Agent-generated, manually edited | The gates that record this state "none" to repository files, apart from signing. The exceptions stated are a date typo fixed with `sed` in the B2 records, and test files parked with `git stash` ([15][g15]). The human stated that no agent artifact needed a substantial rewrite ([Phase 16 run log][rs16]; a statement, not a script count) |
 | Human-authored | The decisions and the signed approval and gate records. Most were copied from drafts the orchestrator prepared ([15][g15]), and **the Phase 3 gate record is an exception: Codex wrote it under delegation, and it does not assert the human's signature or verification** ([03][g03]). Also the professor's approval request, the review of all 283 gold labels (the 83 part-2 labels had suggestions, 71 of them from fixed templates, [addendum][lab]), the check of 42 retrieval labels and 21 answer ratings ([16][g16]) |
 
-Phase prompts were assembled by the orchestrator from the human's start message and the README work order. The `agent-report.md` and `prompt.md` indexes of several phases were assembled **after** those phases closed and are labelled so ([Phase 17 prompt][p17], decision D6).
+Phase prompts were assembled by the orchestrator from the human's start message and the phase work order of the [course assignment][course]. The `agent-report.md` and `prompt.md` indexes of several phases were assembled **after** those phases closed and are labelled so ([Phase 17 prompt][p17], decision D6).
 
 ### 6.2 Contribution statement
 
@@ -281,7 +281,7 @@ The safety of an answer rests on four rules. An ambiguous or missing name makes 
 
 One JVM process serves the API: 11 routes, bearer-token scopes, typed errors with trace IDs, bounded queues and timeouts, idempotency keys, health and readiness ([api-reference.md][api], [rest-api.md][rest]). A query not answered within the synchronous deadline is handed off as a job with 202.
 
-**Deviation.** The README baseline asks for at least three independently deployable runtime services. What was deployed in Phases 14 and 15 is two ECS services (the API and the embedding worker), plus one-off task families for the loader, embedding and entity resolution; graph retrieval, vector retrieval and synthesis ran in-process in the API ([Terraform README][inf], "Deviations and limitations"). **No instructor approval of this deviation is recorded.** The recorded reason is that the services module is one process and one service bounds the runtime cost ([Phase 12 run log][rs12], O2). It is also why experiment D cannot show per-stage elasticity. Late fix P10-LATE-01 (2026-11-28) moved graph retrieval to its own service, `graph`, running the same image in role `graph`. The Phase 17 redeploy ran all three, `services`, `graph` and `embedding-worker` (idle at 0 tasks) ([describe-services][desc17]); the graph service answered its routes live (smoke step 4b and Experiment G) but did not scale (section 17). Vector retrieval and synthesis still run in the API, and the graph task holds the API's task role.
+**Deviation.** The course baseline ([course assignment][basec], "Baseline submission") asks for at least three independently deployable runtime services. What was deployed in Phases 14 and 15 is two ECS services (the API and the embedding worker), plus one-off task families for the loader, embedding and entity resolution; graph retrieval, vector retrieval and synthesis ran in-process in the API ([Terraform README][inf], "Deviations and limitations"). **No instructor approval of this deviation is recorded.** The recorded reason is that the services module is one process and one service bounds the runtime cost ([Phase 12 run log][rs12], O2). It is also why experiment D cannot show per-stage elasticity. Late fix P10-LATE-01 (2026-11-28) moved graph retrieval to its own service, `graph`, running the same image in role `graph`. The Phase 17 redeploy ran all three, `services`, `graph` and `embedding-worker` (idle at 0 tasks) ([describe-services][desc17]); the graph service answered its routes live (smoke step 4b and Experiment G) but did not scale (section 17). Vector retrieval and synthesis still run in the API, and the graph task holds the API's task role.
 
 ## 14. Terraform architecture
 
@@ -330,7 +330,7 @@ Source: [combined A][ca] and [combined B][cb], tabulated in [experiments.md][exp
 | DynamoDB | on demand, 0 write throttles in D | [experiments.md][exp] section 2.5 |
 | Neptune | fixed instance, not elastic. The only attempt-8 stage that failed at B's size; one load recorded OUT_OF_MEMORY on `db.t4g.medium`, and the later fix changed class and parallelism together | [incident][inc22] |
 
-**Query load (D-r1, one run, A's data).** 154 of 154 queries answered, 0 errors at 1, 3, 5 and 10 clients. Throughput rose to 0.3068 then 0.3113 queries per second and stayed flat between 5 and 10 clients, while p50 rose from 13.8 s to 31.0 s ([levels][dlev]). These are the collector's values: queries over the time from the first submission to the last completion. [evaluation.md][eval] section 6 shows 0.3035 and 0.3092 for the same levels, because it divides by the whole wall time of the level. Levels above 10 clients (the README suggests 50 and 100) were not run, for budget; the human accepted that ([experiments.md][exp] section 2.5). The embedding worker is capped at one task, so no one-to-N worker step was shown. G is one run on the small Phase 7 sample graph, from one client host, and its API load was mostly reads and replays, so it does not show the API scaling under query load ([experiments.md][exp] section 6, items 7 and 19). Its first attempt failed on a stale API token: every request answered 401, at no model cost; the retry added a fail-fast on 401 and 403 ([experiments.md][exp] section 5). The node that EMR added peaked at an average CPU of 14.2 % and 8.9 % in B1's two attempts and 22.6 % in B3, well below the original core node, so the larger cluster was not shown to help ([experiments.md][exp] section 2.2).
+**Query load (D-r1, one run, A's data).** 154 of 154 queries answered, 0 errors at 1, 3, 5 and 10 clients. Throughput rose to 0.3068 then 0.3113 queries per second and stayed flat between 5 and 10 clients, while p50 rose from 13.8 s to 31.0 s ([levels][dlev]). These are the collector's values: queries over the time from the first submission to the last completion. [evaluation.md][eval] section 6 shows 0.3035 and 0.3092 for the same levels, because it divides by the whole wall time of the level. Levels above 10 clients (the course assignment suggests 50 and 100) were not run, for budget; the human accepted that ([experiments.md][exp] section 2.5). The embedding worker is capped at one task, so no one-to-N worker step was shown. G is one run on the small Phase 7 sample graph, from one client host, and its API load was mostly reads and replays, so it does not show the API scaling under query load ([experiments.md][exp] section 6, items 7 and 19). Its first attempt failed on a stale API token: every request answered 401, at no model cost; the retry added a fail-fast on 401 and 403 ([experiments.md][exp] section 5). The node that EMR added peaked at an average CPU of 14.2 % and 8.9 % in B1's two attempts and 22.6 % in B3, well below the original core node, so the larger cluster was not shown to help ([experiments.md][exp] section 2.2).
 
 ## 18. Retrieval and answer evaluation
 
@@ -373,16 +373,16 @@ Source: [factory metrics][fm], tabulated with per-agent acceptance and per-phase
 
 ## 20. Cost analysis
 
-**Two statements of the billed amount exist, and they differ.** The Phase 15 page gives an itemised reading; the Phase 16 prompt quotes the human as "about $6 billed". Both are lower bounds. The itemised reading is used below because its parts are recorded.
+**Two itemised billed readings exist, both read by the human from the bills: 2026-11-23 and 2026-11-30.** For 2026-11-23 a second statement also exists and differs: the Phase 16 prompt quotes the human as "about $6 billed". All are lower bounds. The itemised readings are used below because their parts are recorded.
 
-| Line | Billed at the last reading, 2026-11-23 (spend to date) | Estimate |
-|---|---|---|
-| AWS | $3.78 | A $0.1695 and B $0.4083 for EMR and task time only (sum $0.5778, derived); idle stack about $0.14 to $0.20 per hour, or about $0.55 with the larger Neptune class |
-| Anthropic | $0.63 | D $0.381754, E $0.064107 by call log; Phase 16 held-out run $0.0156798 by per-call estimate |
-| Voyage | $0 | not recorded separately |
-| **Total** | **$4.41 of the $25 cap (17.6 %)** | about $8 to $10 including unbilled use (the run log's own estimate, 2026-11-22) |
+| Line | Billed, 2026-11-23 (spend to date) | Billed, 2026-11-30 (spend to date) | Change (derived) | Estimate |
+|---|---|---|---|---|
+| AWS | $3.78 | $6.18 | +$2.40 | A $0.1695 and B $0.4083 for EMR and task time only (sum $0.5778, derived); idle stack about $0.14 to $0.20 per hour, or about $0.55 with the larger Neptune class |
+| Anthropic | $0.63 | $0.71 | +$0.08 | D $0.381754, E $0.064107 by call log; Phase 16 held-out run $0.0156798 by per-call estimate |
+| Voyage | $0 | $0 | $0 | not recorded separately |
+| **Total** | **$4.41 of the $25 cap (17.6 %)** | **$6.89 of the $25 cap (27.56 %)** | **+$2.48** | about $8 to $10 including unbilled use (the run log's own estimate, 2026-11-22) |
 
-Source: billed readings, [experiments.md][exp] section 4.1 and [Phase 15 README][p15r]; estimates by experiment and drivers, [performance.json][perf] and [experiments.md][exp] section 4.2; the Phase 16 model cost, [evaluation.md][eval] section 12; the $6 statement, [Phase 16 prompt][p16p]. The reading is a **lower bound**: AWS billing lags up to about a day, and the last reading may not include B's fix, the reruns and the hours to teardown. The Phase 16 key store's actual bill is not recorded (estimated $0.02, record cap $0.50). No final bill is recorded. The cap is the professor's: it counts credit-covered AWS use, Anthropic and Voyage ([approval][prof]).
+Source: billed readings, [experiments.md][exp] section 4.1, [Phase 15 README][p15r] (2026-11-23) and the [Phase 17 run status][rs17] (2026-11-30 entry; the human, in chat; no agent made a cost call); estimates by experiment and drivers, [performance.json][perf] and [experiments.md][exp] section 4.2; the Phase 16 model cost, [evaluation.md][eval] section 12; the $6 statement, [Phase 16 prompt][p16p]. Each reading is a **lower bound**: AWS billing lags up to about a day; the 2026-11-23 reading may not include B's fix, the reruns and the hours to teardown, and the 2026-11-30 reading may not include the last hours before the Phase 17 cleanup ended at about 06:47Z that day. The Phase 16 key store's actual bill is not recorded separately (estimated $0.02, record cap $0.50). No final bill is recorded. The cap is the professor's: it counts credit-covered AWS use, Anthropic and Voyage ([approval][prof]).
 
 **Estimated cost by major experiment, and drivers.**
 
@@ -396,7 +396,7 @@ Source: billed readings, [experiments.md][exp] section 4.1 and [Phase 15 README]
 
 Source: [performance.json][perf] (`estimatedCost`). These leave out ER model calls, Voyage, Neptune I/O, S3, DynamoDB and CloudWatch. Model calls for the query load and EMR hours are the two largest drivers among the runs. The idle stack is larger than any of them: it was up from 2026-11-21 14:03 to about 2026-11-23 00:47, and at $0.14 per hour that is about $4.9 (derived from public prices, [experiments.md][exp] section 4.3, not a bill). It was torn down after Phase 14 and after Phase 15, but kept up overnight for B.
 
-**Phase 17 redeploy (an estimate; the bill was not read).** No account cost call was made, and the billed amount of the window was not read. The stack was up about 21.3 hours, from the bootstrap apply at 2026-11-29T09:31:30Z to the end of the cleanup at about 2026-11-30T06:47Z, because the human extended the window for the demonstration and then decided to tear down. At the plan's idle price of about $0.16 per hour (planned at $0.20) that is about $3.4 to $4.3, plus about $0.15 of one-off use and model calls by the orchestrator's estimate, so **about $3.5 to $4.4**, derived from public prices. G's model calls were $0.04309 by the explain counters. 20 real queries were sent in the window, of a planned cap of 30. With the "about $6 to $10" the plan counted before the window, the project is at about $9.5 to $14.4 by estimate, inside the $25 cap ([experiments.md][exp] section 4.4; [redeploy plan][rplan17], section 2; [run status][rs17]). Idle hours were again the largest cost.
+**Phase 17 redeploy (an estimate, and the billed change).** No account cost call was made by any agent. The stack was up about 21.3 hours, from the bootstrap apply at 2026-11-29T09:31:30Z to the end of the cleanup at about 2026-11-30T06:47Z, because the human extended the window for the demonstration and then decided to tear down. At the plan's idle price of about $0.16 per hour (planned at $0.20) that is about $3.4 to $4.3, plus about $0.15 of one-off use and model calls by the orchestrator's estimate, so **about $3.5 to $4.4**, derived from public prices. G's model calls were $0.04309 by the explain counters. 20 real queries were sent in the window, of a planned cap of 30. With the "about $6 to $10" the plan counted before the window, the project is at about $9.5 to $14.4 by estimate, inside the $25 cap ([experiments.md][exp] section 4.4; [redeploy plan][rplan17], section 2; [run status][rs17]). Idle hours were again the largest cost by estimate. Compared with the bills (derived): the billed change from 2026-11-23 to 2026-11-30 is +$2.48, below the window estimate of about $3.5 to $4.4, and the billed total of $6.89 is below the estimated $9.5 to $14.4. Neither billed figure is the window's exact cost: the readings are lower bounds because billing lags by up to about a day, and the change also holds anything else billed between the two readings.
 
 ## 21. Failures and incident analysis
 
@@ -429,17 +429,17 @@ The full list is in [evaluation.md][eval] section 11. In short:
 
 ## 23. Limitations
 
-- **The live system answered no ranking or bridge question**, and the README's representative query was not answered on AWS (section 2).
+- **The live system answered no ranking or bridge question**, and the course assignment's representative query was not answered on AWS (section 2).
 - **Two real enrichment datasets, not three, and none of their records joined a DBLP work by DOI in A or B**: the samples match another part of DBLP, 0 of 30 enrichment authors joined, every topic link is on a non-DBLP work, and ORCID is synthetic. Linking is shown locally on the committed sample. No instructor approval of the shortfall is recorded (section 3).
 - **Most entity-resolution input was never decided** in B's identity task (13.9 % decided) and A's work task (21.5 %), and the model saw at most 100 pairs per run (section 8).
 - **A human condition on the held-out report was not met**: no per-source cells and no fixed caveat (section 8).
 - **A title question is refused** by design of the planner; there is no title lookup.
 - **Institution questions cannot be answered**: there is no affiliation edge in the served graph.
 - **The API did not scale in D**, and the reason is not verified. In Phase 17's G it scaled out 1 to 3 and back, under a load that was mostly reads and replays. **The graph service did not scale** in G, so it has no scale-out evidence. Workers scaled 0 to 1 only.
-- **B did not complete as designed**, and B's load is not like-for-like with A's. B's graph has 428,776 edge rows, against the README's recommendation of 1,000,000.
+- **B did not complete as designed**, and B's load is not like-for-like with A's. B's graph has 428,776 edge rows, against the course assignment's recommendation of 1,000,000.
 - **Two long-running services in Phases 14 and 15**, instead of at least three independently deployable runtime services; the Phase 17 redeploy ran three (API, graph, embedding worker), with vector retrieval and synthesis still inside the API (section 13). **OpenSearch was not built**; Bedrock was never called; OpenTelemetry was not built.
 - **Vectors are a capped subset**: 1,000 of 28,976 for A. The retrieval result is about the subset.
-- **No final bill**, and the Phase 17 window's bill was not read. No account-wide inventory was taken before the Phase 15 cleanup; the Phase 17 cleanup has a tagged inventory before (259 entries) and after (154) ([before][invb17], [after][inva17]). **No live stack to demonstrate**: the video was recorded by the human on 2026-11-30 from archived evidence and the results of 2026-11-29 (<https://youtu.be/5lEImj1jUN8>). No EMR run took place in the Phase 17 window, and the API's refusal of graph paths is shown by offline tests only.
+- **No final bill.** The last billed reading, $6.89 on 2026-11-30 read by the human, is a lower bound, and the Phase 17 window's own cost is known only as an estimate (the billed change of +$2.48 since 2026-11-23 also holds anything else billed in between). No account-wide inventory was taken before the Phase 15 cleanup; the Phase 17 cleanup has a tagged inventory before (259 entries) and after (154) ([before][invb17], [after][inva17]). **No live stack to demonstrate**: the video was recorded by the human on 2026-11-30 from archived evidence and the results of 2026-11-29 (<https://youtu.be/5lEImj1jUN8>). No EMR run took place in the Phase 17 window, and the API's refusal of graph paths is shown by offline tests only.
 - Open follow-ups: the verifier's wording-binding check, which removed claims whose truth is unknown (`rag-engineer`), and the Phase 15 and 16 follow-ups listed in those gates ([15][g15], [16][g16]).
 
 ### 23.1 Instructor-approved deviations
@@ -498,6 +498,10 @@ To regenerate the result tables, make the derived tables with `python3 -I experi
 **Cleanup.** List mode, then execute, under a record that counts the resources: `scripts/cleanup.sh --env course`. The Phase 15 run destroyed 242 resources and the Phase 17 run 251, each leaving only the free read-only role ([inventory][inv15], [cleanup log][cexe17], [runbook][rb] section 8). Revisions, digests and run IDs are in the [release manifest][relman]; the final test run is in section 15.
 
 [readme]: ../../README.md
+[course]: ../../docs/course-assignment.md
+[capc]: ../../docs/course-assignment.md#required-final-capability
+[basec]: ../../docs/course-assignment.md#baseline-submission
+[p17c]: ../../docs/course-assignment.md#phase-17-produce-documentation-final-review-and-release
 [exp]: ../../docs/experiments.md
 [eval]: ../../docs/evaluation.md
 [arch]: ../../docs/architecture.md

@@ -177,7 +177,7 @@ round 14 findings 1 and 2 ([r14]), and again for test-engineer's step 2, the P7-
 
 | Label | File | What it gives |
 |---|---|---|
-| [prompt] | `agent-runs/phase-07/work-orders/prompt.md` | README Phase 7 work order, report fields, gate |
+| [prompt] | `agent-runs/phase-07/work-orders/prompt.md` | Course Phase 7 work order ([course assignment](course-assignment.md#phase-7-implement-storage-adapters-and-loading)), report fields, gate |
 | [run-status] | `agent-runs/phase-07/run-status.md` | Human decisions and scope |
 | [assign] | `agent-runs/phase-07/work-orders/assignments.md` | Work-order routing (Part A and Part B) |
 | [wo05] | `agent-runs/phase-07/work-orders/p7-wo-05-storage-engineer.md` | Storage work order; "Conditions before Part B and any live load" |
@@ -214,7 +214,7 @@ Phase 8 evidence (P8-WO-01, repair 01, P8-WO-03, repairs 03 and 04):
 
 | Label | File | What it gives |
 |---|---|---|
-| [p8-prompt] | `agent-runs/phase-08/work-orders/prompt.md` | README Phase 8 work order and gate |
+| [p8-prompt] | `agent-runs/phase-08/work-orders/prompt.md` | Course Phase 8 work order and gate |
 | [p8-status] | `agent-runs/phase-08/run-status.md` | Human decisions of 2026-11-12 (local now, live later; Titan Text Embed V2; manifest batches; ports in storageApi); baseline |
 | [p8-assign] | `agent-runs/phase-08/work-orders/assignments.md` | Phase 8 routing (P8-WO-00 to P8-WO-05) |
 | [p8s01] | `agent-runs/phase-08/agent-reports/p8-wo-01-storage-engineer-report.md` | P8-WO-01 storage report: ports, metadata schema, batches and retry policy, measured item 7, Phase 7 behaviour changed |
@@ -297,7 +297,7 @@ The first P7-WO-02 sample run (`verification/p7-wo-02/`) is superseded and is ci
 
 ## 2. Purpose and store roles
 
-Purpose (README Phase 7, [prompt]): load each collaboration data product into the AWS store designed for its
+Purpose (course Phase 7, [prompt]): load each collaboration data product into the AWS store designed for its
 access pattern, with a narrow role per store.
 
 | Store | Role in ScholarChain | Source |
@@ -308,7 +308,7 @@ access pattern, with a narrow role per store.
 | S3 Vectors | 5 vector indexes with compact filterable metadata; text kept in S3 (section 7) | [prompt]; [05a] "Indexes", "Metadata" |
 | OpenSearch | **Not used.** Human decision: "Skip it (Recommended)" | [run-status], "Authorization and human decisions" |
 
-Relationship types: the README lists eight ([prompt]). Only AUTHORED, PUBLISHED_IN, COAUTHORED_WITH,
+Relationship types: the course assignment lists eight ([prompt]). Only AUTHORED, PUBLISHED_IN, COAUTHORED_WITH,
 HAS_TOPIC and AFFILIATED_WITH are exported and loaded. The human chose to add HAS_TOPIC and AFFILIATED_WITH
 ("Yes, add both") and not to load RESOLVES_TO, DERIVED_FROM and SUPPORTED_BY in Phase 7, because they need
 AuthorMention or provenance nodes; edge evidence is reachable through the COAUTHORED_WITH support pointer
@@ -990,7 +990,7 @@ lines 37 to 51). A manifest rebuilt with exactly the repair-02 invariant text wi
 
 ### 5.7 Runtime graph queries
 
-README Phase 7 asks for parameterized openCypher queries and read-only graph credentials ([prompt]).
+Course Phase 7 asks for parameterized openCypher queries and read-only graph credentials ([prompt]).
 
 - **Parameterized, read-only queries (done in Part A, in the port).** `ParameterizedQuery.of` in [graph] refuses
   any write or procedure clause (`CREATE`, `MERGE`, `DELETE`, `DETACH`, `SET`, `REMOVE`, `DROP`, `LOAD`, `CALL`,
@@ -1998,7 +1998,7 @@ Data destruction is always a human decision ([agents], Escalation rules).
 | Review round 15 (step 2 tests and the gate run; final) | Done: "**VERDICT: APPROVE.** Nothing HIGH or MEDIUM"; findings 1 to 4 LOW, recorded as conditions before Part B (rows above); findings 5 to 7 INFO (finding 6 routed this update of `docs/storage.md`) | [r15] |
 | Phase 7 human gate | Not decided | [s04] NEXT GATE; [s05] NEXT GATE; [s06b] NEXT GATE |
 | Phase 8: passing `sbt check` | **Passed on the current tree.** The P8-WO-01 run ended `SBT_CHECK_EXIT=1`: one Spark test, `ExportSpec` "end to end on the minimized real copy", timed out at 33.626 s against 30 s; storageApi 25/25, storage 163/163 and adversarial 969/969 passed. Spark repair 01 set a 300 s timeout (6/6 alone). Later runs: P8-WO-02 `SBT_CHECK_EXIT=0`; P8-WO-03a `EXIT=0`; P8-WO-03 `SBT_CHECK_EXIT=1` (the 2 rag DEFECT tests, fixed by rag repair 02); repair 03 `SBT_CHECK_EXIT=1` (only adversarial G2d, which pinned the old cost behaviour; updated by test repair 04). **Gate run of record:** P8-REPAIR-04, `[success] Total time: 929 s`, `SBT_CHECK_EXIT=0`, storageApi 25/25, storage 168/168, adversarial 1019/1019, on the combined uncommitted tree | [p8v01] lines 1201, 1481 to 1492; [p8s01] TEST RESULTS; [p8rep01] TEST RESULTS; [p8v02] lines 1511 to 1534; [p8v03a] lines 1511 to 1536; [p8t03] TEST RESULTS; [p8rp03] TEST RESULTS; [p8v04] lines 1533 to 1556 |
-| Phase 8: live AWS ingestion of at least 10,000 vectors and the bounded AWS load test | **NOT RUN.** Human decision "Local now, live later": the README item is NOT MET. No AWS SDK adapters (Part B deferred), and no AWS resources before Terraform | [p8-status] first decision, "Scope applied"; [p8s01] RISKS, BLOCKED-ON EVIDENCE |
+| Phase 8: live AWS ingestion of at least 10,000 vectors and the bounded AWS load test | **NOT RUN.** Human decision "Local now, live later": the course item is NOT MET. No AWS SDK adapters (Part B deferred), and no AWS resources before Terraform | [p8-status] first decision, "Scope applied"; [p8s01] RISKS, BLOCKED-ON EVIDENCE |
 | Phase 8: production embedder and renderer | Not in storage. rag-engineer implemented both ports in P8-WO-02 for local use only: `TemplateRenderer` and the lexical `LocalHashEmbedder` (`local.scholarchain-feature-hash-v1`). The Titan target is registered but not implemented, and `embedderFor` refuses it. The Bedrock call is not written until a human approves the Bedrock runtime SDK library. The production job that wires them comes later. P8-WO-03 wires both into this loader in tests (50 adversarial tests, all passing in [p8v04]). The composition root must always pass rag's renderer, because the loader accepts `renderer = None` (observation G3i) | [p8-status]; [p8-assign] P8-WO-02, P8-WO-03; [p8r02] VALIDATION RESULTS; [p8t03]; [`embeddings.md`](embeddings.md) sections 11 and 14 |
 | Phase 8: loader role permission on `curated/embeddings/` | Routed to `infra-engineer` (Phase 12): `s3:GetObject` and `s3:PutObject`. The vector indexes need no change. **Condition (round 1 finding 8, LOW):** write access to `curated/embeddings/` is limited to the loader role, because reuse-cache integrity rests on bucket access alone (the object's sha256 comes from the same writer) | [p8s01] BLOCKED-ON OWNER; [p8r1] finding 8 |
 | Phase 8: embedding reuse store growth | Open, by design: no TTL and not scoped to a run, so the store grows. Cleanup is a human action (section 12) | [p8s01] RISKS |
@@ -2016,7 +2016,7 @@ Data destruction is always a human decision ([agents], Escalation rules).
 | Phase 13b: rollback of the batch image across `storage-loader/10` (review P13B-R4-05) | Open, LOW, documented (section 16.3): a pre-`/10` loader cannot read a `/10` attempt record, so a rollback across `/10` blocks every loader run with open Neptune attempts, failing closed | [p13brv4] P13B-R4-05; [scriptsreadme] `rollback.sh`, "Loader rule across a rollback" |
 | Phase 13b: bounded load test against real AWS | Not run: Part B is $0 with no AWS call; the storage gate's bounded load test needs Phase 14 | [p13b4] NEXT GATE; [p13b4r1] VALIDATION RESULTS |
 
-### 13.2 README Phase 7 gate items: final table of round 15
+### 13.2 Course Phase 7 gate items: final table of round 15
 
 Quoted from [r15] "Final README Phase 7 gate table" (evidence column condensed to its sources). This is the
 reviewer's judgment, not a gate decision; the human decides the Phase 7 gate.

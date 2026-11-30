@@ -277,7 +277,7 @@ Also noted:
 [exp-cmp]: experiments.md#23-scale-comparison-a-vs-b
 [exp-d]: experiments.md#25-experiment-d-query-load-1-3-5-and-10-clients
 [exp-f]: experiments.md#27-experiment-f-failure-and-recovery-poison-message
-[exp-el]: experiments.md#3-elasticity-the-readme-scaling-table-against-what-was-built-and-shown
+[exp-el]: experiments.md#3-elasticity-the-course-scaling-table-against-what-was-built-and-shown
 [exp-lim]: experiments.md#6-limitations
 [st11]: storage.md#11-service-limits
 [dep14]: ../reports/deployments/phase-14-course-2026-11-19.md

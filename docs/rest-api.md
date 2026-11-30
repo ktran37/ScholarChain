@@ -180,7 +180,7 @@ bearer token. Only `/healthz` and `/readyz` are open.
 | GET | `/readyz` | `readyz` | open | `Operations.readiness` | `readiness-response.json` |
 | GET | `/metrics` | `metrics` | `metrics:read` | `Operations.prometheus` | none |
 
-`GET /v1/queries/{queryId}/evidence` is not in the README route list ([prompt] "Required services"). The service
+`GET /v1/queries/{queryId}/evidence` is not in the course route list ([prompt] "Required services"). The service
 adds it so that a client can fetch the evidence bundle of a finished query ([r03] item 1).
 
 **Service role (late fix P10-LATE-01a, 2026-11-28, after this document's passes).** `SCHOLARCHAIN_SERVICES_ROLE`
@@ -1206,7 +1206,7 @@ Source: [reads] `ExplainService`, `ExplainView` (schema `services-explain-v1`).
 - `answerHash`;
 - `"hiddenReasoning": "not recorded and not returned"`.
 
-The audit format has no field for hidden reasoning, and none is returned (README requirement "Do not return
+The audit format has no field for hidden reasoning, and none is returned (course requirement "Do not return
 hidden chain-of-thought", [prompt]).
 
 The query must belong to the caller (404 `QUERY_NOT_FOUND` otherwise). A query with no audit yet that is not
@@ -1752,7 +1752,7 @@ The per-spec table below still lists the 14 Phase 10 specs (118); the Phase 11 s
 
 **Services tests per spec** (118; [vr04] per-spec lines; the `test(` counts in the sources agree, check C):
 
-| Spec | Tests | Change in repair 01 | Change in repair 02 | Covers (README required test, [prompt]; review findings) |
+| Spec | Tests | Change in repair 01 | Change in repair 02 | Covers (course required test, [prompt]; review findings) |
 |---|---|---|---|---|
 | `HardeningSpec` | 20 | | new (repair 03: two tests edited, below) | round 2 findings 1 (front pool, probe listener, probe port), 2 (sweep cost, byte cap, retention and readiness), 3 (graph budget, no retry on timeout), 4 (new-key suffixes), LOW 5, LOW 7 (queue wait, JDK limits), LOW 8, LOW 9, LOW 10; items a, b, c |
 | `ReviewRound4Spec` | 5 | | (new in repair 04) | round 4 R4-1 (watchdog-ended sync timeout: 504 and a new key; shutdown's own cancellation still 503; a watchdog cancellation during shutdown with a failed job read: a new key), R4-2 (failed job read after a watchdog-ended timeout: a new key; outside a timeout: the same key, then the answer) |

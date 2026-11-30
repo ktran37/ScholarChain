@@ -753,7 +753,7 @@ called live.** Every client is tested offline only, against local stubs on
 
 | Item | Source |
 |---|---|
-| Work order (README Phase 9, copied verbatim) | [prompt] |
+| Work order (course Phase 9, copied verbatim) | [prompt] |
 | Routing: P9-WO-01 rag-engineer, P9-WO-02 test-engineer, P9-WO-03 this document, P9-WO-04 review | [assign] |
 | Human decisions, carried conditions and orchestrator notes | [run-status] |
 | P9-WO-01 rag-engineer report (`STATUS: DONE`) and its gate log | [r01]; [v01] |

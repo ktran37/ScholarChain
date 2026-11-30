@@ -217,7 +217,7 @@ Limits: it rolls back images only. Infrastructure rolls back by planning and dep
 ## 6. Incident escalation
 
 1. Open it with the `/incident` command. `incident-responder` diagnoses read-only and writes a record under `docs/incidents/`.
-2. Record the README fields: ID, start and end, detection, user impact, trace and run IDs, timeline, root cause, recovery, data integrity, follow-up owner, preventive control.
+2. Record the fields of the course assignment's ["Incident and rollback requirements"](course-assignment.md#incident-and-rollback-requirements): ID, start and end, detection, user impact, trace and run IDs, timeline, root cause, recovery, data integrity, follow-up owner, preventive control.
 3. **Stop and call the human** for: data deletion or repair, schema change, any suspected secret exposure (rotate now, section 7), network or IAM change, and any scale change that costs money.
 4. Rollback during an incident needs an OPEN incident record **and** an approval record; otherwise it goes to `deploy-engineer`.
 5. Code fixes go to the module owner, infrastructure fixes to `infra-engineer`, then `code-reviewer`.
@@ -270,9 +270,9 @@ Archived runs, not replayed. If `--execute` fails part way, follow [Terraform RE
 
 The Phase 17 record named a condition, the human's word that the demonstration was recorded; on 2026-11-30 the human decided "tear down now" with no live recording, which took its place, and the signed record was not edited ([Phase 17 log](agent-runs/phase-17/run-status.md)).
 
-### 8.2 Resource classes (README "Cleanup requirements")
+### 8.2 Resource classes (course "Cleanup requirements")
 
-State after the Phase 15 teardown. "Destroyed" means it was in the 242 resources of the signed destroy. The Phase 17 teardown left the same classes destroyed, with the Phase 17 counts in 8.3: Neptune (no snapshot), DynamoDB, S3 Vectors, ECR, the 7 S3 buckets (preserve prefixes `evidence/` and `log-exports/` held 0 objects), the three Secrets Manager entries, CloudFront, the load balancer and the VPC are in its destroy log ([execute log](agent-runs/phase-17/verification/p17-redeploy/live/cleanup-execute-20261130T062549Z.summary.txt)).
+Classes from the course assignment's ["Cleanup requirements"](course-assignment.md#cleanup-requirements). State after the Phase 15 teardown. "Destroyed" means it was in the 242 resources of the signed destroy. The Phase 17 teardown left the same classes destroyed, with the Phase 17 counts in 8.3: Neptune (no snapshot), DynamoDB, S3 Vectors, ECR, the 7 S3 buckets (preserve prefixes `evidence/` and `log-exports/` held 0 objects), the three Secrets Manager entries, CloudFront, the load balancer and the VPC are in its destroy log ([execute log](agent-runs/phase-17/verification/p17-redeploy/live/cleanup-execute-20261130T062549Z.summary.txt)).
 
 | Class | Final state | Checked by |
 |---|---|---|
