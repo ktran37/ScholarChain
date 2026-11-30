@@ -11,3 +11,5 @@ fb030de P17-RD-WO-03 elasticity retry
 53ba2e4 P17-RD experiment retry record
 2a942db P17-RD results, docs, gate record
 e1e16d6 phase-17 documentation-engineer, code-reviewer: demo video link and demo-check responses
+a384234 phase-17 documentation-engineer: README records the final tag
+c931c9a phase-17 documentation-engineer, code-reviewer: course assignment moved to docs, billed cost of 2026-11-30, deliverable rows
