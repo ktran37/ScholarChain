@@ -1,0 +1,212 @@
+{
+  "accountIdsMasked": {
+    "checks.json": 0,
+    "cpu.csv": 0,
+    "cpu.svg": 0,
+    "latency.svg": 0,
+    "per-minute.csv": 0,
+    "phases.csv": 0,
+    "tasks.csv": 0,
+    "tasks.svg": 0
+  },
+  "counters": {
+    "burstRequestsWithoutStep": {
+      "api": 1,
+      "graph": 0
+    },
+    "perMinuteRows": 26,
+    "requestsOfNoListedPhase": 0,
+    "requestsOfOtherServices": 0,
+    "requestsRead": 15017,
+    "requestsStartedOutsideTheirPhaseWindow": {},
+    "samplesRead": 14,
+    "tasksCsvRows": 31
+  },
+  "cpu": {
+    "graphCpuTargetPercent": 60,
+    "graphCpuTargetSource": "infra/terraform/envs/course/course.tfvars:46 graph_cpu_target_percent = 60 (ECSServiceAverageCPUUtilization target tracking, modules/runtime/main.tf:1024); manifest graphScalingExpectation",
+    "rows": 64,
+    "series": {
+      "graph CPUUtilization Average": {
+        "metricName": "CPUUtilization",
+        "namespace": "AWS/ECS",
+        "periodSeconds": 60,
+        "points": 16,
+        "serviceName": "graph",
+        "stat": "Average"
+      },
+      "graph CPUUtilization Maximum": {
+        "metricName": "CPUUtilization",
+        "namespace": "AWS/ECS",
+        "periodSeconds": 60,
+        "points": 16,
+        "serviceName": "graph",
+        "stat": "Maximum"
+      },
+      "services CPUUtilization Average": {
+        "metricName": "CPUUtilization",
+        "namespace": "AWS/ECS",
+        "periodSeconds": 60,
+        "points": 16,
+        "serviceName": "services",
+        "stat": "Average"
+      },
+      "services CPUUtilization Maximum": {
+        "metricName": "CPUUtilization",
+        "namespace": "AWS/ECS",
+        "periodSeconds": 60,
+        "points": 16,
+        "serviceName": "services",
+        "stat": "Maximum"
+      }
+    },
+    "timestamps": "CloudWatch timestamps are period starts (UTC in at; the raw value in atRaw)",
+    "written": true
+  },
+  "derivedOutputRule": "experiment-derived-output/1",
+  "graphSteps": [
+    {
+      "clients": 2,
+      "plannedSeconds": 180.0,
+      "startedAt": "2026-11-29T10:52:57.991Z"
+    },
+    {
+      "clients": 4,
+      "plannedSeconds": 180.0,
+      "startedAt": "2026-11-29T10:55:57.444Z"
+    },
+    {
+      "clients": 8,
+      "plannedSeconds": 240.0,
+      "startedAt": "2026-11-29T10:58:57.526Z"
+    }
+  ],
+  "knownAccountIdCount": 0,
+  "otherServicesInRequests": [],
+  "outputs": [
+    "SOURCES.json",
+    "checks.json",
+    "cpu.csv",
+    "cpu.svg",
+    "latency.svg",
+    "per-minute.csv",
+    "phases.csv",
+    "tasks.csv",
+    "tasks.svg"
+  ],
+  "phases": [
+    {
+      "endReason": "planned duration",
+      "endedAt": "2026-11-29T10:52:57.417Z",
+      "phase": "baseline",
+      "plannedSeconds": 180.0,
+      "seconds": 180.002,
+      "startedAt": "2026-11-29T10:49:57.414Z"
+    },
+    {
+      "endReason": "not recorded",
+      "endedAt": "not recorded",
+      "phase": "burst",
+      "plannedSeconds": 600.0,
+      "seconds": "not recorded",
+      "startedAt": "2026-11-29T10:52:57.418Z"
+    }
+  ],
+  "rawDirectory": "target/experiments/p17-g-elasticity/raw-run-01",
+  "rawInputsSha256": {
+    "aws-calls.jsonl": "ad5aac72bc5c3b9b7d63645a881af9ef64b55bb55b9f7b2707a53d5a526a403e",
+    "aws/api-scaling-activities.json": "dbfac9ba4f85bfe2afdf109a1fd2447371cd6628ec3664d82ad61f5f5e89dca0",
+    "aws/cloudwatch-metrics.json": "9e999ad0e98484c2f1613be246a66585a35b8353b01bae50ab0a79e0b8fcc28a",
+    "aws/graph-scaling-activities.json": "934e13daf5f7943981367b9b361a31f36a389d410be6d9136cf47f2858134b2e",
+    "counters.json": "645364dc8c1a24480514dc6463bf4bf331cd67de8a91a36506fd0bb957873fff",
+    "phases.jsonl": "ade7f458a64ef22c7f6922b12726a3cb381104b2e2b2e4e2351ca54bd288af79",
+    "requests.jsonl": "d14b0e67c67eb41336295f8f8d73835bddf4d6f913ef38c496d95bec36d85c4c",
+    "service-samples.jsonl": "3dac97a1a16ef35ce4c9640386ef090346bc8458e1b2a83d065b80484c265ba7",
+    "summary.json": "548a5fcae0c4d407f1b64cf7d5283ad15bb29b4a0bba712046c78b8eb02287fa"
+  },
+  "rawSha256Sums": "verified for every input used",
+  "rule": "experiment-derive-g/1",
+  "rules": {
+    "errorRate": "non2xx / requests",
+    "minute": "UTC minute of the request start (at); every minute from the first to the last",
+    "non2xx": "status not an integer 200..299 (status 0, no answer, included)",
+    "percentile": "nearest rank (experiments/lib/sc_summarize.py percentile)",
+    "phase": "a request's own phase and step fields (load-tests/elasticity_load.py group_stats)",
+    "requestsPerMinute": "requests x 60 / seconds",
+    "scaling": "toDesired from the Description; fromDesired from the previous Successful in-window activity, seeded by the first sample's desired count; marked = Successful and in the run window",
+    "timezone": "every timestamp written is UTC (...Z); tasks.csv and cpu.csv atRaw hold the raw value"
+  },
+  "runRecord": {
+    "exitCode": 4,
+    "from": "target/experiments/p17-g-elasticity/20261129T104955Z/run-record.json",
+    "sha256": "f1771f74dce1197397080d8762341f2c9b085e7dc5fe1a2af8e8e24fe4a7c3dc",
+    "status": "FAILED"
+  },
+  "runWindow": {
+    "end": "2026-11-29T11:01:34.845Z",
+    "rule": "first phases.jsonl start event to the latest phases.jsonl or service-samples.jsonl time",
+    "start": "2026-11-29T10:49:57.414Z"
+  },
+  "scalingMarks": {
+    "api": {
+      "activities": 3,
+      "inRunWindow": 0,
+      "marked": [],
+      "notSuccessfulInWindow": [],
+      "outsideRunWindow": [
+        "2026-11-22T03:05:32.191000Z",
+        "2026-11-22T03:22:56.678000Z",
+        "2026-11-22T03:25:56.639000Z"
+      ]
+    },
+    "graph": {
+      "activities": 0,
+      "inRunWindow": 0,
+      "marked": [],
+      "notSuccessfulInWindow": [],
+      "outsideRunWindow": []
+    }
+  },
+  "sourcesPerOutput": {
+    "checks.json": [
+      "aws/api-scaling-activities.json",
+      "aws/graph-scaling-activities.json",
+      "counters.json",
+      "phases.jsonl",
+      "requests.jsonl",
+      "service-samples.jsonl",
+      "summary.json"
+    ],
+    "cpu.csv": [
+      "aws/cloudwatch-metrics.json",
+      "aws-calls.jsonl"
+    ],
+    "cpu.svg": [
+      "aws/cloudwatch-metrics.json",
+      "aws-calls.jsonl"
+    ],
+    "latency.svg": [
+      "requests.jsonl",
+      "phases.jsonl"
+    ],
+    "per-minute.csv": [
+      "requests.jsonl"
+    ],
+    "phases.csv": [
+      "requests.jsonl",
+      "phases.jsonl"
+    ],
+    "tasks.csv": [
+      "service-samples.jsonl",
+      "phases.jsonl",
+      "aws/api-scaling-activities.json",
+      "aws/graph-scaling-activities.json"
+    ],
+    "tasks.svg": [
+      "service-samples.jsonl",
+      "phases.jsonl",
+      "aws/api-scaling-activities.json",
+      "aws/graph-scaling-activities.json"
+    ]
+  }
+}

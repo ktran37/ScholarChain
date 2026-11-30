@@ -1,0 +1,2177 @@
+{
+  "burstGraphSteps": [
+    {
+      "clients": 2,
+      "fraction429": 0.0,
+      "fraction5xxOrNoAnswer": 0.0,
+      "kinds": {
+        "/v1/graph/nodes/{nodeId}": 1515,
+        "/v1/graph/nodes/{nodeId}/neighbors": 1513
+      },
+      "latencyMs": {
+        "count": 3028,
+        "max": 986,
+        "mean": 114.20046235138706,
+        "p50": 98,
+        "p95": 181,
+        "p99": 241
+      },
+      "plannedSeconds": 180.0,
+      "ratePerMinute": "not recorded",
+      "requests": 3028,
+      "statusCounts": {
+        "401": 3028
+      }
+    },
+    {
+      "clients": 4,
+      "fraction429": 0.0,
+      "fraction5xxOrNoAnswer": 0.0,
+      "kinds": {
+        "/v1/graph/nodes/{nodeId}": 2863,
+        "/v1/graph/nodes/{nodeId}/neighbors": 2863
+      },
+      "latencyMs": {
+        "count": 5726,
+        "max": 356,
+        "mean": 115.76877401327279,
+        "p50": 124,
+        "p95": 146,
+        "p99": 183
+      },
+      "plannedSeconds": 180.0,
+      "ratePerMinute": "not recorded",
+      "requests": 5726,
+      "statusCounts": {
+        "401": 5726
+      }
+    },
+    {
+      "clients": 8,
+      "fraction429": 0.0,
+      "fraction5xxOrNoAnswer": 0.0008020532563362208,
+      "kinds": {
+        "/v1/graph/nodes/{nodeId}": 3120,
+        "/v1/graph/nodes/{nodeId}/neighbors": 3114
+      },
+      "latencyMs": {
+        "count": 6234,
+        "max": 406,
+        "mean": 114.87824831568817,
+        "p50": 125,
+        "p95": 144,
+        "p99": 157
+      },
+      "plannedSeconds": 240.0,
+      "ratePerMinute": "not recorded",
+      "requests": 6234,
+      "statusCounts": {
+        "0": 5,
+        "401": 6229
+      }
+    }
+  ],
+  "collected": {
+    "apiScaling": {
+      "baselineDesired": 1,
+      "events": [],
+      "excludedOutsideWindow": 3,
+      "kindNotRecorded": 0,
+      "notBefore": "2026-11-29T10:49:58.138Z",
+      "preBaseline": [],
+      "preBaselineExcluded": 0,
+      "rule": "experiment-scaling-events/3",
+      "scaleIn": 0,
+      "scaleOut": 0,
+      "summaryVersion": "experiment-summaries/1",
+      "window": {
+        "end": "2026-11-29T11:06:34Z",
+        "start": "2026-11-29T10:44:55Z"
+      }
+    },
+    "graphScaling": {
+      "baselineDesired": 1,
+      "events": [],
+      "excludedOutsideWindow": 0,
+      "kindNotRecorded": 0,
+      "notBefore": "2026-11-29T10:49:58.138Z",
+      "preBaseline": [],
+      "preBaselineExcluded": 0,
+      "rule": "experiment-scaling-events/3",
+      "scaleIn": 0,
+      "scaleOut": 0,
+      "summaryVersion": "experiment-summaries/1",
+      "window": {
+        "end": "2026-11-29T11:06:34Z",
+        "start": "2026-11-29T10:44:55Z"
+      }
+    },
+    "metrics": {
+      "alb4xxx": {
+        "api": {
+          "max": 1.0,
+          "series": [
+            {
+              "count": 0,
+              "label": "AWS/ApplicationELB app/scholarchain-course-alb/23c6bd14b5f3d866 targetgroup/scholarchain-course-svc/bda649d785e9174f HTTPCode_Target_4XX_Count",
+              "max": "not recorded",
+              "points": [],
+              "statusCode": "Complete"
+            },
+            {
+              "count": 0,
+              "label": "AWS/ApplicationELB app/scholarchain-course-alb/3058bfd407753f86 targetgroup/scholarchain-course-svc/b73e39d1a1ea5c31 HTTPCode_Target_4XX_Count",
+              "max": "not recorded",
+              "points": [],
+              "statusCode": "Complete"
+            },
+            {
+              "count": 10,
+              "label": "AWS/ApplicationELB app/scholarchain-course-alb/7cc3908a67cdcacd targetgroup/scholarchain-course-svc/f021b05a9c0bc4b8 HTTPCode_Target_4XX_Count",
+              "max": 1.0,
+              "points": [
+                [
+                  "2026-11-29T04:49:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:52:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:53:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:54:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:55:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:56:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:57:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:58:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:59:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T05:00:00-06:00",
+                  1.0
+                ]
+              ],
+              "statusCode": "Complete"
+            }
+          ]
+        },
+        "graph": {
+          "max": 2401.0,
+          "series": [
+            {
+              "count": 12,
+              "label": "AWS/ApplicationELB app/scholarchain-course-alb/7cc3908a67cdcacd targetgroup/scholarchain-course-graph/9fbbac7b27cb2a4f HTTPCode_Target_4XX_Count",
+              "max": 2401.0,
+              "points": [
+                [
+                  "2026-11-29T04:49:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:50:00-06:00",
+                  6.0
+                ],
+                [
+                  "2026-11-29T04:51:00-06:00",
+                  6.0
+                ],
+                [
+                  "2026-11-29T04:52:00-06:00",
+                  37.0
+                ],
+                [
+                  "2026-11-29T04:53:00-06:00",
+                  1045.0
+                ],
+                [
+                  "2026-11-29T04:54:00-06:00",
+                  871.0
+                ],
+                [
+                  "2026-11-29T04:55:00-06:00",
+                  1161.0
+                ],
+                [
+                  "2026-11-29T04:56:00-06:00",
+                  1932.0
+                ],
+                [
+                  "2026-11-29T04:57:00-06:00",
+                  1876.0
+                ],
+                [
+                  "2026-11-29T04:58:00-06:00",
+                  1932.0
+                ],
+                [
+                  "2026-11-29T04:59:00-06:00",
+                  2401.0
+                ],
+                [
+                  "2026-11-29T05:00:00-06:00",
+                  1344.0
+                ]
+              ],
+              "statusCode": "Complete"
+            }
+          ]
+        }
+      },
+      "alb5xxx": {
+        "api": {
+          "max": "not recorded",
+          "series": [
+            {
+              "count": 0,
+              "label": "AWS/ApplicationELB app/scholarchain-course-alb/23c6bd14b5f3d866 targetgroup/scholarchain-course-svc/bda649d785e9174f HTTPCode_Target_5XX_Count",
+              "max": "not recorded",
+              "points": [],
+              "statusCode": "Complete"
+            },
+            {
+              "count": 0,
+              "label": "AWS/ApplicationELB app/scholarchain-course-alb/3058bfd407753f86 targetgroup/scholarchain-course-svc/b73e39d1a1ea5c31 HTTPCode_Target_5XX_Count",
+              "max": "not recorded",
+              "points": [],
+              "statusCode": "Complete"
+            }
+          ]
+        }
+      },
+      "albhealthyx": {
+        "api": {
+          "max": 1.0,
+          "series": [
+            {
+              "count": 0,
+              "label": "AWS/ApplicationELB app/scholarchain-course-alb/23c6bd14b5f3d866 targetgroup/scholarchain-course-svc/bda649d785e9174f HealthyHostCount",
+              "max": "not recorded",
+              "points": [],
+              "statusCode": "Complete"
+            },
+            {
+              "count": 0,
+              "label": "AWS/ApplicationELB app/scholarchain-course-alb/3058bfd407753f86 targetgroup/scholarchain-course-svc/b73e39d1a1ea5c31 HealthyHostCount",
+              "max": "not recorded",
+              "points": [],
+              "statusCode": "Complete"
+            },
+            {
+              "count": 17,
+              "label": "AWS/ApplicationELB app/scholarchain-course-alb/7cc3908a67cdcacd targetgroup/scholarchain-course-svc/f021b05a9c0bc4b8 HealthyHostCount",
+              "max": 1.0,
+              "points": [
+                [
+                  "2026-11-29T04:44:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:45:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:46:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:47:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:48:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:49:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:50:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:51:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:52:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:53:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:54:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:55:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:56:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:57:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:58:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:59:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T05:00:00-06:00",
+                  1.0
+                ]
+              ],
+              "statusCode": "Complete"
+            }
+          ]
+        },
+        "graph": {
+          "max": 1.0,
+          "series": [
+            {
+              "count": 17,
+              "label": "AWS/ApplicationELB app/scholarchain-course-alb/7cc3908a67cdcacd targetgroup/scholarchain-course-graph/9fbbac7b27cb2a4f HealthyHostCount",
+              "max": 1.0,
+              "points": [
+                [
+                  "2026-11-29T04:44:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:45:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:46:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:47:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:48:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:49:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:50:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:51:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:52:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:53:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:54:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:55:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:56:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:57:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:58:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:59:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T05:00:00-06:00",
+                  1.0
+                ]
+              ],
+              "statusCode": "Complete"
+            }
+          ]
+        }
+      },
+      "albp50x": {
+        "api": {
+          "max": 0.003107,
+          "series": [
+            {
+              "count": 0,
+              "label": "AWS/ApplicationELB app/scholarchain-course-alb/23c6bd14b5f3d866 targetgroup/scholarchain-course-svc/bda649d785e9174f TargetResponseTime p50",
+              "max": "not recorded",
+              "points": [],
+              "statusCode": "Complete"
+            },
+            {
+              "count": 0,
+              "label": "AWS/ApplicationELB app/scholarchain-course-alb/3058bfd407753f86 targetgroup/scholarchain-course-svc/b73e39d1a1ea5c31 TargetResponseTime p50",
+              "max": "not recorded",
+              "points": [],
+              "statusCode": "Complete"
+            },
+            {
+              "count": 10,
+              "label": "AWS/ApplicationELB app/scholarchain-course-alb/7cc3908a67cdcacd targetgroup/scholarchain-course-svc/f021b05a9c0bc4b8 TargetResponseTime p50",
+              "max": 0.003107,
+              "points": [
+                [
+                  "2026-11-29T04:49:00-06:00",
+                  0.003107
+                ],
+                [
+                  "2026-11-29T04:52:00-06:00",
+                  0.002844
+                ],
+                [
+                  "2026-11-29T04:53:00-06:00",
+                  0.003093
+                ],
+                [
+                  "2026-11-29T04:54:00-06:00",
+                  0.002331
+                ],
+                [
+                  "2026-11-29T04:55:00-06:00",
+                  0.003011
+                ],
+                [
+                  "2026-11-29T04:56:00-06:00",
+                  0.002486
+                ],
+                [
+                  "2026-11-29T04:57:00-06:00",
+                  0.002676
+                ],
+                [
+                  "2026-11-29T04:58:00-06:00",
+                  0.002374
+                ],
+                [
+                  "2026-11-29T04:59:00-06:00",
+                  0.002479
+                ],
+                [
+                  "2026-11-29T05:00:00-06:00",
+                  0.002554
+                ]
+              ],
+              "statusCode": "Complete"
+            }
+          ]
+        },
+        "graph": {
+          "max": 0.005979,
+          "series": [
+            {
+              "count": 12,
+              "label": "AWS/ApplicationELB app/scholarchain-course-alb/7cc3908a67cdcacd targetgroup/scholarchain-course-graph/9fbbac7b27cb2a4f TargetResponseTime p50",
+              "max": 0.005979,
+              "points": [
+                [
+                  "2026-11-29T04:49:00-06:00",
+                  0.005979
+                ],
+                [
+                  "2026-11-29T04:50:00-06:00",
+                  0.004371363744640308
+                ],
+                [
+                  "2026-11-29T04:51:00-06:00",
+                  0.003172948235756902
+                ],
+                [
+                  "2026-11-29T04:52:00-06:00",
+                  0.002877060867678598
+                ],
+                [
+                  "2026-11-29T04:53:00-06:00",
+                  0.0011614260766423302
+                ],
+                [
+                  "2026-11-29T04:54:00-06:00",
+                  0.0009613431109348813
+                ],
+                [
+                  "2026-11-29T04:55:00-06:00",
+                  0.0009134361012504832
+                ],
+                [
+                  "2026-11-29T04:56:00-06:00",
+                  0.0008893639380466295
+                ],
+                [
+                  "2026-11-29T04:57:00-06:00",
+                  0.0008141441235744718
+                ],
+                [
+                  "2026-11-29T04:58:00-06:00",
+                  0.0007827505329077963
+                ],
+                [
+                  "2026-11-29T04:59:00-06:00",
+                  0.0009792285756657752
+                ],
+                [
+                  "2026-11-29T05:00:00-06:00",
+                  0.0010017339943391335
+                ]
+              ],
+              "statusCode": "Complete"
+            }
+          ]
+        }
+      },
+      "albp95x": {
+        "api": {
+          "max": 0.003107,
+          "series": [
+            {
+              "count": 0,
+              "label": "AWS/ApplicationELB app/scholarchain-course-alb/23c6bd14b5f3d866 targetgroup/scholarchain-course-svc/bda649d785e9174f TargetResponseTime p95",
+              "max": "not recorded",
+              "points": [],
+              "statusCode": "Complete"
+            },
+            {
+              "count": 0,
+              "label": "AWS/ApplicationELB app/scholarchain-course-alb/3058bfd407753f86 targetgroup/scholarchain-course-svc/b73e39d1a1ea5c31 TargetResponseTime p95",
+              "max": "not recorded",
+              "points": [],
+              "statusCode": "Complete"
+            },
+            {
+              "count": 10,
+              "label": "AWS/ApplicationELB app/scholarchain-course-alb/7cc3908a67cdcacd targetgroup/scholarchain-course-svc/f021b05a9c0bc4b8 TargetResponseTime p95",
+              "max": 0.003107,
+              "points": [
+                [
+                  "2026-11-29T04:49:00-06:00",
+                  0.003107
+                ],
+                [
+                  "2026-11-29T04:52:00-06:00",
+                  0.002844
+                ],
+                [
+                  "2026-11-29T04:53:00-06:00",
+                  0.003093
+                ],
+                [
+                  "2026-11-29T04:54:00-06:00",
+                  0.002331
+                ],
+                [
+                  "2026-11-29T04:55:00-06:00",
+                  0.003011
+                ],
+                [
+                  "2026-11-29T04:56:00-06:00",
+                  0.002486
+                ],
+                [
+                  "2026-11-29T04:57:00-06:00",
+                  0.002676
+                ],
+                [
+                  "2026-11-29T04:58:00-06:00",
+                  0.002374
+                ],
+                [
+                  "2026-11-29T04:59:00-06:00",
+                  0.002479
+                ],
+                [
+                  "2026-11-29T05:00:00-06:00",
+                  0.002554
+                ]
+              ],
+              "statusCode": "Complete"
+            }
+          ]
+        },
+        "graph": {
+          "max": 0.07034183902014068,
+          "series": [
+            {
+              "count": 12,
+              "label": "AWS/ApplicationELB app/scholarchain-course-alb/7cc3908a67cdcacd targetgroup/scholarchain-course-graph/9fbbac7b27cb2a4f TargetResponseTime p95",
+              "max": 0.07034183902014068,
+              "points": [
+                [
+                  "2026-11-29T04:49:00-06:00",
+                  0.005979
+                ],
+                [
+                  "2026-11-29T04:50:00-06:00",
+                  0.006794013135836126
+                ],
+                [
+                  "2026-11-29T04:51:00-06:00",
+                  0.003755213378885002
+                ],
+                [
+                  "2026-11-29T04:52:00-06:00",
+                  0.07034183902014068
+                ],
+                [
+                  "2026-11-29T04:53:00-06:00",
+                  0.002419881778845999
+                ],
+                [
+                  "2026-11-29T04:54:00-06:00",
+                  0.0011152698829058833
+                ],
+                [
+                  "2026-11-29T04:55:00-06:00",
+                  0.0010428572776497512
+                ],
+                [
+                  "2026-11-29T04:56:00-06:00",
+                  0.0011413271255441462
+                ],
+                [
+                  "2026-11-29T04:57:00-06:00",
+                  0.0013665520784943786
+                ],
+                [
+                  "2026-11-29T04:58:00-06:00",
+                  0.0011049161108675216
+                ],
+                [
+                  "2026-11-29T04:59:00-06:00",
+                  0.0011274947193184472
+                ],
+                [
+                  "2026-11-29T05:00:00-06:00",
+                  0.0013605539121134048
+                ]
+              ],
+              "statusCode": "Complete"
+            }
+          ]
+        }
+      },
+      "albp99x": {
+        "api": {
+          "max": 0.003107,
+          "series": [
+            {
+              "count": 0,
+              "label": "AWS/ApplicationELB app/scholarchain-course-alb/23c6bd14b5f3d866 targetgroup/scholarchain-course-svc/bda649d785e9174f TargetResponseTime p99",
+              "max": "not recorded",
+              "points": [],
+              "statusCode": "Complete"
+            },
+            {
+              "count": 0,
+              "label": "AWS/ApplicationELB app/scholarchain-course-alb/3058bfd407753f86 targetgroup/scholarchain-course-svc/b73e39d1a1ea5c31 TargetResponseTime p99",
+              "max": "not recorded",
+              "points": [],
+              "statusCode": "Complete"
+            },
+            {
+              "count": 10,
+              "label": "AWS/ApplicationELB app/scholarchain-course-alb/7cc3908a67cdcacd targetgroup/scholarchain-course-svc/f021b05a9c0bc4b8 TargetResponseTime p99",
+              "max": 0.003107,
+              "points": [
+                [
+                  "2026-11-29T04:49:00-06:00",
+                  0.003107
+                ],
+                [
+                  "2026-11-29T04:52:00-06:00",
+                  0.002844
+                ],
+                [
+                  "2026-11-29T04:53:00-06:00",
+                  0.003093
+                ],
+                [
+                  "2026-11-29T04:54:00-06:00",
+                  0.002331
+                ],
+                [
+                  "2026-11-29T04:55:00-06:00",
+                  0.003011
+                ],
+                [
+                  "2026-11-29T04:56:00-06:00",
+                  0.002486
+                ],
+                [
+                  "2026-11-29T04:57:00-06:00",
+                  0.002676
+                ],
+                [
+                  "2026-11-29T04:58:00-06:00",
+                  0.002374
+                ],
+                [
+                  "2026-11-29T04:59:00-06:00",
+                  0.002479
+                ],
+                [
+                  "2026-11-29T05:00:00-06:00",
+                  0.002554
+                ]
+              ],
+              "statusCode": "Complete"
+            }
+          ]
+        },
+        "graph": {
+          "max": 0.07729826077205744,
+          "series": [
+            {
+              "count": 12,
+              "label": "AWS/ApplicationELB app/scholarchain-course-alb/7cc3908a67cdcacd targetgroup/scholarchain-course-graph/9fbbac7b27cb2a4f TargetResponseTime p99",
+              "max": 0.07729826077205744,
+              "points": [
+                [
+                  "2026-11-29T04:49:00-06:00",
+                  0.005979
+                ],
+                [
+                  "2026-11-29T04:50:00-06:00",
+                  0.006851541864580485
+                ],
+                [
+                  "2026-11-29T04:51:00-06:00",
+                  0.003805359249684343
+                ],
+                [
+                  "2026-11-29T04:52:00-06:00",
+                  0.07729826077205744
+                ],
+                [
+                  "2026-11-29T04:53:00-06:00",
+                  0.05301703293278597
+                ],
+                [
+                  "2026-11-29T04:54:00-06:00",
+                  0.0012435046932952575
+                ],
+                [
+                  "2026-11-29T04:55:00-06:00",
+                  0.0014882388595920857
+                ],
+                [
+                  "2026-11-29T04:56:00-06:00",
+                  0.0014497384313704273
+                ],
+                [
+                  "2026-11-29T04:57:00-06:00",
+                  0.0653228913676597
+                ],
+                [
+                  "2026-11-29T04:58:00-06:00",
+                  0.0015003445965105808
+                ],
+                [
+                  "2026-11-29T04:59:00-06:00",
+                  0.0012661819514479815
+                ],
+                [
+                  "2026-11-29T05:00:00-06:00",
+                  0.006137265411547336
+                ]
+              ],
+              "statusCode": "Complete"
+            }
+          ]
+        }
+      },
+      "albreqx": {
+        "api": {
+          "max": 1.0,
+          "series": [
+            {
+              "count": 0,
+              "label": "AWS/ApplicationELB app/scholarchain-course-alb/23c6bd14b5f3d866 targetgroup/scholarchain-course-svc/bda649d785e9174f RequestCount",
+              "max": "not recorded",
+              "points": [],
+              "statusCode": "Complete"
+            },
+            {
+              "count": 0,
+              "label": "AWS/ApplicationELB app/scholarchain-course-alb/3058bfd407753f86 targetgroup/scholarchain-course-svc/b73e39d1a1ea5c31 RequestCount",
+              "max": "not recorded",
+              "points": [],
+              "statusCode": "Complete"
+            },
+            {
+              "count": 17,
+              "label": "AWS/ApplicationELB app/scholarchain-course-alb/7cc3908a67cdcacd targetgroup/scholarchain-course-svc/f021b05a9c0bc4b8 RequestCount",
+              "max": 1.0,
+              "points": [
+                [
+                  "2026-11-29T04:44:00-06:00",
+                  0.0
+                ],
+                [
+                  "2026-11-29T04:45:00-06:00",
+                  0.0
+                ],
+                [
+                  "2026-11-29T04:46:00-06:00",
+                  0.0
+                ],
+                [
+                  "2026-11-29T04:47:00-06:00",
+                  0.0
+                ],
+                [
+                  "2026-11-29T04:48:00-06:00",
+                  0.0
+                ],
+                [
+                  "2026-11-29T04:49:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:50:00-06:00",
+                  0.0
+                ],
+                [
+                  "2026-11-29T04:51:00-06:00",
+                  0.0
+                ],
+                [
+                  "2026-11-29T04:52:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:53:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:54:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:55:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:56:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:57:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:58:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:59:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T05:00:00-06:00",
+                  1.0
+                ]
+              ],
+              "statusCode": "Complete"
+            }
+          ]
+        },
+        "graph": {
+          "max": 2401.0,
+          "series": [
+            {
+              "count": 17,
+              "label": "AWS/ApplicationELB app/scholarchain-course-alb/7cc3908a67cdcacd targetgroup/scholarchain-course-graph/9fbbac7b27cb2a4f RequestCount",
+              "max": 2401.0,
+              "points": [
+                [
+                  "2026-11-29T04:44:00-06:00",
+                  0.0
+                ],
+                [
+                  "2026-11-29T04:45:00-06:00",
+                  0.0
+                ],
+                [
+                  "2026-11-29T04:46:00-06:00",
+                  0.0
+                ],
+                [
+                  "2026-11-29T04:47:00-06:00",
+                  0.0
+                ],
+                [
+                  "2026-11-29T04:48:00-06:00",
+                  0.0
+                ],
+                [
+                  "2026-11-29T04:49:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:50:00-06:00",
+                  6.0
+                ],
+                [
+                  "2026-11-29T04:51:00-06:00",
+                  6.0
+                ],
+                [
+                  "2026-11-29T04:52:00-06:00",
+                  37.0
+                ],
+                [
+                  "2026-11-29T04:53:00-06:00",
+                  1045.0
+                ],
+                [
+                  "2026-11-29T04:54:00-06:00",
+                  871.0
+                ],
+                [
+                  "2026-11-29T04:55:00-06:00",
+                  1161.0
+                ],
+                [
+                  "2026-11-29T04:56:00-06:00",
+                  1932.0
+                ],
+                [
+                  "2026-11-29T04:57:00-06:00",
+                  1876.0
+                ],
+                [
+                  "2026-11-29T04:58:00-06:00",
+                  1932.0
+                ],
+                [
+                  "2026-11-29T04:59:00-06:00",
+                  2401.0
+                ],
+                [
+                  "2026-11-29T05:00:00-06:00",
+                  1344.0
+                ]
+              ],
+              "statusCode": "Complete"
+            }
+          ]
+        }
+      },
+      "albrptx": {
+        "api": {
+          "max": 1.0,
+          "series": [
+            {
+              "count": 0,
+              "label": "AWS/ApplicationELB app/scholarchain-course-alb/23c6bd14b5f3d866 targetgroup/scholarchain-course-svc/bda649d785e9174f RequestCountPerTarget",
+              "max": "not recorded",
+              "points": [],
+              "statusCode": "Complete"
+            },
+            {
+              "count": 0,
+              "label": "AWS/ApplicationELB app/scholarchain-course-alb/3058bfd407753f86 targetgroup/scholarchain-course-svc/b73e39d1a1ea5c31 RequestCountPerTarget",
+              "max": "not recorded",
+              "points": [],
+              "statusCode": "Complete"
+            },
+            {
+              "count": 17,
+              "label": "AWS/ApplicationELB app/scholarchain-course-alb/7cc3908a67cdcacd targetgroup/scholarchain-course-svc/f021b05a9c0bc4b8 RequestCountPerTarget",
+              "max": 1.0,
+              "points": [
+                [
+                  "2026-11-29T04:44:00-06:00",
+                  0.0
+                ],
+                [
+                  "2026-11-29T04:45:00-06:00",
+                  0.0
+                ],
+                [
+                  "2026-11-29T04:46:00-06:00",
+                  0.0
+                ],
+                [
+                  "2026-11-29T04:47:00-06:00",
+                  0.0
+                ],
+                [
+                  "2026-11-29T04:48:00-06:00",
+                  0.0
+                ],
+                [
+                  "2026-11-29T04:49:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:50:00-06:00",
+                  0.0
+                ],
+                [
+                  "2026-11-29T04:51:00-06:00",
+                  0.0
+                ],
+                [
+                  "2026-11-29T04:52:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:53:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:54:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:55:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:56:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:57:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:58:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:59:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T05:00:00-06:00",
+                  1.0
+                ]
+              ],
+              "statusCode": "Complete"
+            }
+          ]
+        },
+        "graph": {
+          "max": 2401.0,
+          "series": [
+            {
+              "count": 17,
+              "label": "AWS/ApplicationELB app/scholarchain-course-alb/7cc3908a67cdcacd targetgroup/scholarchain-course-graph/9fbbac7b27cb2a4f RequestCountPerTarget",
+              "max": 2401.0,
+              "points": [
+                [
+                  "2026-11-29T04:44:00-06:00",
+                  0.0
+                ],
+                [
+                  "2026-11-29T04:45:00-06:00",
+                  0.0
+                ],
+                [
+                  "2026-11-29T04:46:00-06:00",
+                  0.0
+                ],
+                [
+                  "2026-11-29T04:47:00-06:00",
+                  0.0
+                ],
+                [
+                  "2026-11-29T04:48:00-06:00",
+                  0.0
+                ],
+                [
+                  "2026-11-29T04:49:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:50:00-06:00",
+                  6.0
+                ],
+                [
+                  "2026-11-29T04:51:00-06:00",
+                  6.0
+                ],
+                [
+                  "2026-11-29T04:52:00-06:00",
+                  37.0
+                ],
+                [
+                  "2026-11-29T04:53:00-06:00",
+                  1045.0
+                ],
+                [
+                  "2026-11-29T04:54:00-06:00",
+                  871.0
+                ],
+                [
+                  "2026-11-29T04:55:00-06:00",
+                  1161.0
+                ],
+                [
+                  "2026-11-29T04:56:00-06:00",
+                  1932.0
+                ],
+                [
+                  "2026-11-29T04:57:00-06:00",
+                  1876.0
+                ],
+                [
+                  "2026-11-29T04:58:00-06:00",
+                  1932.0
+                ],
+                [
+                  "2026-11-29T04:59:00-06:00",
+                  2401.0
+                ],
+                [
+                  "2026-11-29T05:00:00-06:00",
+                  1344.0
+                ]
+              ],
+              "statusCode": "Complete"
+            }
+          ]
+        }
+      },
+      "apicpuavgx": {
+        "api": {
+          "max": 1.1027040282885234,
+          "series": [
+            {
+              "count": 16,
+              "label": "services CPUUtilization Average",
+              "max": 1.1027040282885234,
+              "points": [
+                [
+                  "2026-11-29T04:44:00-06:00",
+                  0.5614282091458639
+                ],
+                [
+                  "2026-11-29T04:45:00-06:00",
+                  0.570653518040975
+                ],
+                [
+                  "2026-11-29T04:46:00-06:00",
+                  0.6266954839229584
+                ],
+                [
+                  "2026-11-29T04:47:00-06:00",
+                  0.7406230866909027
+                ],
+                [
+                  "2026-11-29T04:48:00-06:00",
+                  1.0814655621846516
+                ],
+                [
+                  "2026-11-29T04:49:00-06:00",
+                  0.682455837726593
+                ],
+                [
+                  "2026-11-29T04:50:00-06:00",
+                  0.5522496402263641
+                ],
+                [
+                  "2026-11-29T04:51:00-06:00",
+                  0.6099098722139994
+                ],
+                [
+                  "2026-11-29T04:52:00-06:00",
+                  0.5512877802054087
+                ],
+                [
+                  "2026-11-29T04:53:00-06:00",
+                  0.924607495466868
+                ],
+                [
+                  "2026-11-29T04:54:00-06:00",
+                  0.7918597261110941
+                ],
+                [
+                  "2026-11-29T04:55:00-06:00",
+                  0.6400270462036133
+                ],
+                [
+                  "2026-11-29T04:56:00-06:00",
+                  0.5972676277160645
+                ],
+                [
+                  "2026-11-29T04:57:00-06:00",
+                  0.8755836486816406
+                ],
+                [
+                  "2026-11-29T04:58:00-06:00",
+                  1.1027040282885234
+                ],
+                [
+                  "2026-11-29T04:59:00-06:00",
+                  0.6168339451154073
+                ]
+              ],
+              "statusCode": "Complete"
+            }
+          ]
+        }
+      },
+      "apicpumaxx": {
+        "api": {
+          "max": 2.2345731258392334,
+          "series": [
+            {
+              "count": 16,
+              "label": "services CPUUtilization Maximum",
+              "max": 2.2345731258392334,
+              "points": [
+                [
+                  "2026-11-29T04:44:00-06:00",
+                  0.8083012104034424
+                ],
+                [
+                  "2026-11-29T04:45:00-06:00",
+                  0.8275044560432434
+                ],
+                [
+                  "2026-11-29T04:46:00-06:00",
+                  0.8996118903160094
+                ],
+                [
+                  "2026-11-29T04:47:00-06:00",
+                  1.0617575645446777
+                ],
+                [
+                  "2026-11-29T04:48:00-06:00",
+                  1.8864667415618894
+                ],
+                [
+                  "2026-11-29T04:49:00-06:00",
+                  1.1385828256607056
+                ],
+                [
+                  "2026-11-29T04:50:00-06:00",
+                  0.7697896957397461
+                ],
+                [
+                  "2026-11-29T04:51:00-06:00",
+                  0.8550542593002318
+                ],
+                [
+                  "2026-11-29T04:52:00-06:00",
+                  0.6877456307411194
+                ],
+                [
+                  "2026-11-29T04:53:00-06:00",
+                  1.3627194166183472
+                ],
+                [
+                  "2026-11-29T04:54:00-06:00",
+                  1.016884207725525
+                ],
+                [
+                  "2026-11-29T04:55:00-06:00",
+                  0.7666985988616943
+                ],
+                [
+                  "2026-11-29T04:56:00-06:00",
+                  0.6412480473518372
+                ],
+                [
+                  "2026-11-29T04:57:00-06:00",
+                  1.4392279386520386
+                ],
+                [
+                  "2026-11-29T04:58:00-06:00",
+                  2.2345731258392334
+                ],
+                [
+                  "2026-11-29T04:59:00-06:00",
+                  0.7731761932373047
+                ]
+              ],
+              "statusCode": "Complete"
+            }
+          ]
+        }
+      },
+      "apimemavgx": {
+        "api": {
+          "max": 19.82421875,
+          "series": [
+            {
+              "count": 16,
+              "label": "services MemoryUtilization Average",
+              "max": 19.82421875,
+              "points": [
+                [
+                  "2026-11-29T04:44:00-06:00",
+                  19.7265625
+                ],
+                [
+                  "2026-11-29T04:45:00-06:00",
+                  19.7265625
+                ],
+                [
+                  "2026-11-29T04:46:00-06:00",
+                  19.7265625
+                ],
+                [
+                  "2026-11-29T04:47:00-06:00",
+                  19.7265625
+                ],
+                [
+                  "2026-11-29T04:48:00-06:00",
+                  19.7265625
+                ],
+                [
+                  "2026-11-29T04:49:00-06:00",
+                  19.7265625
+                ],
+                [
+                  "2026-11-29T04:50:00-06:00",
+                  19.7265625
+                ],
+                [
+                  "2026-11-29T04:51:00-06:00",
+                  19.7265625
+                ],
+                [
+                  "2026-11-29T04:52:00-06:00",
+                  19.7265625
+                ],
+                [
+                  "2026-11-29T04:53:00-06:00",
+                  19.791666666666668
+                ],
+                [
+                  "2026-11-29T04:54:00-06:00",
+                  19.82421875
+                ],
+                [
+                  "2026-11-29T04:55:00-06:00",
+                  19.82421875
+                ],
+                [
+                  "2026-11-29T04:56:00-06:00",
+                  19.82421875
+                ],
+                [
+                  "2026-11-29T04:57:00-06:00",
+                  19.82421875
+                ],
+                [
+                  "2026-11-29T04:58:00-06:00",
+                  19.82421875
+                ],
+                [
+                  "2026-11-29T04:59:00-06:00",
+                  19.82421875
+                ]
+              ],
+              "statusCode": "Complete"
+            }
+          ]
+        }
+      },
+      "apitasksx": {
+        "api": {
+          "max": 1.0,
+          "series": [
+            {
+              "count": 18,
+              "label": "services LiveTaskCount Maximum",
+              "max": 1.0,
+              "points": [
+                [
+                  "2026-11-29T04:44:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:45:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:46:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:47:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:48:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:49:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:50:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:51:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:52:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:53:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:54:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:55:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:56:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:57:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:58:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:59:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T05:00:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T05:01:00-06:00",
+                  1.0
+                ]
+              ],
+              "statusCode": "Complete"
+            }
+          ]
+        }
+      },
+      "graphcpuavgx": {
+        "graph": {
+          "max": 18.212483088175457,
+          "series": [
+            {
+              "count": 16,
+              "label": "graph CPUUtilization Average",
+              "max": 18.212483088175457,
+              "points": [
+                [
+                  "2026-11-29T04:44:00-06:00",
+                  0.7230436007181803
+                ],
+                [
+                  "2026-11-29T04:45:00-06:00",
+                  0.6422221859296163
+                ],
+                [
+                  "2026-11-29T04:46:00-06:00",
+                  0.6106117367744446
+                ],
+                [
+                  "2026-11-29T04:47:00-06:00",
+                  0.7096469203631083
+                ],
+                [
+                  "2026-11-29T04:48:00-06:00",
+                  1.2842620611190796
+                ],
+                [
+                  "2026-11-29T04:49:00-06:00",
+                  0.6465440591176351
+                ],
+                [
+                  "2026-11-29T04:50:00-06:00",
+                  1.0952991644541423
+                ],
+                [
+                  "2026-11-29T04:51:00-06:00",
+                  0.8770799040794373
+                ],
+                [
+                  "2026-11-29T04:52:00-06:00",
+                  0.8708897431691488
+                ],
+                [
+                  "2026-11-29T04:53:00-06:00",
+                  16.473600387573242
+                ],
+                [
+                  "2026-11-29T04:54:00-06:00",
+                  9.60076109568278
+                ],
+                [
+                  "2026-11-29T04:55:00-06:00",
+                  9.325097242991129
+                ],
+                [
+                  "2026-11-29T04:56:00-06:00",
+                  9.30148728688558
+                ],
+                [
+                  "2026-11-29T04:57:00-06:00",
+                  18.212483088175457
+                ],
+                [
+                  "2026-11-29T04:58:00-06:00",
+                  9.296600500742594
+                ],
+                [
+                  "2026-11-29T04:59:00-06:00",
+                  8.827099164326986
+                ]
+              ],
+              "statusCode": "Complete"
+            }
+          ]
+        }
+      },
+      "graphcpumaxx": {
+        "graph": {
+          "max": 35.59286117553711,
+          "series": [
+            {
+              "count": 16,
+              "label": "graph CPUUtilization Maximum",
+              "max": 35.59286117553711,
+              "points": [
+                [
+                  "2026-11-29T04:44:00-06:00",
+                  1.078841209411621
+                ],
+                [
+                  "2026-11-29T04:45:00-06:00",
+                  0.9716366529464721
+                ],
+                [
+                  "2026-11-29T04:46:00-06:00",
+                  0.8690510988235473
+                ],
+                [
+                  "2026-11-29T04:47:00-06:00",
+                  0.8845227360725403
+                ],
+                [
+                  "2026-11-29T04:48:00-06:00",
+                  2.780740976333618
+                ],
+                [
+                  "2026-11-29T04:49:00-06:00",
+                  0.8046330213546752
+                ],
+                [
+                  "2026-11-29T04:50:00-06:00",
+                  1.5225942134857178
+                ],
+                [
+                  "2026-11-29T04:51:00-06:00",
+                  1.1148356199264526
+                ],
+                [
+                  "2026-11-29T04:52:00-06:00",
+                  1.0289931297302246
+                ],
+                [
+                  "2026-11-29T04:53:00-06:00",
+                  16.530683517456055
+                ],
+                [
+                  "2026-11-29T04:54:00-06:00",
+                  14.566402435302733
+                ],
+                [
+                  "2026-11-29T04:55:00-06:00",
+                  14.696971893310549
+                ],
+                [
+                  "2026-11-29T04:56:00-06:00",
+                  10.069452285766602
+                ],
+                [
+                  "2026-11-29T04:57:00-06:00",
+                  35.59286117553711
+                ],
+                [
+                  "2026-11-29T04:58:00-06:00",
+                  11.94626235961914
+                ],
+                [
+                  "2026-11-29T04:59:00-06:00",
+                  9.412790298461914
+                ]
+              ],
+              "statusCode": "Complete"
+            }
+          ]
+        }
+      },
+      "graphmemavgx": {
+        "graph": {
+          "max": 19.498697916666668,
+          "series": [
+            {
+              "count": 16,
+              "label": "graph MemoryUtilization Average",
+              "max": 19.498697916666668,
+              "points": [
+                [
+                  "2026-11-29T04:44:00-06:00",
+                  16.015625
+                ],
+                [
+                  "2026-11-29T04:45:00-06:00",
+                  16.015625
+                ],
+                [
+                  "2026-11-29T04:46:00-06:00",
+                  16.015625
+                ],
+                [
+                  "2026-11-29T04:47:00-06:00",
+                  16.015625
+                ],
+                [
+                  "2026-11-29T04:48:00-06:00",
+                  16.015625
+                ],
+                [
+                  "2026-11-29T04:49:00-06:00",
+                  16.080729166666668
+                ],
+                [
+                  "2026-11-29T04:50:00-06:00",
+                  16.145833333333332
+                ],
+                [
+                  "2026-11-29T04:51:00-06:00",
+                  16.276041666666668
+                ],
+                [
+                  "2026-11-29T04:52:00-06:00",
+                  16.373697916666668
+                ],
+                [
+                  "2026-11-29T04:53:00-06:00",
+                  17.529296875
+                ],
+                [
+                  "2026-11-29T04:54:00-06:00",
+                  18.912760416666668
+                ],
+                [
+                  "2026-11-29T04:55:00-06:00",
+                  19.059244791666668
+                ],
+                [
+                  "2026-11-29T04:56:00-06:00",
+                  19.140625
+                ],
+                [
+                  "2026-11-29T04:57:00-06:00",
+                  19.352213541666668
+                ],
+                [
+                  "2026-11-29T04:58:00-06:00",
+                  19.417317708333332
+                ],
+                [
+                  "2026-11-29T04:59:00-06:00",
+                  19.498697916666668
+                ]
+              ],
+              "statusCode": "Complete"
+            }
+          ]
+        }
+      },
+      "graphtasksx": {
+        "graph": {
+          "max": 1.0,
+          "series": [
+            {
+              "count": 18,
+              "label": "graph LiveTaskCount Maximum",
+              "max": 1.0,
+              "points": [
+                [
+                  "2026-11-29T04:44:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:45:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:46:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:47:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:48:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:49:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:50:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:51:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:52:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:53:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:54:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:55:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:56:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:57:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:58:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T04:59:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T05:00:00-06:00",
+                  1.0
+                ],
+                [
+                  "2026-11-29T05:01:00-06:00",
+                  1.0
+                ]
+              ],
+              "statusCode": "Complete"
+            }
+          ]
+        }
+      },
+      "npcpux": {
+        "all": {
+          "max": 14.064662431427477,
+          "series": [
+            {
+              "count": 16,
+              "label": "AWS/Neptune scholarchain-course-graph CPUUtilization",
+              "max": 14.064662431427477,
+              "points": [
+                [
+                  "2026-11-29T04:44:00-06:00",
+                  12.592802210606918
+                ],
+                [
+                  "2026-11-29T04:45:00-06:00",
+                  14.064662431427477
+                ],
+                [
+                  "2026-11-29T04:46:00-06:00",
+                  12.827560930914423
+                ],
+                [
+                  "2026-11-29T04:47:00-06:00",
+                  12.421842434347644
+                ],
+                [
+                  "2026-11-29T04:48:00-06:00",
+                  12.301713065670297
+                ],
+                [
+                  "2026-11-29T04:49:00-06:00",
+                  12.625
+                ],
+                [
+                  "2026-11-29T04:50:00-06:00",
+                  13.433333333333332
+                ],
+                [
+                  "2026-11-29T04:51:00-06:00",
+                  12.576365422069816
+                ],
+                [
+                  "2026-11-29T04:52:00-06:00",
+                  12.907370634271697
+                ],
+                [
+                  "2026-11-29T04:53:00-06:00",
+                  12.508333333333333
+                ],
+                [
+                  "2026-11-29T04:54:00-06:00",
+                  12.583333333333332
+                ],
+                [
+                  "2026-11-29T04:55:00-06:00",
+                  13.408333333333333
+                ],
+                [
+                  "2026-11-29T04:56:00-06:00",
+                  12.758333333333333
+                ],
+                [
+                  "2026-11-29T04:57:00-06:00",
+                  12.608333333333333
+                ],
+                [
+                  "2026-11-29T04:58:00-06:00",
+                  12.2
+                ],
+                [
+                  "2026-11-29T04:59:00-06:00",
+                  12.373022481265613
+                ]
+              ],
+              "statusCode": "Complete"
+            }
+          ]
+        }
+      }
+    },
+    "modelCallCosts": {
+      "basis": "list-price estimate (model-price-table/2) from the call log; not a bill",
+      "estimatedCostUsd": 0.0,
+      "isLowerBound": false,
+      "missingRecords": false,
+      "outcomes": {},
+      "priceTableVersions": [],
+      "records": 0,
+      "recordsWithoutCost": 0,
+      "rule": "experiment-model-call-cost/2",
+      "scope": "every model_call line of the API log group in the collection window (other callers included)",
+      "summaryVersion": "experiment-summaries/1",
+      "workflows": 0
+    },
+    "readsSkippedForWallClock": [],
+    "window": {
+      "end": "2026-11-29T11:06:34Z",
+      "start": "2026-11-29T10:44:55Z"
+    }
+  },
+  "collectionWindow": {
+    "end": "2026-11-29T11:06:34Z",
+    "start": "2026-11-29T10:44:55Z"
+  },
+  "costGateRefusals": 0,
+  "idPools": {
+    "evidenceIds": 0,
+    "nodeIds": 12,
+    "queryIds": 0
+  },
+  "knownFactors": [
+    "ALBRequestCountPerTarget (the API scaling metric) counts every API request of the run: reads, replays, the real POSTs and their job polls, evidence and explain reads",
+    "the graph service scales on ECSServiceAverageCPUUtilization 60 %; on the small Phase 7 sample graph its task may stay below 60 % CPU, so a graph scale-out is not guaranteed",
+    "CloudFront caching is disabled for the API (Managed-CachingDisabled, modules/runtime/main.tf:862), so every request reaches the ALB",
+    "one client host: every request is one curl process; latencies include CloudFront and the VPC origin"
+  ],
+  "lateRequests": 0,
+  "loadEndedAt": "2026-11-29T11:01:34.246Z",
+  "modelBudgetUsd": 0.6,
+  "modelCostBasis": "explain counters only for queries whose model calls all succeeded in one attempt, else the worst case (experiment-query/2), plus the worst case for an unconfirmed replay (experiment-replay-guard/1) and for a query still in flight when the summary was written (modelCostUsdInFlightAtSummary); a counter estimate, not billed tokens",
+  "modelCostUsdEstimate": 0.0,
+  "modelCostUsdFromCallLog": 0.0,
+  "modelCostUsdInFlightAtSummary": 0.0,
+  "phases": {
+    "baseline": {
+      "api": {
+        "fraction429": 0.0,
+        "fraction5xxOrNoAnswer": 0.0,
+        "kinds": {
+          "query": 1
+        },
+        "latencyMs": {
+          "count": 1,
+          "max": 287,
+          "mean": 287.0,
+          "p50": 287,
+          "p95": 287,
+          "p99": 287
+        },
+        "ratePerMinute": 0.3333290222002028,
+        "requests": 1,
+        "statusCounts": {
+          "401": 1
+        }
+      },
+      "endReason": "planned duration",
+      "endedAt": "2026-11-29T10:52:57.417Z",
+      "graph": {
+        "fraction429": 0.0,
+        "fraction5xxOrNoAnswer": 0.0,
+        "kinds": {
+          "/v1/graph/nodes/{nodeId}": 9,
+          "/v1/graph/nodes/{nodeId}/neighbors": 9
+        },
+        "latencyMs": {
+          "count": 18,
+          "max": 293,
+          "mean": 154.38888888888889,
+          "p50": 135,
+          "p95": 293,
+          "p99": 293
+        },
+        "ratePerMinute": 5.99992239960365,
+        "requests": 18,
+        "statusCounts": {
+          "401": 18
+        }
+      },
+      "seconds": 180.002328042,
+      "startedAt": "2026-11-29T10:49:57.414Z"
+    },
+    "burst": {
+      "api": {
+        "fraction429": 0.0,
+        "fraction5xxOrNoAnswer": 0.0,
+        "kinds": {
+          "query": 10
+        },
+        "latencyMs": {
+          "count": 10,
+          "max": 129,
+          "mean": 98.6,
+          "p50": 94,
+          "p95": 129,
+          "p99": 129
+        },
+        "ratePerMinute": "not recorded",
+        "requests": 10,
+        "statusCounts": {
+          "401": 10
+        }
+      },
+      "endReason": "not recorded",
+      "endedAt": "not recorded",
+      "graph": {
+        "fraction429": 0.0,
+        "fraction5xxOrNoAnswer": 0.00033360021350413666,
+        "kinds": {
+          "/v1/graph/nodes/{nodeId}": 7498,
+          "/v1/graph/nodes/{nodeId}/neighbors": 7490
+        },
+        "latencyMs": {
+          "count": 14988,
+          "max": 986,
+          "mean": 115.08153189218041,
+          "p50": 119,
+          "p95": 147,
+          "p99": 191
+        },
+        "ratePerMinute": "not recorded",
+        "requests": 14988,
+        "statusCounts": {
+          "0": 5,
+          "401": 14983
+        }
+      },
+      "seconds": "not recorded",
+      "startedAt": "2026-11-29T10:52:57.418Z"
+    },
+    "low": {
+      "api": {
+        "fraction429": "not recorded",
+        "fraction5xxOrNoAnswer": "not recorded",
+        "kinds": {},
+        "latencyMs": {
+          "count": 0,
+          "max": "not recorded",
+          "mean": "not recorded",
+          "p50": "not recorded",
+          "p95": "not recorded",
+          "p99": "not recorded"
+        },
+        "ratePerMinute": "not recorded",
+        "requests": 0,
+        "statusCounts": {}
+      },
+      "endReason": "not recorded",
+      "endedAt": "not recorded",
+      "graph": {
+        "fraction429": "not recorded",
+        "fraction5xxOrNoAnswer": "not recorded",
+        "kinds": {},
+        "latencyMs": {
+          "count": 0,
+          "max": "not recorded",
+          "mean": "not recorded",
+          "p50": "not recorded",
+          "p95": "not recorded",
+          "p99": "not recorded"
+        },
+        "ratePerMinute": "not recorded",
+        "requests": 0,
+        "statusCounts": {}
+      },
+      "seconds": "not recorded",
+      "startedAt": "not recorded"
+    }
+  },
+  "queriesAnswered": 0,
+  "queriesPlanned": 12,
+  "queriesSent": 11,
+  "queriesSettledAtWorstCase": 0,
+  "queryStop": "planned queries sent, or the burst ended",
+  "replayRule": "experiment-replay-guard/1",
+  "replays": {
+    "chargedUsd": 0.0,
+    "confirmed": 0,
+    "events": [],
+    "possibleWorkflowsFromReplays": 0,
+    "queryIdMismatch": 0,
+    "replaysStopped": false,
+    "sent": 0,
+    "unconfirmed": 0
+  },
+  "scalingRule": "experiment-scaling-events/3",
+  "schema": "experiment-g-summary-v1",
+  "services": {
+    "api": {
+      "baseline": {
+        "at": "2026-11-29T10:49:58.138Z",
+        "desired": 1
+      },
+      "final": {
+        "desired": 1,
+        "pending": 0,
+        "running": 1,
+        "service": "services"
+      },
+      "sampleTransitions": [
+        {
+          "at": "2026-11-29T10:49:58.138Z",
+          "desired": 1,
+          "note": "baseline start",
+          "running": 1
+        }
+      ],
+      "scaling": {
+        "events": [],
+        "excludedOutsideWindow": 3,
+        "kindNotRecorded": 0,
+        "preBaselineExcluded": 0,
+        "rule": "experiment-scaling-events/3",
+        "scaleIn": 0,
+        "scaleOut": 0
+      }
+    },
+    "graph": {
+      "baseline": {
+        "at": "2026-11-29T10:49:58.138Z",
+        "desired": 1
+      },
+      "final": {
+        "desired": 1,
+        "pending": 0,
+        "running": 1,
+        "service": "graph"
+      },
+      "sampleTransitions": [
+        {
+          "at": "2026-11-29T10:49:58.138Z",
+          "desired": 1,
+          "note": "baseline start",
+          "running": 1
+        }
+      ],
+      "scaling": {
+        "events": [],
+        "excludedOutsideWindow": 0,
+        "kindNotRecorded": 0,
+        "preBaselineExcluded": 0,
+        "rule": "experiment-scaling-events/3",
+        "scaleIn": 0,
+        "scaleOut": 0
+      }
+    }
+  },
+  "skippedNoIds": {
+    "baseline": 18,
+    "burst": 2062
+  },
+  "startedAt": "2026-11-29T10:49:55.601Z",
+  "stopRule": "experiment-elasticity-stop/1",
+  "stopRuleEvents": [],
+  "version": "experiment-elasticity-load/1"
+}

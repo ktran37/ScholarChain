@@ -1,0 +1,10 @@
+{"at": "2026-11-29T11:25:47.493Z", "event": "start", "phase": "baseline", "plannedSeconds": 180.0}
+{"at": "2026-11-29T11:28:47.497Z", "event": "end", "phase": "baseline", "reason": "planned duration", "seconds": 180.004}
+{"at": "2026-11-29T11:28:47.498Z", "event": "start", "phase": "burst", "plannedSeconds": 600.0}
+{"at": "2026-11-29T11:28:48.026Z", "clients": 2, "event": "graph step", "phase": "burst", "plannedSeconds": 180.0}
+{"at": "2026-11-29T11:31:47.551Z", "clients": 4, "event": "graph step", "phase": "burst", "plannedSeconds": 180.0}
+{"at": "2026-11-29T11:34:47.662Z", "clients": 8, "event": "graph step", "phase": "burst", "plannedSeconds": 240.0}
+{"at": "2026-11-29T11:38:47.660Z", "event": "end", "phase": "burst", "reason": "planned duration", "seconds": 600.16}
+{"at": "2026-11-29T11:38:47.660Z", "event": "start", "phase": "low", "plannedSeconds": 1200.0}
+{"at": "2026-11-29T11:58:47.664Z", "event": "end", "phase": "low", "reason": "planned duration", "seconds": 1200.001}
+{"at": "2026-11-29T11:58:47.665Z", "event": "start", "phase": "collection", "plannedSeconds": 300.0}

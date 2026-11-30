@@ -1,4 +1,4 @@
-# Phase 15 experiments: results, costs, failures and limitations
+# Experiments: results, costs, failures and limitations (Phases 15 and 17)
 
 Phase 15 ran the data pipeline and the elasticity experiments A to F of the README Phase 15 work order on the
 live course stack in us-east-1, from 2026-11-21 to 2026-11-23 (UTC). This page summarises the recorded
@@ -7,16 +7,21 @@ collection [cpucol] (section 1.4). Every number cites a committed source: the or
 derived set [idx], a redacted raw copy under [xcopies], an experiment manifest, an approval record or a review.
 A value that no source records is written "not recorded".
 
-Written by `documentation-engineer` under work order P15-WO-56 [wo56], updated for the EMR pending-work
-outputs under P15-WO-58 [wo58] and for the EMR CPU outputs under P15-WO-60 [wo60]. All times are UTC. Account numbers are
-masked in every cited copy; none appears here.
+Phase 17 added one more experiment on a redeploy of the course stack, 2026-11-29: G, the elasticity of the API
+and graph services (section 2.8). Its sources are the Phase 17 run log [p17rs], its manifest [gman] and the
+redacted raw copy [graw]. The Phase 15 results below are unchanged.
 
-Contents: 1 Scope and method; 2 Results A to F; 3 Elasticity; 4 Costs; 5 Failures and attempts;
+Written by `documentation-engineer` under work order P15-WO-56 [wo56], updated for the EMR pending-work
+outputs under P15-WO-58 [wo58], for the EMR CPU outputs under P15-WO-60 [wo60] and for Experiment G and the
+Phase 17 redeploy under P17-RD-WO-06 [wo17rd]. All times are UTC. Account numbers are masked in every cited copy;
+none appears here.
+
+Contents: 1 Scope and method; 2 Results A to G; 3 Elasticity; 4 Costs; 5 Failures and attempts;
 6 Limitations; 7 Cleanup; 8 Sources.
 
 ## 1. Scope and method
 
-### 1.1 The six experiments
+### 1.1 The experiments
 
 | Experiment | What it measures (README Phase 15) | Final run(s) reported here |
 |---|---|---|
@@ -26,9 +31,12 @@ Contents: 1 Scope and method; 2 Results A to F; 3 Elasticity; 4 Costs; 5 Failure
 | D, query load | latency, throughput, errors and resources at 1, 3, 5 and 10 clients | D-r1 |
 | E, retrieval modes | graph-only, vectors-only and fused retrieval | E-r2 |
 | F, failure and recovery | retry, dead-letter, idempotency, recovery after a poison message | F |
+| G, API and graph service elasticity (Phase 17; not a README Phase 15 item) | scale-out and scale-in of the two long-running query services under a load that needs few model calls | G-r1 (`p17-g-elasticity-r1`); attempt 1 FAILED (section 5) |
 
-The derived set holds exactly these runs, plus B1 attempt 7 (whose chain stopped at B2), as listed in the committed
-run list [fr] ("runSelection"). Every other attempt is kept under `target/` and listed in section 5.
+The derived set holds exactly the A to F runs, plus B1 attempt 7 (whose chain stopped at B2), as listed in the committed
+run list [fr] ("runSelection"). Every other attempt is kept under `target/` and listed in section 5. G is not in
+that set or its run list: its tables and plots are in their own folder [gder] (P17-RD-WO-05), and its raw copy is
+[graw].
 
 ### 1.2 Data and environment
 
@@ -446,13 +454,98 @@ Run `p15-f-failure-recovery`, exit 0, 2026-11-21 23:26:16 to 23:56:51 ([rs] line
 
 ![F queue, dead-letter queue and workers](agent-runs/phase-15/verification/derived/runs/p15-f-failure-recovery_raw-run-01/timeline.svg)
 
+### 2.8 Experiment G: API and graph service elasticity (Phase 17)
+
+Run `p17-g-elasticity-r1`, 2026-11-29 11:25:45 to 12:03:52, 2,287 s ([p17rs], 11:25:45Z entry; [grec]
+`startedAt`, `endedAt`). Status SUCCEEDED, exit 0, timedOut false, 12 of 12 queries ([grec]). It is the retry of
+attempt 1, which failed on a stale API token (section 5). Approval record [gr7b]; manifest [gman], sha256
+`583a8458…0682`; run at commit `53ba2e4` ([grec] `commitSha`).
+
+**Why.** In Phase 15's D the API never scaled out: its 10-client level lasted about 4 minutes at about 174
+requests per minute (section 2.5). G was designed to hold the API above its scaling target for 10 minutes without
+paying for a model call on most requests ([rplan] section 5, step 14, decision D3; [gman] `resourceLimits.base`).
+
+**Stack and data.** The course stack redeployed at `da9fe95` with three long-running ECS services, `services`
+(API), `graph` and `embedding-worker`, 1, 1 and 0 tasks before the run ([gdesc]). Data: the committed Phase 7
+sample run `run-9e35908d…` (real DBLP records with OpenAlex and Crossref samples and three synthetic ORCID
+records), loaded by the loader task (attempt 2 SUCCEEDED; [p17rs]; [gload2]). No EMR run took place in the window,
+and the Phase 15 10k and 50k graphs were not reloaded.
+
+**Method** ([gman] `resourceLimits`, `command`):
+
+| Item | Value |
+|---|---|
+| Phases | baseline 180 s; burst 600 s; low 1,200 s; collection wait 300 s plus a 300 s reserve for the read-only collection (2,580 s, wall-clock bound 2,700 s) |
+| API load (`services`) | evidence reads, explain reads and Idempotency-Key replays of answers already stored, in rotation; 6 per minute (baseline), 240 per minute over 4 threads (burst), 10 per minute (low); plus 12 real queries, 1 in the baseline and 11 in the burst |
+| Graph load (`graph`) | `GET /v1/graph/nodes/{id}` and `/neighbors`, alternating, over the loaded researcher IDs; 2, 4, then 8 clients for 180 + 180 + 240 s, at most 40 requests per second; baseline 6 per minute; low at most 1 per second |
+| Scaling rules | API: target tracking on ALB requests per target, 60 per task per minute, 1 to 3 tasks. Graph: target tracking on ECS average CPU, 60 %, 1 to 2 tasks ([rplan] section 1, `course.tfvars` row) |
+| Bounds | maxTotalQueries 12, maxClients 13, costBoundUsd 0.75, model budget $0.60 at a $0.11 worst-case reservation per query; stop rules for 5xx above 5 %, 429 above 20 % or p95 above 5 s for 120 s |
+
+**Results per phase**, client side through CloudFront ([gsum] `phases`; rates rounded to one decimal):
+
+| Phase | Service | Requests | Per minute | p50 / p95 / p99 (ms) | Status codes |
+|---|---|---|---|---|---|
+| baseline | API | 19 | 6.3 | 207 / 13,070 / 13,070 | 200: 19 |
+| baseline | graph | 18 | 6.0 | 336 / 642 / 642 | 200: 18 |
+| burst | API | 2,468 | 246.7 | 113 / 248 / 703 | 200: 2,459; 202: 9 |
+| burst | graph | 12,823 | 1,282.0 | 185 / 403 / 561 | 200: 12,823 |
+| low | API | 200 | 10.0 | 176 / 264 / 421 | 200: 200 |
+| low | graph | 1,200 | 60.0 | 146 / 203 / 311 | 200: 1,200 |
+
+The baseline API row has 19 requests, one of them the run's first real query, so its p95 and p99 are its maximum.
+Graph burst steps ([gsum] `burstGraphSteps`): 2 clients 1,953 requests, p50 / p95 165 / 315 ms; 4 clients 3,509,
+173 / 367 ms; 8 clients 7,361, 196 / 443 ms; all 200. 5xx and 429 fractions were 0 in every phase, stop-rule
+events 0, and the authentication fail-fast was not triggered (first statuses 200, 200, 200) ([gsum]
+`stopRuleEvents`, `authFailFast`). In all, 16,728 requests ([gcount] `requestsSent`).
+
+**Scaling** ([gsum] `services`; scaling activities in [graw] `aws/`):
+
+| Service | Event | Activity start | Status |
+|---|---|---|---|
+| API (`services`) | scale-out 1 to 3 | 11:34:38.798 | Successful; the 60 s samples show desired 3 at 11:34:52 and running 3 at 11:35:52 |
+| API | scale-in 3 to 2 | 11:56:26.071 | Successful |
+| API | scale-in 2 to 1 | 11:59:26.098 | Successful; final desired 1, running 1 |
+| graph | none | | desired 1 throughout; final 1 of 1 |
+
+The API scale-out came about 6 minutes after the burst began at 11:28:47 ([gsum] `phases.burst.startedAt`). The
+first scale-in (3 to 2, 11:56:26.071) came in the low phase. The second (2 to 1, 11:59:26.098) came about 39 s into
+the collection wait, after the low phase ended at 11:58:47.664
+([phases.csv](agent-runs/phase-17/verification/derived/p17-g-elasticity-r1/phases.csv), low rows;
+[tasks.csv](agent-runs/phase-17/verification/derived/p17-g-elasticity-r1/tasks.csv) labels that time collection).
+
+**CloudWatch maxima in the window** ([gsum] `collected.metrics`, one-minute points): API RequestCountPerTarget 252
+per minute against the target of 60; API CPU average 41.1 % (the Maximum statistic 99.5 %); **graph CPU average
+48.0 % against its 60 % target** (Maximum statistic 66.2 %); graph target group 1,920 requests per minute; API
+TargetResponseTime p95 12.4 s, which includes the real query POSTs; Neptune CPU 83.3 %; LiveTaskCount API 3, graph 1.
+
+**Model cost:** $0.04309 from the explain counters and $0.043094 from the call log, 0 queries settled at the worst
+case; replays 852 sent and 852 confirmed, 0 possible workflows from replays ([gsum] `modelCostUsdEstimate`,
+`modelCostUsdFromCallLog`, `replays`). Neither is a bill.
+
+**What G shows and does not show.** On AWS, the API service scaled out 1 to 3 and back in to 1 under target
+tracking: the first API scaling evidence of the project. The graph service did **not** scale: its average CPU
+stayed below the 60 % target on the small sample graph, which the manifest stated as possible ([gsum]
+`knownFactors`). So the graph service has no scale-out evidence. Recorded factors ([gsum] `knownFactors`): the API
+metric counts every request (reads, replays, POSTs and job polls); CloudFront caching is off for the API, so every
+request reaches the ALB; there is one client host, and latencies include CloudFront and the VPC origin. G is one run.
+
+**Plots and tables** ([gder], made by `experiment-engineer` under P17-RD-WO-05):
+[tasks.csv](agent-runs/phase-17/verification/derived/p17-g-elasticity-r1/tasks.csv),
+[per-minute.csv](agent-runs/phase-17/verification/derived/p17-g-elasticity-r1/per-minute.csv),
+[phases.csv](agent-runs/phase-17/verification/derived/p17-g-elasticity-r1/phases.csv),
+[cpu.csv](agent-runs/phase-17/verification/derived/p17-g-elasticity-r1/cpu.csv).
+
+![G desired and running tasks of the API and graph services](agent-runs/phase-17/verification/derived/p17-g-elasticity-r1/tasks.svg)
+![G latency per phase](agent-runs/phase-17/verification/derived/p17-g-elasticity-r1/latency.svg)
+![G CPU of the API and graph services](agent-runs/phase-17/verification/derived/p17-g-elasticity-r1/cpu.svg)
+
 ## 3. Elasticity: the README scaling table against what was built and shown
 
 | README component | Rule built | Evidence shown |
 |---|---|---|
 | EMR | A: fixed, 2 on-demand m6g.xlarge nodes (baseline). B: EMR managed scaling, primary 1 plus core 1 to 2 (InstanceFleetUnits min 1, max 2) ([rs] line 235) | Capacity over time, section 2.2: B1 attempt 7, B1 attempt 8 and B3 each scaled out 2 to 3; B1 attempts 7 and 8 also scaled in to 2 before the end. Durations in [ca] and [cb] `windows`. Pending work (YARN `ContainerPending`, `AppsPending`; CloudWatch Maximum per 60 s period, `experiments/pipeline/collect_pipeline.py` lines 111-114) is derived per EMR run (P15-WO-57; section 6, item 16): A1-r5 [csv](agent-runs/phase-15/verification/derived/runs/p15-a1-hadoop-10k-r5_raw-run-01/emr-metrics.csv), [svg](agent-runs/phase-15/verification/derived/runs/p15-a1-hadoop-10k-r5_raw-run-01/emr-metrics.svg); A3-r5 [csv](agent-runs/phase-15/verification/derived/runs/p15-a3-spark-10k-r5_raw-run-01/emr-metrics.csv), [svg](agent-runs/phase-15/verification/derived/runs/p15-a3-spark-10k-r5_raw-run-01/emr-metrics.svg); B1 raw-run-03 [csv](agent-runs/phase-15/verification/derived/runs/p15-b1-hadoop-50k_raw-run-03/emr-metrics.csv), [svg](agent-runs/phase-15/verification/derived/runs/p15-b1-hadoop-50k_raw-run-03/emr-metrics.svg); B1 raw-run-04 [csv](agent-runs/phase-15/verification/derived/runs/p15-b1-hadoop-50k_raw-run-04/emr-metrics.csv), [svg](agent-runs/phase-15/verification/derived/runs/p15-b1-hadoop-50k_raw-run-04/emr-metrics.svg); B3 [csv](agent-runs/phase-15/verification/derived/runs/p15-b3-spark-50k_raw-run-01/emr-metrics.csv), [svg](agent-runs/phase-15/verification/derived/runs/p15-b3-spark-50k_raw-run-01/emr-metrics.svg). EMR CPU is now derived per instance, with its role MASTER or CORE from the raw `list-instance-fleets.json` and `list-instances.json` (P15-WO-59 [wo59]; section 6, item 18): EC2 `CPUUtilization` Average and Maximum from basic monitoring, so 5-minute points although Period 60 was requested, each timestamp marking the start of its period; collected after the run, read-only, on 2026-11-23 (`collectedAtUtc` 2026-11-23T20:27:28Z [cpujson]): A1-r5 [csv](agent-runs/phase-15/verification/derived/runs/p15-a1-hadoop-10k-r5_raw-run-01/emr-cpu.csv), [svg](agent-runs/phase-15/verification/derived/runs/p15-a1-hadoop-10k-r5_raw-run-01/emr-cpu.svg); A3-r5 [csv](agent-runs/phase-15/verification/derived/runs/p15-a3-spark-10k-r5_raw-run-01/emr-cpu.csv), [svg](agent-runs/phase-15/verification/derived/runs/p15-a3-spark-10k-r5_raw-run-01/emr-cpu.svg); B1 raw-run-03 [csv](agent-runs/phase-15/verification/derived/runs/p15-b1-hadoop-50k_raw-run-03/emr-cpu.csv), [svg](agent-runs/phase-15/verification/derived/runs/p15-b1-hadoop-50k_raw-run-03/emr-cpu.svg); B1 raw-run-04 [csv](agent-runs/phase-15/verification/derived/runs/p15-b1-hadoop-50k_raw-run-04/emr-cpu.csv), [svg](agent-runs/phase-15/verification/derived/runs/p15-b1-hadoop-50k_raw-run-04/emr-cpu.svg); B3 [csv](agent-runs/phase-15/verification/derived/runs/p15-b3-spark-50k_raw-run-01/emr-cpu.csv), [svg](agent-runs/phase-15/verification/derived/runs/p15-b3-spark-50k_raw-run-01/emr-cpu.svg) |
 | Embedding workers | ECS step scaling on SQS `ApproximateNumberOfMessagesVisible`: start alarm (0 to 1), backlog alarm (to `max_workers`), queue-empty alarm (to 0); `max_workers` 1 (`infra/terraform/modules/embedding-worker/main.tf`; `envs/course/variables.tf`) | Queue depth, desired and running tasks, drain time: section 2.4 (C-r2, C-r3) and 2.7 (F). Peak 1 worker |
-| Graph retriever, vector retriever, rank and synthesis services | As run: **one** ECS service `services` (graph retrieval, vector retrieval and synthesis in-process), 1 to 3 tasks, target tracking on ALB request count per target (target 60), scale-out cooldown 60 s, scale-in 120 s ([mD] `apiScaling`; `envs/course/course.tfvars` `api_min_tasks`, `api_max_tasks`, `api_requests_per_target`); alarm `api-latency-p95` on ALB TargetResponseTime p95 (`infra/terraform/modules/observability/main.tf`). Since late fix P10-LATE-01 (2026-11-28; Terraform only, not deployed): graph retrieval in its own ECS service `graph` (section 6, item 8) | Section 2.5: task count 1 throughout D (**never scaled out**), CPU, memory, p95 and LLM latency per level, vector and Neptune latency, 0 errors. No separate retriever services exist |
+| Graph retriever, vector retriever, rank and synthesis services | As run: **one** ECS service `services` (graph retrieval, vector retrieval and synthesis in-process), 1 to 3 tasks, target tracking on ALB request count per target (target 60), scale-out cooldown 60 s, scale-in 120 s ([mD] `apiScaling`; `envs/course/course.tfvars` `api_min_tasks`, `api_max_tasks`, `api_requests_per_target`); alarm `api-latency-p95` on ALB TargetResponseTime p95 (`infra/terraform/modules/observability/main.tf`). Since late fix P10-LATE-01 (2026-11-28), deployed in the Phase 17 redeploy: graph retrieval in its own ECS service `graph`, target tracking on ECS average CPU at 60 %, 1 to 2 tasks (section 6, item 8) | Section 2.5: task count 1 throughout D (**never scaled out**), CPU, memory, p95 and LLM latency per level, vector and Neptune latency, 0 errors. Section 2.8 (G, Phase 17): **the API scaled out 1 to 3 and back in to 1**; **the graph service did not scale** (CPU average max 48.0 % against 60 %). Vector retrieval, ranking and synthesis have no separate services |
 | DynamoDB | On-demand (`billing_mode = "PAY_PER_REQUEST"`, `infra/terraform/modules/dynamodb/main.tf`) | D: 0 write throttles, consumed write capacity per minute (section 2.5). B4 wrote 975,287 items ([rs] line 285) |
 | Step Functions and SQS | Step Functions Retry on task states (`modules/batch-runner/main.tf`, `modules/workflow/main.tf`); SQS dead-letter queue, maxReceiveCount 3 | Execution states of every stage in [rs] (for example A2 "TaskFailed: exit code 4", B4 "TaskFailed: exit code 5"); F: poison received 3 times, DLQ 0 to 1 (section 2.7) |
 
@@ -467,9 +560,12 @@ Every scale event shown (UTC):
 | C-r3 | embedding worker | 0 to 1: 23:12:54.682 | 1 to 0: 23:20:08.165 (Successful at 23:20:41.037, recheck) |
 | F | embedding worker | 0 to 1: 23:30:15.925 | 1 to 0: 23:56:08.175 |
 | D-r1 | API service | none | none |
+| G attempt 1 (Phase 17) | API and graph services | none (every request HTTP 401) | none |
+| G-r1 (Phase 17) | API service | 1 to 3: 2026-11-29 11:34:38.798 | 3 to 2: 11:56:26.071; 2 to 1: 11:59:26.098 |
+| G-r1 (Phase 17) | graph service | none | none |
 
 The gate asks for at least one scale-out and one scale-in event. EMR (B1 attempts 7 and 8) and the embedding worker
-(C-r2, C-r3 and F) each show both. All timestamps above are UTC. The derived tables convert every raw value and keep
+(C-r2, C-r3 and F) each show both, and in Phase 17 so does the API service (G-r1; [gsum] `services.api.scaling`). All timestamps above are UTC. The derived tables convert every raw value and keep
 the original in `atRaw` ([idx]; per-run `provenance.json`).
 
 ## 4. Costs and limits
@@ -541,6 +637,28 @@ call logs ([dsum], [esum] `modelCallCosts`).
   class adds $0.2357 per hour at public prices ([rs] line 465). The full stack was up from 2026-11-21 14:03 ([rs]
   line 418) to the teardown on 2026-11-23, about 00:47 to 01:05 ([rs] line 512).
 
+### 4.4 Phase 17 redeploy window (an estimate; no bill was read)
+
+No account cost call was made for the Phase 17 window, and the billed amount was **not read** ([rplan] header and
+section 2; [p17rs]). Everything in this section is derived from public prices.
+
+| Item | Estimate | Source |
+|---|---|---|
+| Idle stack per hour (Neptune `db.t4g.medium`, internal ALB, one API and one graph task, public IPv4, keys, alarms) | about $0.16; planned at $0.20 | [rplan] section 2.1 |
+| Stack time: bootstrap apply at 2026-11-29T09:31:30Z to the end of the cleanup at about 2026-11-30T06:47Z, about 21.3 h (derived from the two times; the run log says "about 21 h") | about 21.3 x $0.16 = $3.4 to 21.3 x $0.20 = $4.3 (derived) | [p17rs] WINDOW START, "tear down now" and cleanup entries |
+| One-off AWS use and model calls, as estimated at 2026-11-29T23:48Z | about $0.15 | [p17rs] 23:48Z entry |
+| G model calls (included in the row above; not added again) | $0.04309 (explain counters) | [gsum] |
+| **Window total** | **about $3.5 to $4.4** | derived |
+
+The plan priced a window of at most 6 hours at about $1.21 expected and about $4.80 at most ([rplan] section 2.3).
+The human extended the window for the demonstration ("until i done the demo") and then decided "tear down now" on
+2026-11-30 about 06:20Z, so the stack ran about 21 hours ([p17rs]). The orchestrator's note at the extension put
+the $5 window bound at about 2026-11-30T09:30Z; the teardown finished before that ([p17rs] 12:40Z entry). Real
+queries in the window: 20 of the 30 the plan allowed (3 smoke tests, 12 in G, 2 demo checks, 3 in the rehearsal;
+attempt 1's 11 POSTs were refused at authentication) ([p17rs]). G's record bounded it at $0.75 [gr7b]. With the
+plan's "about $6 to $10" spent before the window ([rplan] section 2.3), the project total is about $9.5 to $14.4 by
+estimate, inside the $25 cap; no final bill is recorded.
+
 ## 5. Failures and attempts
 
 Nothing below was discarded. Each raw directory is kept under `target/`, and each redacted copy is under [xcopies]
@@ -610,6 +728,39 @@ B then used attempt numbers A never used: 6, then 7 and 8 after each fix.
 - The smoke test after A4 had a 504 and five abstentions before it passed at 2026-11-22 00:26:14 ([rs] lines
   190-195).
 
+**Experiment G (Phase 17):**
+
+- G attempt 1 (`p17-g-elasticity`), 2026-11-29 10:49:55 to 11:01:37: FAILED, runner exit 4 ([gfrec]). The API auth
+  header file was stale: it had been written on 2026-11-21 for the Phase 15 stack, and the step that writes it for
+  the new stack was skipped. All 15,017 requests answered HTTP 401, except 5 with status 0 at the kill
+  ([gfcount] `requestsSent`; [gfsum] `phases`). Its 11 query POSTs were refused at authentication, before any
+  workflow, so the model cost was $0 ([gfsum] `modelCostUsdEstimate`). Both services stayed at 1 task, with no
+  scaling event. The orchestrator noticed at about 10:55; the human stopped the runner with Ctrl-C at about 11:01,
+  and the orchestrator ended the two load processes by process ID on the human's word at 11:01:33. The raw output
+  is kept unchanged as a failed attempt ([gfail]; [p17rs] 10:49:55Z entry).
+- Retry: manifest `p17-g-elasticity-r1` with the same command, bounds, load and query set, plus an authentication
+  fail-fast (rule `experiment-auth-fail-fast/1`: if the first 3 completed requests all answer 401 or 403, the run
+  stops before the burst with exit 5). Reviewed (P17-RD-WO-04, APPROVE); the tests on the final bytes gave "Ran 463
+  tests ... OK" and 24 of 24 G mutants killed ([p17rs]; [gr7b]). G-r1 SUCCEEDED (section 2.8).
+
+**Around the Phase 17 redeploy** (not experiment runs; [p17rs]):
+
+- The first full deploy applied 247 resources and 3 imports, then stopped: "service graph did not become stable".
+  The graph deployment's circuit breaker had stopped three tasks, each "Essential container in task exited" with
+  exit 2, at 09:46:49, 09:48:34 and 09:49:45, before the model keys were in place (the services exit 2 when a key
+  is missing at startup). The API service recovered by itself. The image-only deploy to `da9fe95` made a new graph
+  task definition and the service came up; no manual service update was made. The apply line is in [gapply]; the
+  waiter error and the stopped tasks come from the human's read-only diagnosis in [p17rs] (about 10:05Z entry); the
+  recovering deploy is [gdep].
+- Loader attempt 1, 10:18:03 to 10:20:09: FAILED, exit 5 INCOMPLETE (rule `storage-loader/14`; 79 entries: 12
+  LOADED, 10 SUBMITTED, 57 NOT_SELECTED, none FAILED), waiting on the two Neptune bulk loads, the known pattern of
+  item 11 in section 6. Attempt 2 under a new record, 10:23:39 to 10:25:14: SUCCEEDED, exit 0 ([gload1]; [gload2]).
+- The human's AWS sign-in expired twice (during the full apply, and at about 11:15 before G-r1); each time the
+  human signed in again.
+- Cleanup list mode run with the read-only profile failed twice at `terraform plan -destroy`, because the Terraform
+  provider cannot use that sign-in; the orchestrator's command had left out the read-only key export step of the
+  Terraform README. Nothing was changed. The third run, with the keys exported, listed 251 ([gclist]).
+
 ## 6. Limitations
 
 Each item is checked against the cited evidence.
@@ -631,15 +782,19 @@ Each item is checked against the cited evidence.
 6. **Vector cap.** At most 10,000 real vectors in all [prof]. A loaded 1,000 of 28,976 summaries (27,976 withheld).
    B loaded 8,397 of 164,071 (155,674 withheld). The vector ledger then stood at 10,000 of 10,000 ([ca], [cb]
    `vectorsWithheldByCap`; [rs] line 290). E's vector scores measure this subset only [esum].
-7. **D's levels and no API scale-out.** D ran 1, 3, 5 and 10 clients, not 50 or 100. The API never scaled out, and why
-   is not verified (section 2.5).
-8. **The retrievers are one ECS service.** Graph retrieval, vector retrieval and synthesis run in-process in one
-   service, not separate services ([mD] `apiScaling`, "amendment 3"). Every run on this page used that shape. Late
-   fix P10-LATE-01 (2026-11-28, after Phases 15 and 16) moves graph retrieval to a separate ECS service, `graph`, in
-   Terraform only: CPU target tracking at 60 %, 1 to 2 tasks, a p95 latency alarm at 5 s
+7. **D's levels and no API scale-out in D.** D ran 1, 3, 5 and 10 clients, not 50 or 100. The API never scaled out
+   in D, and why is not verified (section 2.5). In Phase 17, G held about 247 API requests per minute for 10
+   minutes and the API scaled out 1 to 3 and back in to 1 (section 2.8). G's load was mostly reads and replays,
+   with 12 real queries, so it does not show the API scaling under query load.
+8. **The retrievers were one ECS service in Phase 15.** Graph retrieval, vector retrieval and synthesis ran in-process
+   in one service, not separate services ([mD] `apiScaling`, "amendment 3"). Every Phase 15 run on this page used
+   that shape. Late fix P10-LATE-01 (2026-11-28, after Phases 15 and 16) moves graph retrieval to a separate ECS
+   service, `graph`: CPU target tracking at 60 %, 1 to 2 tasks, a p95 latency alarm at 5 s
    (`envs/course/course.tfvars`; [infra report](agent-runs/phase-10/agent-reports/P10-LATE-01b-infra-engineer.md)).
-   It is tested offline and not deployed, so it has no live scaling evidence; vector retrieval and synthesis stay
-   in the API service.
+   The Phase 17 redeploy ran it live on 2026-11-29 ([gdesc]): the smoke tests' step 4b fetched a researcher node
+   through it ([gsmoke]), and G sent it 14,041 requests, all 200 ([gsum] `phases`). It did **not** scale in G
+   (CPU average max 48.0 % against its 60 % target, section 2.8), so it has no scale-out evidence. Vector retrieval
+   and synthesis stay in the API service.
 9. **OpenSearch was not built** [p12gate]; E has no fourth mode.
 10. **The B4 departure and the Neptune class difference.** B's load completed only through direct batch tasks after
     loader and Neptune changes, on `db.r6g.large`, while A loaded on `db.t4g.medium`. Not like-for-like (section
@@ -652,8 +807,10 @@ Each item is checked against the cited evidence.
     title-lookup operation (section 2.6).
 13. **The before-cleanup `get-resources` inventory was missed.** It cannot be made after the fact. The signed
     242-address destroy list and the apply stand in for it [inv].
-14. **The demo video is still to be recorded.** It needs a redeploy, and the human deferred it ("do demo later",
-    [wo56]; [rs] line 567).
+14. **The demo video is not recorded yet, and will have no live stack.** The human deferred it in Phase 15 ("do
+    demo later", [wo56]; [rs] line 567). In Phase 17 the stack was redeployed, but on 2026-11-30 the human decided
+    "tear down now" with no live recording: the video is to be recorded from archived evidence and the results of
+    2026-11-29 ([p17rs]). The link is the human's to add.
 15. **Graph size against the README minimum.** The README recommends at least 1,000,000 graph edges in the scale
     experiment, "subject to course budget". B's Neptune edge files hold 428,776 rows: AUTHORED 120,440 +
     PUBLISHED_IN 28,066 + COAUTHORED_WITH 280,150 + HAS_TOPIC 120 + AFFILIATED_WITH 0, the PARQUET entries of [cb]
@@ -729,6 +886,13 @@ Each item is checked against the cited evidence.
       "Added by scale-out" is the CORE node whose `CreationDateTime` in the run's raw `list-instances.json`
       [xcopies] (raw -06:00, converted to UTC) equals the scale-out request time in section 2.2; "original" is
       the other CORE node.
+19. **G is one run on a small graph (Phase 17).** G ran once, from one client host, on the Phase 7 sample run
+    `run-9e35908d…` (631 nodes and 750 relationships when the local service loads the same run as a fixture,
+    [README, "Bounded local sample"](../README.md#bounded-local-sample)), not on A's or B's
+    graph, which were not reloaded. No EMR run took place in the Phase 17 window. The graph service stayed below its
+    CPU target, so a graph scale-out was not shown; a larger graph or a CPU-heavier route was not tried. The API's
+    refusal of `/v1/graph/*` (404 in role `api`) cannot be reached from outside and was shown only by offline tests
+    ([p17rs], 10:25:42Z entry). Section 2.8.
 
 ## 7. Cleanup and inventory
 
@@ -746,6 +910,34 @@ Each item is checked against the cited evidence.
   kept on purpose.
 - After the teardown, `course.tfvars` was reverted to `db.t4g.medium` as a commit only (P15-WO-52;
   `infra/terraform/envs/course/course.tfvars` line 68).
+
+**Phase 17 redeploy teardown** ([p17rs], 2026-11-30 entries):
+
+- **Inventory before** [ginvb], 2026-11-30T06:24:07Z, `get-resources` under the read-only role with the tags
+  `Project=ScholarChain` and `Environment=course`: 259 tagged entries (ecs 105, ec2 56, dynamodb 19, cloudwatch 15,
+  elasticmapreduce 12, logs 9, s3 7, s3vectors 6, rds 6, elasticloadbalancing 5, secretsmanager 3,
+  application-autoscaling 3, states 2, sqs 2, ecr 2, cloudfront 2, budgets 2, sns 1, iam 1, events 1). It includes
+  inactive entries of earlier phases. This closes the gap of item 13 for this teardown.
+- **List mode** [gclist], 06:25:08Z: blockers 0; preserve prefixes `evidence/` and `log-exports/` 0 objects each;
+  3 KEEP (the read-only role, its attachment and inline policy); "DESTROY count: 251"; "nothing changed".
+- **Teardown** [gcexe], under the signed record [gr8] (destroy-count 251): `cleanup.sh --env course --execute`
+  from 06:25:49Z, "Apply complete! Resources: 0 added, 0 changed, 251 destroyed." and "cleanup complete;
+  ScholarChainReadOnly kept", at about 06:47Z. The record's condition was the human's word that the demonstration
+  was recorded; the human's "tear down now" took its place, and the record was not edited ([p17rs]).
+  `cleanup.sh --env course --anthropic-secret` in list mode then found "the state holds no resources: nothing to
+  do (nothing was changed)" [gcanth].
+- Destroyed with their data: the Neptune writer, the 7 S3 buckets, S3 Vectors, the DynamoDB tables, the three
+  Secrets Manager entries, ECR with its images, CloudFront, the load balancer and the VPC ([gcexe]).
+- **Inventory after** [ginva], about 06:50Z: 154 tagged entries, and `terraform state list` printed nothing, 0
+  resources [gstate]. The 154 are ecs 105, ec2 37 and elasticmapreduce 12. ecs: 99 deregistered task-definition
+  revisions, which ECS keeps listed as INACTIVE, plus 3 services, 1 cluster and 2 tasks destroyed in this run. ec2:
+  33 security-group rules, the default security group, 2 VPC endpoints and the flow log, each destroyed in this run
+  per the log. elasticmapreduce: 12 terminated clusters of earlier phases. The run log reads the ecs and ec2
+  entries as tag-index lag: "no Neptune (rds 0), no load balancer, no CloudFront, no DynamoDB, no S3, no S3 Vectors,
+  no Secrets Manager, no SQS, no Step Functions entry left". A second inventory to show the stale entries cleared
+  was suggested and is not recorded.
+- Retained on purpose: the `ScholarChainReadOnly` role. The human removed the local API auth header file after the
+  cleanup ([p17rs]).
 
 ## 8. Sources
 
@@ -803,6 +995,34 @@ Each item is checked against the cited evidence.
 [cpujson]: agent-runs/phase-15/verification/post-run/emr-ec2-cpu/collection.json
 [cpubr]: agent-runs/phase-15/verification/post-run/emr-ec2-cpu/build_requests.py
 [p15gate]: agent-runs/phase-15/human-gate.md
+[p17rs]: agent-runs/phase-17/run-status.md
+[wo17rd]: agent-runs/phase-17/work-orders/P17-RD-WO-06-documentation-engineer.md
+[rplan]: agent-runs/phase-17/redeploy-plan.md
+[gman]: ../experiments/p17-g-elasticity-r1/manifest.json
+[gman0]: ../experiments/p17-g-elasticity/manifest.json
+[gr7b]: agent-runs/phase-17/human-gate-experiment-p17-g-elasticity-r1.md
+[graw]: agent-runs/phase-17/verification/experiments/p17-g-elasticity-r1/raw-run-01/
+[gsum]: agent-runs/phase-17/verification/experiments/p17-g-elasticity-r1/raw-run-01/summary.json
+[gcount]: agent-runs/phase-17/verification/experiments/p17-g-elasticity-r1/raw-run-01/counters.json
+[grec]: agent-runs/phase-17/verification/experiments/p17-g-elasticity-r1/raw-run-01/runner/run-record.json
+[gfail]: agent-runs/phase-17/verification/experiments/p17-g-elasticity/raw-run-01/
+[gfsum]: agent-runs/phase-17/verification/experiments/p17-g-elasticity/raw-run-01/summary.json
+[gfcount]: agent-runs/phase-17/verification/experiments/p17-g-elasticity/raw-run-01/counters.json
+[gfrec]: agent-runs/phase-17/verification/experiments/p17-g-elasticity/raw-run-01/runner/run-record.json
+[gder]: agent-runs/phase-17/verification/derived/p17-g-elasticity-r1/
+[gdesc]: agent-runs/phase-17/verification/p17-redeploy/live/describe-services-20261129T1032Z.txt
+[gsmoke]: agent-runs/phase-17/verification/p17-redeploy/live/smoke/
+[gapply]: agent-runs/phase-17/verification/p17-redeploy/live/deployments/course-20261129T093943Z/apply.summary.txt
+[gdep]: agent-runs/phase-17/verification/p17-redeploy/live/deployments/course-20261129T102542Z/deployment.json
+[gload1]: agent-runs/phase-17/verification/p17-redeploy/live/batch-tasks/course-loader-20261129T101803Z/batch-task.json
+[gload2]: agent-runs/phase-17/verification/p17-redeploy/live/batch-tasks/course-loader-20261129T102339Z/batch-task.json
+[ginvb]: agent-runs/phase-17/verification/p17-redeploy/live/inventory-before-20261130T062407Z.json
+[ginva]: agent-runs/phase-17/verification/p17-redeploy/live/inventory-after-20261130T0650Z.json
+[gclist]: agent-runs/phase-17/verification/p17-redeploy/live/cleanup-list-20261130T062508Z.summary.txt
+[gcexe]: agent-runs/phase-17/verification/p17-redeploy/live/cleanup-execute-20261130T062549Z.summary.txt
+[gcanth]: agent-runs/phase-17/verification/p17-redeploy/live/cleanup-anthropic-list-20261130T064738Z.log
+[gstate]: agent-runs/phase-17/verification/p17-redeploy/live/terraform-state-after-cleanup.txt
+[gr8]: agent-runs/phase-17/human-gate-cleanup-course-2026-11-29.md
 
 Source list: [rs] run log; [wo56] this work order; [wo58] the work order for the P15-WO-57 update; [derived] [idx]
 [ca] [cb] [replay] [final57] derived set, its WO-56 replay log and its WO-57 final generation log; [pA1] [pA3]
@@ -815,3 +1035,12 @@ EMR EC2 CPU collection, its `collection.json` and its request builder; [p15gate]
 [price] [budget] prices and budget plan; [rd] D approval record; [r51] [wo31] [wo57] [r57] reviews and reports;
 [prof] [p12gate] earlier human decisions; [mD] [fr] [da] [sr] [re] [rbt] [cp] [ereadme] manifests, scripts and
 the experiments README.
+
+Phase 17: [p17rs] the Phase 17 run log (section "Phase 17 redeploy, 2026-11-29 to 2026-11-30"); [wo17rd] the work
+order for this update; [rplan] the redeploy plan and cost estimate; [gman] [gman0] the G-r1 and attempt-1
+manifests; [gr7b] the G-r1 approval record; [graw] [gsum] [gcount] [grec] the redacted G-r1 raw copy, its summary,
+counters and run record; [gfail] [gfsum] [gfcount] [gfrec] the same for attempt 1; [gder] G's derived tables and
+plots; [gdesc] [gsmoke] [gapply] [gdep] [gload1] [gload2] the describe-services listing, smoke-test bodies, the
+first full apply, the image-only deployment record and the two loader tasks; [ginvb] [ginva] [gclist] [gcexe]
+[gcanth] [gstate] [gr8] the inventories before and after, the cleanup list, execute and key-entry logs, the
+Terraform state listing after cleanup and the cleanup record.

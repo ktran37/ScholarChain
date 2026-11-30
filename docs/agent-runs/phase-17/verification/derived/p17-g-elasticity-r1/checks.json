@@ -1,0 +1,518 @@
+{
+  "against": [
+    "summary.json",
+    "counters.json"
+  ],
+  "agreeCount": 63,
+  "comparisons": [
+    {
+      "agree": true,
+      "derived": 19,
+      "recorded": 19,
+      "rule": "exact",
+      "what": "phases.baseline.api.requests"
+    },
+    {
+      "agree": true,
+      "derived": 6.333192595720096,
+      "recorded": 6.333194343185504,
+      "rule": "absolute difference <= 0.01",
+      "what": "phases.baseline.api.ratePerMinute"
+    },
+    {
+      "agree": true,
+      "derived": 207,
+      "recorded": 207,
+      "rule": "exact",
+      "what": "phases.baseline.api.latencyMs.p50"
+    },
+    {
+      "agree": true,
+      "derived": 13070,
+      "recorded": 13070,
+      "rule": "exact",
+      "what": "phases.baseline.api.latencyMs.p95"
+    },
+    {
+      "agree": true,
+      "derived": 13070,
+      "recorded": 13070,
+      "rule": "exact",
+      "what": "phases.baseline.api.latencyMs.p99"
+    },
+    {
+      "agree": true,
+      "derived": {
+        "200": 19
+      },
+      "recorded": {
+        "200": 19
+      },
+      "rule": "exact",
+      "what": "phases.baseline.api.statusCounts"
+    },
+    {
+      "agree": true,
+      "derived": 0.0,
+      "recorded": 0.0,
+      "rule": "absolute difference <= 1e-12",
+      "what": "phases.baseline.api.fraction5xxOrNoAnswer"
+    },
+    {
+      "agree": true,
+      "derived": 0.0,
+      "recorded": 0.0,
+      "rule": "absolute difference <= 1e-12",
+      "what": "phases.baseline.api.fraction429"
+    },
+    {
+      "agree": true,
+      "derived": 18,
+      "recorded": 18,
+      "rule": "exact",
+      "what": "phases.baseline.graph.requests"
+    },
+    {
+      "agree": true,
+      "derived": 5.999866669629564,
+      "recorded": 5.999868325123109,
+      "rule": "absolute difference <= 0.01",
+      "what": "phases.baseline.graph.ratePerMinute"
+    },
+    {
+      "agree": true,
+      "derived": 336,
+      "recorded": 336,
+      "rule": "exact",
+      "what": "phases.baseline.graph.latencyMs.p50"
+    },
+    {
+      "agree": true,
+      "derived": 642,
+      "recorded": 642,
+      "rule": "exact",
+      "what": "phases.baseline.graph.latencyMs.p95"
+    },
+    {
+      "agree": true,
+      "derived": 642,
+      "recorded": 642,
+      "rule": "exact",
+      "what": "phases.baseline.graph.latencyMs.p99"
+    },
+    {
+      "agree": true,
+      "derived": {
+        "200": 18
+      },
+      "recorded": {
+        "200": 18
+      },
+      "rule": "exact",
+      "what": "phases.baseline.graph.statusCounts"
+    },
+    {
+      "agree": true,
+      "derived": 0.0,
+      "recorded": 0.0,
+      "rule": "absolute difference <= 1e-12",
+      "what": "phases.baseline.graph.fraction5xxOrNoAnswer"
+    },
+    {
+      "agree": true,
+      "derived": 0.0,
+      "recorded": 0.0,
+      "rule": "absolute difference <= 1e-12",
+      "what": "phases.baseline.graph.fraction429"
+    },
+    {
+      "agree": true,
+      "derived": 2468,
+      "recorded": 2468,
+      "rule": "exact",
+      "what": "phases.burst.api.requests"
+    },
+    {
+      "agree": true,
+      "derived": 246.7342042122101,
+      "recorded": 246.73413583039687,
+      "rule": "absolute difference <= 0.01",
+      "what": "phases.burst.api.ratePerMinute"
+    },
+    {
+      "agree": true,
+      "derived": 113,
+      "recorded": 113,
+      "rule": "exact",
+      "what": "phases.burst.api.latencyMs.p50"
+    },
+    {
+      "agree": true,
+      "derived": 248,
+      "recorded": 248,
+      "rule": "exact",
+      "what": "phases.burst.api.latencyMs.p95"
+    },
+    {
+      "agree": true,
+      "derived": 703,
+      "recorded": 703,
+      "rule": "exact",
+      "what": "phases.burst.api.latencyMs.p99"
+    },
+    {
+      "agree": true,
+      "derived": {
+        "200": 2459,
+        "202": 9
+      },
+      "recorded": {
+        "200": 2459,
+        "202": 9
+      },
+      "rule": "exact",
+      "what": "phases.burst.api.statusCounts"
+    },
+    {
+      "agree": true,
+      "derived": 0.0,
+      "recorded": 0.0,
+      "rule": "absolute difference <= 1e-12",
+      "what": "phases.burst.api.fraction5xxOrNoAnswer"
+    },
+    {
+      "agree": true,
+      "derived": 0.0,
+      "recorded": 0.0,
+      "rule": "absolute difference <= 1e-12",
+      "what": "phases.burst.api.fraction429"
+    },
+    {
+      "agree": true,
+      "derived": 12823,
+      "recorded": 12823,
+      "rule": "exact",
+      "what": "phases.burst.graph.requests"
+    },
+    {
+      "agree": true,
+      "derived": 1281.9581444948014,
+      "recorded": 1281.957789203071,
+      "rule": "absolute difference <= 0.01",
+      "what": "phases.burst.graph.ratePerMinute"
+    },
+    {
+      "agree": true,
+      "derived": 185,
+      "recorded": 185,
+      "rule": "exact",
+      "what": "phases.burst.graph.latencyMs.p50"
+    },
+    {
+      "agree": true,
+      "derived": 403,
+      "recorded": 403,
+      "rule": "exact",
+      "what": "phases.burst.graph.latencyMs.p95"
+    },
+    {
+      "agree": true,
+      "derived": 561,
+      "recorded": 561,
+      "rule": "exact",
+      "what": "phases.burst.graph.latencyMs.p99"
+    },
+    {
+      "agree": true,
+      "derived": {
+        "200": 12823
+      },
+      "recorded": {
+        "200": 12823
+      },
+      "rule": "exact",
+      "what": "phases.burst.graph.statusCounts"
+    },
+    {
+      "agree": true,
+      "derived": 0.0,
+      "recorded": 0.0,
+      "rule": "absolute difference <= 1e-12",
+      "what": "phases.burst.graph.fraction5xxOrNoAnswer"
+    },
+    {
+      "agree": true,
+      "derived": 0.0,
+      "recorded": 0.0,
+      "rule": "absolute difference <= 1e-12",
+      "what": "phases.burst.graph.fraction429"
+    },
+    {
+      "agree": true,
+      "derived": 200,
+      "recorded": 200,
+      "rule": "exact",
+      "what": "phases.low.api.requests"
+    },
+    {
+      "agree": true,
+      "derived": 9.999991666673612,
+      "recorded": 9.999993624312397,
+      "rule": "absolute difference <= 0.01",
+      "what": "phases.low.api.ratePerMinute"
+    },
+    {
+      "agree": true,
+      "derived": 176,
+      "recorded": 176,
+      "rule": "exact",
+      "what": "phases.low.api.latencyMs.p50"
+    },
+    {
+      "agree": true,
+      "derived": 264,
+      "recorded": 264,
+      "rule": "exact",
+      "what": "phases.low.api.latencyMs.p95"
+    },
+    {
+      "agree": true,
+      "derived": 421,
+      "recorded": 421,
+      "rule": "exact",
+      "what": "phases.low.api.latencyMs.p99"
+    },
+    {
+      "agree": true,
+      "derived": {
+        "200": 200
+      },
+      "recorded": {
+        "200": 200
+      },
+      "rule": "exact",
+      "what": "phases.low.api.statusCounts"
+    },
+    {
+      "agree": true,
+      "derived": 0.0,
+      "recorded": 0.0,
+      "rule": "absolute difference <= 1e-12",
+      "what": "phases.low.api.fraction5xxOrNoAnswer"
+    },
+    {
+      "agree": true,
+      "derived": 0.0,
+      "recorded": 0.0,
+      "rule": "absolute difference <= 1e-12",
+      "what": "phases.low.api.fraction429"
+    },
+    {
+      "agree": true,
+      "derived": 1200,
+      "recorded": 1200,
+      "rule": "exact",
+      "what": "phases.low.graph.requests"
+    },
+    {
+      "agree": true,
+      "derived": 59.999950000041665,
+      "recorded": 59.99996174587439,
+      "rule": "absolute difference <= 0.01",
+      "what": "phases.low.graph.ratePerMinute"
+    },
+    {
+      "agree": true,
+      "derived": 146,
+      "recorded": 146,
+      "rule": "exact",
+      "what": "phases.low.graph.latencyMs.p50"
+    },
+    {
+      "agree": true,
+      "derived": 203,
+      "recorded": 203,
+      "rule": "exact",
+      "what": "phases.low.graph.latencyMs.p95"
+    },
+    {
+      "agree": true,
+      "derived": 311,
+      "recorded": 311,
+      "rule": "exact",
+      "what": "phases.low.graph.latencyMs.p99"
+    },
+    {
+      "agree": true,
+      "derived": {
+        "200": 1200
+      },
+      "recorded": {
+        "200": 1200
+      },
+      "rule": "exact",
+      "what": "phases.low.graph.statusCounts"
+    },
+    {
+      "agree": true,
+      "derived": 0.0,
+      "recorded": 0.0,
+      "rule": "absolute difference <= 1e-12",
+      "what": "phases.low.graph.fraction5xxOrNoAnswer"
+    },
+    {
+      "agree": true,
+      "derived": 0.0,
+      "recorded": 0.0,
+      "rule": "absolute difference <= 1e-12",
+      "what": "phases.low.graph.fraction429"
+    },
+    {
+      "agree": true,
+      "derived": 1953,
+      "recorded": 1953,
+      "rule": "exact",
+      "what": "burstGraphSteps.2.requests"
+    },
+    {
+      "agree": true,
+      "derived": 165,
+      "recorded": 165,
+      "rule": "exact",
+      "what": "burstGraphSteps.2.latencyMs.p50"
+    },
+    {
+      "agree": true,
+      "derived": 315,
+      "recorded": 315,
+      "rule": "exact",
+      "what": "burstGraphSteps.2.latencyMs.p95"
+    },
+    {
+      "agree": true,
+      "derived": 408,
+      "recorded": 408,
+      "rule": "exact",
+      "what": "burstGraphSteps.2.latencyMs.p99"
+    },
+    {
+      "agree": true,
+      "derived": 3509,
+      "recorded": 3509,
+      "rule": "exact",
+      "what": "burstGraphSteps.4.requests"
+    },
+    {
+      "agree": true,
+      "derived": 173,
+      "recorded": 173,
+      "rule": "exact",
+      "what": "burstGraphSteps.4.latencyMs.p50"
+    },
+    {
+      "agree": true,
+      "derived": 367,
+      "recorded": 367,
+      "rule": "exact",
+      "what": "burstGraphSteps.4.latencyMs.p95"
+    },
+    {
+      "agree": true,
+      "derived": 498,
+      "recorded": 498,
+      "rule": "exact",
+      "what": "burstGraphSteps.4.latencyMs.p99"
+    },
+    {
+      "agree": true,
+      "derived": 7361,
+      "recorded": 7361,
+      "rule": "exact",
+      "what": "burstGraphSteps.8.requests"
+    },
+    {
+      "agree": true,
+      "derived": 196,
+      "recorded": 196,
+      "rule": "exact",
+      "what": "burstGraphSteps.8.latencyMs.p50"
+    },
+    {
+      "agree": true,
+      "derived": 443,
+      "recorded": 443,
+      "rule": "exact",
+      "what": "burstGraphSteps.8.latencyMs.p95"
+    },
+    {
+      "agree": true,
+      "derived": 610,
+      "recorded": 610,
+      "rule": "exact",
+      "what": "burstGraphSteps.8.latencyMs.p99"
+    },
+    {
+      "agree": true,
+      "derived": [
+        {
+          "at": "2026-11-29T11:34:38.798000Z",
+          "from": 1,
+          "statusCode": "Successful",
+          "to": 3
+        },
+        {
+          "at": "2026-11-29T11:56:26.071000Z",
+          "from": 3,
+          "statusCode": "Successful",
+          "to": 2
+        },
+        {
+          "at": "2026-11-29T11:59:26.098000Z",
+          "from": 2,
+          "statusCode": "Successful",
+          "to": 1
+        }
+      ],
+      "recorded": [
+        {
+          "at": "2026-11-29T11:34:38.798000Z",
+          "from": 1,
+          "statusCode": "Successful",
+          "to": 3
+        },
+        {
+          "at": "2026-11-29T11:56:26.071000Z",
+          "from": 3,
+          "statusCode": "Successful",
+          "to": 2
+        },
+        {
+          "at": "2026-11-29T11:59:26.098000Z",
+          "from": 2,
+          "statusCode": "Successful",
+          "to": 1
+        }
+      ],
+      "rule": "exact",
+      "what": "services.api.scaling.events (in the run window)"
+    },
+    {
+      "agree": true,
+      "derived": [],
+      "recorded": [],
+      "rule": "exact",
+      "what": "services.graph.scaling.events (in the run window)"
+    },
+    {
+      "agree": true,
+      "derived": 16728,
+      "recorded": 16728,
+      "rule": "exact",
+      "what": "counters.requestsSent"
+    }
+  ],
+  "differCount": 0,
+  "differences": [],
+  "note": "derived from the raw files beside the values the run recorded; a difference is reported, never adjusted",
+  "rule": "experiment-derive-g/1"
+}

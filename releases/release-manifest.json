@@ -36,7 +36,8 @@
       "abbreviated": true,
       "source": "'git log --oneline c7886db..b84f7ba -- modules project build.sbt infra scripts docker prompts', run by deploy-engineer on 2026-11-24, exit 0"
     },
-    "deployed": "no: this release was never deployed and its images were never pushed"
+    "deployed": "not b84f7ba itself: that commit was never deployed and its images were never pushed. A later commit, da9fe953fb80d7a055ca9d3f69fa50565547cb29 (main on 2026-11-29), was deployed live from 2026-11-29T09:31:30Z and torn down on 2026-11-30 (cleanup finished about 06:47Z); see phase17Redeploy. Whether da9fe95 has the same code as b84f7ba is not recorded in this file (deploy-engineer ran no git command for P17-RD-WO-07).",
+    "deployedSource": "docs/agent-runs/phase-17/verification/p17-redeploy/live/deployments/course-20261129T102542Z/deployment.json (gitSha); docs/agent-runs/phase-17/redeploy-plan.md section 1; reports/deployments/phase-17-course-2026-11-29.md"
   },
 
   "lastDeployed": {
@@ -203,6 +204,121 @@
     "source": "releases/course-54260c8.json"
   },
 
+  "phase17Redeploy": {
+    "label": "Phase 17 redeploy (2026-11-29 to 2026-11-30): the last live deployment of the project. Commit da9fe95 was deployed live, rolled back to 188caf2 and rolled forward to da9fe95, then torn down. lastDeployed above (Phase 15) is kept as written on 2026-11-24 and is the last deployment before this one.",
+    "recordedBy": "deploy-engineer (P17-RD-WO-07), 2026-11-30, after the teardown, from committed evidence only; no script, no --execute and no AWS call. Every apply, rollback, smoke test, loader task and cleanup was run by the human.",
+    "workOrder": "docs/agent-runs/phase-17/work-orders/P17-RD-WO-07-deploy-engineer.md",
+    "deploymentReport": "reports/deployments/phase-17-course-2026-11-29.md",
+    "releaseRecord": "releases/course-da9fe95.json",
+    "evidence": "docs/agent-runs/phase-17/verification/p17-redeploy/ (redacted copies made by the orchestrator; deploy-engineer read nothing under target/)",
+    "log": "docs/agent-runs/phase-17/run-status.md, section 'Phase 17 redeploy, 2026-11-29 to 2026-11-30' (cited as it is in the working tree on 2026-11-30)",
+    "deployedCommit": "da9fe953fb80d7a055ca9d3f69fa50565547cb29",
+    "rollbackTargetCommit": "188caf218b81acdd4dc3d9f68e61c3dfa45fdb32",
+    "sameCode": { "statement": "git diff 188caf2 da9fe95 changes only docs/agent-runs/phase-17/commit.txt", "source": "docs/agent-runs/phase-17/human-gate-deploy-full-188caf2.md ('What this approves'); docs/agent-runs/phase-17/redeploy-plan.md section 1" },
+    "window": {
+      "start": "2026-11-29T09:31:30Z",
+      "plannedLatestEnd": "2026-11-29T15:31Z",
+      "end": "2026-11-30, cleanup finished about 06:47Z",
+      "extension": "by the human in chat at about 12:40Z ('until i done the demo') and 'tear down now' at about 06:20Z; the signed records were not edited",
+      "source": "docs/agent-runs/phase-17/human-gate-deploy-bootstrap-da9fe95.md, human-gate-deploy-full-188caf2.md ('Live window'); run-status.md (window start, window extended, teardown decision and cleanup finished entries)"
+    },
+    "applies": [
+      {
+        "kind": "bootstrap",
+        "deployment": "course-20261129T093130Z",
+        "finishedAt": "2026-11-29T09:31:37Z",
+        "gitSha": "da9fe953fb80d7a055ca9d3f69fa50565547cb29",
+        "headSha": "a0eecec8edbb61bcbe6d634d69e70dd250d7db1b",
+        "planSha256": "c4ec6335ae83821c600b786dd409e765050e03a9aab7e7baf271da2ce78f2158",
+        "planCounts": { "create": 4, "update": 0, "replace": 0, "delete": 0, "import": 0 },
+        "approvalRecord": "docs/agent-runs/phase-17/human-gate-deploy-bootstrap-da9fe95.md",
+        "servicesImageDigest": "n/a",
+        "batchImageDigest": "n/a",
+        "result": "Apply complete! Resources: 4 added",
+        "source": "docs/agent-runs/phase-17/verification/p17-redeploy/live/deployments/course-20261129T093130Z/deployment.json; plan: docs/agent-runs/phase-17/verification/p17-redeploy/plan-bootstrap-da9fe95/; result: run-status.md (bootstrap apply entry)"
+      },
+      {
+        "kind": "full",
+        "deployment": "course-20261129T093943Z",
+        "finishedAt": "not recorded (apply complete about 10:05Z per run-status.md)",
+        "gitSha": "188caf218b81acdd4dc3d9f68e61c3dfa45fdb32",
+        "headSha": "not recorded in a deployment record (plan made at a0eecec; deploy started after the record commit f3c95f2)",
+        "planSha256": "b2bfec58dce5280b39d4a5cf4ffb1c645c02ec545124fc87af4c9a18918c4347",
+        "planCounts": { "create": 247, "update": 0, "replace": 0, "delete": 0, "import": 3 },
+        "approvalRecord": "docs/agent-runs/phase-17/human-gate-deploy-full-188caf2.md",
+        "result": "Apply complete! Resources: 3 imported, 247 added, 0 changed, 0 destroyed.",
+        "outcome": "FAILED after the apply: services verified at 188caf2 (services:16), then 'service graph did not become stable'; no deployment.json. Recovered by the image-only deploy (no manual update-service).",
+        "deploymentRecord": "not recorded (deploy.sh stopped before writing deployment.json)",
+        "source": "docs/agent-runs/phase-17/verification/p17-redeploy/live/deployments/course-20261129T093943Z/apply.summary.txt (line 4); plan: docs/agent-runs/phase-17/verification/p17-redeploy/plan-full-188caf2/; outcome: run-status.md (full deploy entry)"
+      },
+      {
+        "kind": "image-only (plan kind infra; deployment.json planKind full)",
+        "deployment": "course-20261129T102542Z",
+        "finishedAt": "2026-11-29T10:29:21Z",
+        "gitSha": "da9fe953fb80d7a055ca9d3f69fa50565547cb29",
+        "headSha": "a3f97a2802d8054e359201b72368a435a5c0c36d",
+        "planSha256": "6372d95a3e76b0891da17df569b40d8466a0cb7722a6eca23675b19c1ec2c3c4",
+        "planCounts": { "create": 0, "update": 4, "replace": 6, "delete": 0, "import": 0 },
+        "approvalRecord": "docs/agent-runs/phase-17/human-gate-deploy-image-da9fe95.md",
+        "servicesImageDigest": "sha256:af7b69852adbb897f8a3663a716521d603f5f336a31b08b99ffea475782f0290",
+        "batchImageDigest": "sha256:af60830d7121157a18849a84f580b1c2297f055e42040acf4acae77fa49f5325",
+        "taskDefinitions": { "services": "scholarchain-course-services:17", "graph": "scholarchain-course-graph:2" },
+        "result": "Apply complete! Resources: 6 added, 4 changed, 6 destroyed.",
+        "smoke": "course-20261129T102850Z passed (3 claims: 2 VERIFIED, 1 UNSUPPORTED and removed)",
+        "source": "docs/agent-runs/phase-17/verification/p17-redeploy/live/deployments/course-20261129T102542Z/deployment.json; plan: docs/agent-runs/phase-17/verification/p17-redeploy/plan-image-da9fe95/; result and smoke outcome: run-status.md (image-only deploy entry); claims: live/smoke/course-20261129T102850Z/result.body"
+      }
+    ],
+    "rollbacks": [
+      {
+        "leg": "rollback to 188caf2",
+        "record": "docs/agent-runs/phase-17/verification/p17-redeploy/live/rollbacks/course-20261129T103216Z/rollback.json",
+        "approvalRecord": "docs/agent-runs/phase-17/human-gate-rollback-course-188caf2.md",
+        "rolledBackTo": "188caf218b81acdd4dc3d9f68e61c3dfa45fdb32",
+        "previousImageTag": "da9fe953fb80d7a055ca9d3f69fa50565547cb29",
+        "headSha": "a3f97a2802d8054e359201b72368a435a5c0c36d",
+        "servicesImageDigest": "sha256:b700af8739ccdd5393219abb3cc338a404da02ce38d864816f89a3a7ee035cc6",
+        "batchImageDigest": "sha256:d04d68b6f4c6d372389c161e344d4587d4e2495968ac87aff958740f9b5c9855",
+        "taskDefinitions": { "services": "scholarchain-course-services:18", "graph": "scholarchain-course-graph:3" },
+        "finishedAt": "2026-11-29T10:35:24Z",
+        "noDrift": "empty: 'No changes. Your infrastructure matches the configuration.' (no-drift.log beside the record)",
+        "planCounts": "0 create, 4 update, 6 replace, 0 delete; destructive 0 (run-status.md)",
+        "result": "Apply complete! Resources: 6 added, 4 changed, 6 destroyed. (run-status.md)",
+        "smoke": "course-20261129T103542Z passed (2 claims, both VERIFIED)"
+      },
+      {
+        "leg": "roll forward to da9fe95",
+        "record": "docs/agent-runs/phase-17/verification/p17-redeploy/live/rollbacks/course-20261129T103641Z/rollback.json",
+        "approvalRecord": "docs/agent-runs/phase-17/human-gate-rollback-course-da9fe95.md",
+        "rolledBackTo": "da9fe953fb80d7a055ca9d3f69fa50565547cb29",
+        "previousImageTag": "188caf218b81acdd4dc3d9f68e61c3dfa45fdb32",
+        "headSha": "a3f97a2802d8054e359201b72368a435a5c0c36d",
+        "servicesImageDigest": "sha256:af7b69852adbb897f8a3663a716521d603f5f336a31b08b99ffea475782f0290",
+        "batchImageDigest": "sha256:af60830d7121157a18849a84f580b1c2297f055e42040acf4acae77fa49f5325",
+        "taskDefinitions": { "services": "scholarchain-course-services:19", "graph": "scholarchain-course-graph:4" },
+        "finishedAt": "2026-11-29T10:39:49Z",
+        "noDrift": "empty: 'No changes. Your infrastructure matches the configuration.' (no-drift.log beside the record)",
+        "planCounts": "0 create, 4 update, 6 replace, 0 delete; destructive 0 (run-status.md)",
+        "result": "Apply complete! Resources: 6 added, 4 changed, 6 destroyed. (run-status.md)",
+        "smoke": "course-20261129T104110Z passed (3 claims, all VERIFIED)"
+      }
+    ],
+    "ecsServicesSeenLive": {
+      "services": "desired 1, running 1, ACTIVE, rollout COMPLETED, services:17",
+      "graph": "desired 1, running 1, ACTIVE, rollout COMPLETED, graph:2",
+      "embedding-worker": "desired 0, running 0, ACTIVE, rollout COMPLETED, embedding-worker:17",
+      "seenAt": "2026-11-29 about 10:32Z",
+      "source": "docs/agent-runs/phase-17/verification/p17-redeploy/live/describe-services-20261129T1032Z.txt"
+    },
+    "loader": {
+      "data": "Phase 7 sample, Spark run run-9e35908d2405e70f02d7e11b7fb56137 and enrichment run run-b0a79192d40ed5333bdd078e11be8650, snapshot-2026-11-05, ORCID input SYNTHETIC",
+      "taskDefinition": "scholarchain-course-loader:16",
+      "commandSha256": "73d67629e3f0d2a3c82930308966a3ebea9ef6750299ffaf290ae1b9f37142d3",
+      "attempt1": { "approvalRecord": "docs/agent-runs/phase-17/human-gate-batch-loader-p17.md", "record": "docs/agent-runs/phase-17/verification/p17-redeploy/live/batch-tasks/course-loader-20261129T101803Z/batch-task.json", "status": "FAILED, exit code 5 (INCOMPLETE)", "finishedAt": "2026-11-29T10:20:09Z" },
+      "attempt2": { "approvalRecord": "docs/agent-runs/phase-17/human-gate-batch-loader-p17-a2.md", "record": "docs/agent-runs/phase-17/verification/p17-redeploy/live/batch-tasks/course-loader-20261129T102339Z/batch-task.json", "status": "SUCCEEDED, exit code 0", "finishedAt": "2026-11-29T10:25:15Z" }
+    },
+    "notShownLive": "the API service answering /v1/graph/* with 404 (run-status.md, image-only deploy entry)"
+  },
+
   "finalState": {
     "terraformResources": 0,
     "statement": "Nothing is deployed. The Terraform state held 0 resources after each cleanup.",
@@ -231,6 +347,25 @@
         "when": "2026-11-24, 13:13Z",
         "inventoryBefore": "not recorded",
         "inventoryBeforeNote": "no account-wide inventory before; the state lists and the list-mode run stand in; the after checks cover Secrets Manager only (inventory README, 'Gap')"
+      },
+      {
+        "phase": 17,
+        "addedBy": "deploy-engineer (P17-RD-WO-07), 2026-11-30; no AWS call, the values are from the archived files",
+        "approvalRecord": "docs/agent-runs/phase-17/human-gate-cleanup-course-2026-11-29.md",
+        "destroyCount": 251,
+        "listMode": { "when": "2026-11-30T06:25:08Z", "result": "blockers 0; DESTROY count: 251; nothing changed", "source": "docs/agent-runs/phase-17/verification/p17-redeploy/live/cleanup-list-20261130T062508Z.summary.txt" },
+        "result": "Apply complete! Resources: 0 added, 0 changed, 251 destroyed.",
+        "resultSource": "docs/agent-runs/phase-17/verification/p17-redeploy/live/cleanup-execute-20261130T062549Z.summary.txt (line 286)",
+        "when": "2026-11-30, 06:25:49Z to about 06:47Z",
+        "whenSource": "docs/agent-runs/phase-17/run-status.md (cleanup execute and finished entries)",
+        "anthropicSecretCheck": "list mode at 06:47:38Z: 'the state holds no resources: nothing to do (nothing was changed)' (docs/agent-runs/phase-17/verification/p17-redeploy/live/cleanup-anthropic-list-20261130T064738Z.log)",
+        "stateListAfter": "docs/agent-runs/phase-17/verification/p17-redeploy/live/terraform-state-after-cleanup.txt (empty)",
+        "inventoryBefore": { "taggedEntries": 259, "file": "docs/agent-runs/phase-17/verification/p17-redeploy/live/inventory-before-20261130T062407Z.json", "when": "2026-11-30T06:24:07Z" },
+        "taggedEntriesAfter": 154,
+        "inventoryAfter": "docs/agent-runs/phase-17/verification/p17-redeploy/live/inventory-after-20261130T0650Z.json",
+        "taggedEntriesMeaning": "ecs 105 (99 deregistered task-definition revisions, 3 services, 1 cluster and 2 tasks destroyed in this run), ec2 37 (33 security-group rules, 1 security group, 2 VPC endpoints, 1 flow log, destroyed in this run, stale tag-index entries), elasticmapreduce 12 (terminated clusters of earlier phases); no Neptune, load balancer, CloudFront, DynamoDB, S3, S3 Vectors, Secrets Manager, SQS or Step Functions entry (run-status.md, inventory after entry; counts by type recounted from the file by deploy-engineer)",
+        "retained": "ScholarChainReadOnly role, its attachment and its inline policy (removed from state, left in AWS); the local state file (no resources)",
+        "windowNote": "The signed record bounds the run to 'before the window's latest end (2026-11-29T15:31Z)' and to after the demonstration is recorded. The run followed the human's chat decisions recorded in run-status.md ('until i done the demo'; 'tear down now'); the record was not edited. For the human to confirm at the gate."
       }
     ],
     "retained": [
@@ -661,7 +796,10 @@
     "artifactChecksums.phase17Evidence.sha256 and artifactChecksums.documents.sha256",
     "tests.baseline.sbtTestTotals",
     "tests.phase16.freshCloneSbtCleanCheck.projectOfEachTotal",
-    "tests.final.attempt2.projectOfEachTotal"
+    "tests.final.attempt2.projectOfEachTotal",
+    "phase17Redeploy.applies[1] (full, 188caf2): deploymentRecord, finishedAt and headSha (deploy.sh stopped before writing deployment.json)",
+    "phase17Redeploy: image platform and the digest each running task resolved (releases/course-da9fe95.json images)",
+    "phase17Redeploy: CloudFront URL (redacted in run-status.md), alarm state during the window, loader attempt 2 counters, and the embedding, entity-resolution and loader task-definition revisions after the image-only deploy (releases/course-da9fe95.json)"
   ],
   "abbreviatedValues": [
     "release.notTheLastDeployedCode.commits",

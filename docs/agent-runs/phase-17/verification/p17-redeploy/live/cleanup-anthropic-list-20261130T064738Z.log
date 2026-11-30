@@ -1,0 +1,12 @@
+::step:: check inputs
+::ok:: no Terraform environment inputs (TF_VAR_*, TF_CLI_ARGS*, TF_WORKSPACE, TF_CLI_CONFIG_FILE, TERRAFORM_CONFIG, TF_DATA_DIR)
+::ok:: no gitignored override or auto-loaded variable file under infra/terraform
+::ok:: Terraform workspace default
+::step:: preserve list
+---- preserve list: kept by cleanup; this script never removes these ----
+PRESERVE	local-state	infra/terraform/envs/course/terraform.tfstate (and terraform.tfstate.backup): never deleted; holds no resources after cleanup
+PRESERVE	run-logs	target/cleanup/course-20261130T064738Z/ (init, plan and apply logs, the destroy list)
+PRESERVE	iam-role	ScholarChainReadOnly (in AWS; not in this state, not touched)
+--------------------------------------------------------------------------
+::step:: check the state holds only the Anthropic secret
+::ok:: the state holds no resources: nothing to do (nothing was changed)

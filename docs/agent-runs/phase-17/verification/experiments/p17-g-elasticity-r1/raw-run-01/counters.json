@@ -1,0 +1,9 @@
+{
+  "possibleWorkflowsFromReplays": 0,
+  "replaysConfirmed": 852,
+  "replaysSent": 852,
+  "requestsSent": 16728,
+  "schema": "experiment-counters-v1",
+  "totalQueries": 12,
+  "unit": "POST /v1/query that may start a workflow (real queries); replays and reads are not queries"
+}

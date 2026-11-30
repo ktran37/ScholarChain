@@ -1,0 +1,6 @@
+describe-services (read-only, human, 2026-11-29 about 10:32Z), account ID redacted:
+| desired | name             | rollout   | running | status | taskDefinition                                    |
+| 1       | services         | COMPLETED | 1       | ACTIVE | task-definition/scholarchain-course-services:17   |
+| 1       | graph            | COMPLETED | 1       | ACTIVE | task-definition/scholarchain-course-graph:2       |
+| 0       | embedding-worker | COMPLETED | 0       | ACTIVE | task-definition/scholarchain-course-embedding-worker:17 |
+graph log stream filter '"graph/nodes"' over the last 20 minutes: no event (the services process does not log request paths), so the routing proof is the 200 on /v1/graph/nodes/{id} plus the ALB listener rule; the per-target-group request counts come with the elasticity collector.

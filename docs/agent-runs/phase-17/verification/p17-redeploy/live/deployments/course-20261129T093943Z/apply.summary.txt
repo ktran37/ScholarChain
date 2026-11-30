@@ -1,0 +1,4 @@
+module.foundation.aws_iam_role.readonly: Import complete [id=ScholarChainReadOnly]
+module.foundation.aws_iam_role_policy.readonly_s3vectors: Import complete [id=ScholarChainReadOnly:ScholarChainPlanReadS3Vectors]
+module.foundation.aws_iam_role_policy_attachment.readonly: Import complete [id=ScholarChainReadOnly/arn:aws:iam::aws:policy/ReadOnlyAccess]
+Apply complete! Resources: 3 imported, 247 added, 0 changed, 0 destroyed.

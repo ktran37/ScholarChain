@@ -1,0 +1,21 @@
+::step:: check inputs
+::ok:: no Terraform environment inputs (TF_VAR_*, TF_CLI_ARGS*, TF_WORKSPACE, TF_CLI_CONFIG_FILE, TERRAFORM_CONFIG, TF_DATA_DIR)
+::ok:: no gitignored override or auto-loaded variable file under infra/terraform
+::ok:: Terraform workspace default
+::step:: preserve list (decision D7)
+PRESERVE	local-state	infra/terraform/envs/course/terraform.tfstate (and terraform.tfstate.backup): never deleted; holds no resources after cleanup
+PRESERVE	s3-prefix	s3://scholarchain-course-dd22322b-reports/evidence/ (0 object(s)) -> target/cleanup/course-20261130T062508Z/preserved/evidence (downloaded and counted by --execute before any state change)
+PRESERVE	s3-prefix	s3://scholarchain-course-dd22322b-reports/log-exports/ (0 object(s)) -> target/cleanup/course-20261130T062508Z/preserved/log-exports (downloaded and counted by --execute before any state change)
+PRESERVE	run-logs	target/cleanup/course-20261130T062508Z/ (init, plan and apply logs, the destroy list)
+PRESERVE	iam-role	module.foundation.aws_iam_role.readonly (in AWS; removed from state only)
+PRESERVE	iam-role	module.foundation.aws_iam_role_policy_attachment.readonly (in AWS; removed from state only)
+PRESERVE	iam-role	module.foundation.aws_iam_role_policy.readonly_s3vectors (in AWS; removed from state only)
+::step:: check for resources outside Terraform state (read-only)
+blockers: 0
+::step:: list mode: terraform plan -destroy on a state copy (the real state is not changed)
+::ok:: the state copy no longer holds the 3 read-only role address(es); its other 266 address(es) are unchanged (removed now: 3)
+KEEP	-	module.foundation.aws_iam_role.readonly	(removed from state before the destroy; stays in AWS)
+KEEP	-	module.foundation.aws_iam_role_policy_attachment.readonly	(removed from state before the destroy; stays in AWS)
+KEEP	-	module.foundation.aws_iam_role_policy.readonly_s3vectors	(removed from state before the destroy; stays in AWS)
+DESTROY count: 251
+::ok:: nothing changed. To tear down, a human writes the approval record with destroy-count: 251 and runs --execute

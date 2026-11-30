@@ -1,0 +1,13 @@
+{
+  "environment": "course",
+  "rolledBackTo": "188caf218b81acdd4dc3d9f68e61c3dfa45fdb32",
+  "previousImageTag": "da9fe953fb80d7a055ca9d3f69fa50565547cb29",
+  "headSha": "a3f97a2802d8054e359201b72368a435a5c0c36d",
+  "taskDefinition": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-services:18",
+  "graphTaskDefinition": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-graph:3",
+  "imageDigest": "sha256:b700af8739ccdd5393219abb3cc338a404da02ce38d864816f89a3a7ee035cc6",
+  "batchImage": "present",
+  "batchImageDigest": "sha256:d04d68b6f4c6d372389c161e344d4587d4e2495968ac87aff958740f9b5c9855",
+  "approvalRecord": "docs/agent-runs/phase-17/human-gate-rollback-course-188caf2.md",
+  "finishedAt": "2026-11-29T10:35:24Z"
+}

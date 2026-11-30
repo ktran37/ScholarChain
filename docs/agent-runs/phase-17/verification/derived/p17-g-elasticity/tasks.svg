@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="680" font-family="sans-serif" font-size="11">
+<rect width="1000" height="680" fill="white"/>
+<text x="64" y="18" font-weight="bold">ECS tasks, api service services (x: minutes after 2026-11-29T10:49:57.414Z)</text>
+<line x1="64" y1="294.0" x2="740.0" y2="294.0" stroke="black"/>
+<line x1="64" y1="294.0" x2="64" y2="40.0" stroke="black"/>
+<line x1="64.0" y1="294.0" x2="64.0" y2="298.0" stroke="black"/>
+<text x="64.0" y="310.0" text-anchor="middle">0</text>
+<line x1="131.6" y1="294.0" x2="131.6" y2="298.0" stroke="black"/>
+<text x="131.6" y="310.0" text-anchor="middle">1.25</text>
+<line x1="199.2" y1="294.0" x2="199.2" y2="298.0" stroke="black"/>
+<text x="199.2" y="310.0" text-anchor="middle">2.5</text>
+<line x1="266.8" y1="294.0" x2="266.8" y2="298.0" stroke="black"/>
+<text x="266.8" y="310.0" text-anchor="middle">3.75</text>
+<line x1="334.4" y1="294.0" x2="334.4" y2="298.0" stroke="black"/>
+<text x="334.4" y="310.0" text-anchor="middle">5</text>
+<line x1="402.0" y1="294.0" x2="402.0" y2="298.0" stroke="black"/>
+<text x="402.0" y="310.0" text-anchor="middle">6.25</text>
+<line x1="469.6" y1="294.0" x2="469.6" y2="298.0" stroke="black"/>
+<text x="469.6" y="310.0" text-anchor="middle">7.5</text>
+<line x1="537.2" y1="294.0" x2="537.2" y2="298.0" stroke="black"/>
+<text x="537.2" y="310.0" text-anchor="middle">8.75</text>
+<line x1="604.8" y1="294.0" x2="604.8" y2="298.0" stroke="black"/>
+<text x="604.8" y="310.0" text-anchor="middle">10</text>
+<line x1="672.4" y1="294.0" x2="672.4" y2="298.0" stroke="black"/>
+<text x="672.4" y="310.0" text-anchor="middle">11.25</text>
+<line x1="740.0" y1="294.0" x2="740.0" y2="298.0" stroke="black"/>
+<text x="740.0" y="310.0" text-anchor="middle">12.5</text>
+<line x1="64" y1="294.0" x2="740.0" y2="294.0" stroke="#eeeeee"/>
+<text x="58" y="298.0" text-anchor="end">0</text>
+<line x1="64" y1="230.5" x2="740.0" y2="230.5" stroke="#eeeeee"/>
+<text x="58" y="234.5" text-anchor="end">1</text>
+<line x1="64" y1="167.0" x2="740.0" y2="167.0" stroke="#eeeeee"/>
+<text x="58" y="171.0" text-anchor="end">2</text>
+<line x1="64" y1="103.5" x2="740.0" y2="103.5" stroke="#eeeeee"/>
+<text x="58" y="107.5" text-anchor="end">3</text>
+<line x1="64" y1="40.0" x2="740.0" y2="40.0" stroke="#eeeeee"/>
+<text x="58" y="44.0" text-anchor="end">4</text>
+<text x="402.0" y="332.0" text-anchor="middle">minutes after the run start (UTC; shared by every panel)</text>
+<text x="14" y="167.0" transform="rotate(-90 14 167.0)" text-anchor="middle">tasks</text>
+<line x1="64.0" y1="294.0" x2="64.0" y2="40.0" stroke="#777777" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="66.0" y="49.0" font-size="9" fill="#777777">baseline start</text>
+<line x1="226.2" y1="294.0" x2="226.2" y2="40.0" stroke="#777777" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="228.2" y="59.0" font-size="9" fill="#777777">burst start</text>
+<line x1="226.8" y1="294.0" x2="226.8" y2="40.0" stroke="#bbbbbb" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="228.8" y="69.0" font-size="9" fill="#bbbbbb">2 clients</text>
+<line x1="388.5" y1="294.0" x2="388.5" y2="40.0" stroke="#bbbbbb" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="390.5" y="79.0" font-size="9" fill="#bbbbbb">4 clients</text>
+<line x1="550.8" y1="294.0" x2="550.8" y2="40.0" stroke="#bbbbbb" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="552.8" y="69.0" font-size="9" fill="#bbbbbb">8 clients</text>
+<polyline fill="none" stroke="#1f77b4" stroke-width="3.0" points="64.7,230.5 118.6,230.5 118.6,230.5 173.2,230.5 173.2,230.5 226.8,230.5 226.8,230.5 227.7,230.5 227.7,230.5 282.9,230.5 282.9,230.5 337.4,230.5 337.4,230.5 392.0,230.5 392.0,230.5 446.5,230.5 446.5,230.5 501.1,230.5 501.1,230.5 555.7,230.5 555.7,230.5 610.3,230.5 610.3,230.5 664.8,230.5 664.8,230.5 692.6,230.5 692.6,230.5"/>
+<text x="760" y="54" fill="#1f77b4">desired</text>
+<polyline fill="none" stroke="#2ca02c" stroke-width="1.6" stroke-dasharray="7,4" points="64.7,230.5 118.6,230.5 118.6,230.5 173.2,230.5 173.2,230.5 226.8,230.5 226.8,230.5 227.7,230.5 227.7,230.5 282.9,230.5 282.9,230.5 337.4,230.5 337.4,230.5 392.0,230.5 392.0,230.5 446.5,230.5 446.5,230.5 501.1,230.5 501.1,230.5 555.7,230.5 555.7,230.5 610.3,230.5 610.3,230.5 664.8,230.5 664.8,230.5 692.6,230.5 692.6,230.5"/>
+<text x="760" y="70" fill="#2ca02c">running</text>
+<text x="760" y="86" font-size="9">red: 0 Successful scaling activities</text>
+<text x="760" y="98" font-size="9">in the run window (StartTime, UTC)</text>
+<text x="760" y="110" font-size="9">grey: phases and graph steps</text>
+<text x="64" y="358" font-weight="bold">ECS tasks, graph service graph (x: minutes after 2026-11-29T10:49:57.414Z)</text>
+<line x1="64" y1="634.0" x2="740.0" y2="634.0" stroke="black"/>
+<line x1="64" y1="634.0" x2="64" y2="380.0" stroke="black"/>
+<line x1="64.0" y1="634.0" x2="64.0" y2="638.0" stroke="black"/>
+<text x="64.0" y="650.0" text-anchor="middle">0</text>
+<line x1="131.6" y1="634.0" x2="131.6" y2="638.0" stroke="black"/>
+<text x="131.6" y="650.0" text-anchor="middle">1.25</text>
+<line x1="199.2" y1="634.0" x2="199.2" y2="638.0" stroke="black"/>
+<text x="199.2" y="650.0" text-anchor="middle">2.5</text>
+<line x1="266.8" y1="634.0" x2="266.8" y2="638.0" stroke="black"/>
+<text x="266.8" y="650.0" text-anchor="middle">3.75</text>
+<line x1="334.4" y1="634.0" x2="334.4" y2="638.0" stroke="black"/>
+<text x="334.4" y="650.0" text-anchor="middle">5</text>
+<line x1="402.0" y1="634.0" x2="402.0" y2="638.0" stroke="black"/>
+<text x="402.0" y="650.0" text-anchor="middle">6.25</text>
+<line x1="469.6" y1="634.0" x2="469.6" y2="638.0" stroke="black"/>
+<text x="469.6" y="650.0" text-anchor="middle">7.5</text>
+<line x1="537.2" y1="634.0" x2="537.2" y2="638.0" stroke="black"/>
+<text x="537.2" y="650.0" text-anchor="middle">8.75</text>
+<line x1="604.8" y1="634.0" x2="604.8" y2="638.0" stroke="black"/>
+<text x="604.8" y="650.0" text-anchor="middle">10</text>
+<line x1="672.4" y1="634.0" x2="672.4" y2="638.0" stroke="black"/>
+<text x="672.4" y="650.0" text-anchor="middle">11.25</text>
+<line x1="740.0" y1="634.0" x2="740.0" y2="638.0" stroke="black"/>
+<text x="740.0" y="650.0" text-anchor="middle">12.5</text>
+<line x1="64" y1="634.0" x2="740.0" y2="634.0" stroke="#eeeeee"/>
+<text x="58" y="638.0" text-anchor="end">0</text>
+<line x1="64" y1="570.5" x2="740.0" y2="570.5" stroke="#eeeeee"/>
+<text x="58" y="574.5" text-anchor="end">1</text>
+<line x1="64" y1="507.0" x2="740.0" y2="507.0" stroke="#eeeeee"/>
+<text x="58" y="511.0" text-anchor="end">2</text>
+<line x1="64" y1="443.5" x2="740.0" y2="443.5" stroke="#eeeeee"/>
+<text x="58" y="447.5" text-anchor="end">3</text>
+<line x1="64" y1="380.0" x2="740.0" y2="380.0" stroke="#eeeeee"/>
+<text x="58" y="384.0" text-anchor="end">4</text>
+<text x="402.0" y="672.0" text-anchor="middle">minutes after the run start (UTC; shared by every panel)</text>
+<text x="14" y="507.0" transform="rotate(-90 14 507.0)" text-anchor="middle">tasks</text>
+<line x1="64.0" y1="634.0" x2="64.0" y2="380.0" stroke="#777777" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="66.0" y="389.0" font-size="9" fill="#777777">baseline start</text>
+<line x1="226.2" y1="634.0" x2="226.2" y2="380.0" stroke="#777777" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="228.2" y="399.0" font-size="9" fill="#777777">burst start</text>
+<line x1="226.8" y1="634.0" x2="226.8" y2="380.0" stroke="#bbbbbb" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="228.8" y="409.0" font-size="9" fill="#bbbbbb">2 clients</text>
+<line x1="388.5" y1="634.0" x2="388.5" y2="380.0" stroke="#bbbbbb" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="390.5" y="419.0" font-size="9" fill="#bbbbbb">4 clients</text>
+<line x1="550.8" y1="634.0" x2="550.8" y2="380.0" stroke="#bbbbbb" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="552.8" y="409.0" font-size="9" fill="#bbbbbb">8 clients</text>
+<polyline fill="none" stroke="#1f77b4" stroke-width="3.0" points="64.7,570.5 118.6,570.5 118.6,570.5 173.2,570.5 173.2,570.5 226.8,570.5 226.8,570.5 227.7,570.5 227.7,570.5 282.9,570.5 282.9,570.5 337.4,570.5 337.4,570.5 392.0,570.5 392.0,570.5 446.5,570.5 446.5,570.5 501.1,570.5 501.1,570.5 555.7,570.5 555.7,570.5 610.3,570.5 610.3,570.5 664.8,570.5 664.8,570.5 692.6,570.5 692.6,570.5"/>
+<text x="760" y="394" fill="#1f77b4">desired</text>
+<polyline fill="none" stroke="#2ca02c" stroke-width="1.6" stroke-dasharray="7,4" points="64.7,570.5 118.6,570.5 118.6,570.5 173.2,570.5 173.2,570.5 226.8,570.5 226.8,570.5 227.7,570.5 227.7,570.5 282.9,570.5 282.9,570.5 337.4,570.5 337.4,570.5 392.0,570.5 392.0,570.5 446.5,570.5 446.5,570.5 501.1,570.5 501.1,570.5 555.7,570.5 555.7,570.5 610.3,570.5 610.3,570.5 664.8,570.5 664.8,570.5 692.6,570.5 692.6,570.5"/>
+<text x="760" y="410" fill="#2ca02c">running</text>
+<text x="760" y="426" font-size="9">red: 0 Successful scaling activities</text>
+<text x="760" y="438" font-size="9">in the run window (StartTime, UTC)</text>
+<text x="760" y="450" font-size="9">grey: phases and graph steps</text>
+</svg>

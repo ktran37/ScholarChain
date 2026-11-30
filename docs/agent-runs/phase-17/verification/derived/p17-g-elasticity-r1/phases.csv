@@ -1,0 +1,15 @@
+phase,graphStepClients,service,ecsService,startedAt,endedAt,seconds,secondsSource,requests,requestsPerMinute,p50Ms,p95Ms,p99Ms,non2xx,errorRate,status429,status5xxOrNoAnswer
+baseline,,api,services,2026-11-29T11:25:47.493Z,2026-11-29T11:28:47.497Z,180.004,phases.jsonl end event seconds,19,6.333192595720096,207,13070,13070,0,0.0,0,0
+baseline,,graph,graph,2026-11-29T11:25:47.493Z,2026-11-29T11:28:47.497Z,180.004,phases.jsonl end event seconds,18,5.999866669629564,336,642,642,0,0.0,0,0
+burst,,api,services,2026-11-29T11:28:47.498Z,2026-11-29T11:38:47.660Z,600.16,phases.jsonl end event seconds,2468,246.7342042122101,113,248,703,0,0.0,0,0
+burst,,graph,graph,2026-11-29T11:28:47.498Z,2026-11-29T11:38:47.660Z,600.16,phases.jsonl end event seconds,12823,1281.9581444948014,185,403,561,0,0.0,0,0
+low,,api,services,2026-11-29T11:38:47.660Z,2026-11-29T11:58:47.664Z,1200.001,phases.jsonl end event seconds,200,9.999991666673612,176,264,421,0,0.0,0,0
+low,,graph,graph,2026-11-29T11:38:47.660Z,2026-11-29T11:58:47.664Z,1200.001,phases.jsonl end event seconds,1200,59.999950000041665,146,203,311,0,0.0,0,0
+collection,,api,services,2026-11-29T11:58:47.665Z,not recorded,not recorded,no end event in phases.jsonl,0,not recorded,not recorded,not recorded,not recorded,0,not recorded,0,0
+collection,,graph,graph,2026-11-29T11:58:47.665Z,not recorded,not recorded,no end event in phases.jsonl,0,not recorded,not recorded,not recorded,not recorded,0,not recorded,0,0
+burst,2,api,services,2026-11-29T11:28:48.026Z,2026-11-29T11:31:47.551Z,179.525,step start to the next step or the burst end (phases.jsonl timestamps),741,247.6535301490043,113,197,284,0,0.0,0,0
+burst,2,graph,graph,2026-11-29T11:28:48.026Z,2026-11-29T11:31:47.551Z,179.525,step start to the next step or the burst end (phases.jsonl timestamps),1953,652.7224620526389,165,315,408,0,0.0,0,0
+burst,4,api,services,2026-11-29T11:31:47.551Z,2026-11-29T11:34:47.662Z,180.111,step start to the next step or the burst end (phases.jsonl timestamps),750,249.84592834418777,110,226,522,0,0.0,0,0
+burst,4,graph,graph,2026-11-29T11:31:47.551Z,2026-11-29T11:34:47.662Z,180.111,step start to the next step or the burst end (phases.jsonl timestamps),3509,1168.94581674634,173,367,498,0,0.0,0,0
+burst,8,api,services,2026-11-29T11:34:47.662Z,2026-11-29T11:38:47.660Z,239.998,step start to the next step or the burst end (phases.jsonl timestamps),975,243.75203126692725,115,298,1859,0,0.0,0,0
+burst,8,graph,graph,2026-11-29T11:34:47.662Z,2026-11-29T11:38:47.660Z,239.998,step start to the next step or the burst end (phases.jsonl timestamps),7361,1840.265335544463,196,443,610,0,0.0,0,0

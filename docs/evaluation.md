@@ -411,7 +411,7 @@ Each item is also in its section. None was removed.
 6. 30.28 % of works have no author edge, 66.34 % of topics and 100 % of institutions are orphans, and there are no affiliation edges (section 3.1).
 7. In the headline questions the vector lists were empty for 24 of 25, fusion equals graph-only, and the 10 text-style questions were refused at planning, so no retrieval was tried for them (section 4.1).
 8. 12 of 21 answers had a claim removed, and all 19 unsupported claims failed the verifier's wording check; false abstentions are 3 of 24; the lowest human ratings are 2, for p03, p07 and p08 (section 5.1).
-9. The API never scaled out (section 6.1). B4 ran out of memory on `db.t4g.medium` ([p15-readme]). A and B attempts before the final chains failed. C-r2 and C-r3 have exit 3 although they drained; C attempt 1 has no record.
+9. The API never scaled out in Phase 15 (section 6.1); in Phase 17's Experiment G it scaled out 1 to 3 and back in to 1, and the graph service did not scale ([experiments.md](experiments.md#28-experiment-g-api-and-graph-service-elasticity-phase-17)). B4 ran out of memory on `db.t4g.medium` ([p15-readme]). A and B attempts before the final chains failed. C-r2 and C-r3 have exit 3 although they drained; C attempt 1 has no record.
 10. Graded nDCG is not applicable, and the OpenSearch comparison is missing (section 4.1).
 11. The recheck row for C-r3 in the performance output has negative delays and is not used (section 6.1).
 12. The held-out run manifest still carries the text that no real model was called (section 2.1).

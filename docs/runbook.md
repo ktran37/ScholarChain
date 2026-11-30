@@ -2,7 +2,7 @@
 
 How to deploy, check, repair, roll back and remove the `course` environment. The scripts' own `--help` text is authoritative; [scripts/README.md](../scripts/README.md) summarises it and [infra/terraform/README.md](../infra/terraform/README.md) has the detail.
 
-**Current state: nothing is deployed.** The stack was removed on 2026-11-23 and the Phase 16 key store on 2026-11-24 (section 8).
+**Current state: nothing is deployed.** The stack was removed on 2026-11-23 and the Phase 16 key store on 2026-11-24. The Phase 17 redeploy ran from 2026-11-29T09:31:30Z and was removed on 2026-11-30, "251 destroyed" (section 8; [Phase 17 run log](agent-runs/phase-17/run-status.md)).
 
 | Label | Meaning |
 |---|---|
@@ -59,7 +59,7 @@ AWS_PROFILE=scholarchain-tf scripts/deploy.sh --env course \
   --approval-record docs/agent-runs/<phase>/human-gate-deploy-<...>.md --execute
 ```
 
-Archived run, not replayed: "Apply complete! Resources: 4 added" on 2026-11-19 (third attempt; section 4) and on 2026-11-21 ([Phase 15 log](agent-runs/phase-15/run-status.md)).
+Archived run, not replayed: "Apply complete! Resources: 4 added" on 2026-11-19 (third attempt; section 4), on 2026-11-21 ([Phase 15 log](agent-runs/phase-15/run-status.md)) and on 2026-11-29 ([deployment record](agent-runs/phase-17/verification/p17-redeploy/live/deployments/course-20261129T093130Z/deployment.json), [Phase 17 log](agent-runs/phase-17/run-status.md)).
 
 ### 2.4 Full plan
 
@@ -100,15 +100,15 @@ AWS_PROFILE=scholarchain-tf scripts/deploy.sh --env course \
 
 During the **first** full apply, from a second terminal, put the three secret values in place as soon as the entries exist ([Terraform README](../infra/terraform/README.md), "Deploy order", step 2). The services read the model keys once at startup and exit with code 2 when one is missing.
 
-The script pushes the images, applies the one plan file, waits for a stable service, checks the running revision and runs the smoke test. Archived runs, not replayed: seven apply attempts in Phase 14, four of them successful ([report, section 2](../reports/deployments/phase-14-course-2026-11-19.md)) and the Phase 15 deploys ([records](agent-runs/phase-15/)).
+The script pushes the images, applies the one plan file, waits for a stable service, checks the running revision and runs the smoke test. Archived runs, not replayed: seven apply attempts in Phase 14, four of them successful ([report, section 2](../reports/deployments/phase-14-course-2026-11-19.md)), the Phase 15 deploys ([records](agent-runs/phase-15/)) and the Phase 17 deploys of 2026-11-29: a full deploy at image `188caf2` that applied but stopped at the graph service (section 4), then an image-only deploy to `da9fe95` with its smoke test passing ([deployment record](agent-runs/phase-17/verification/p17-redeploy/live/deployments/course-20261129T102542Z/deployment.json); [deployment report](../reports/deployments/phase-17-course-2026-11-29.md)).
 
-With an empty store the default smoke question abstains. Load data (2.7) or pass `--smoke-question`, or use `--skip-smoke` and run the smoke test by hand, as Phases 14 and 15 did.
+With an empty store the default smoke question abstains. Load data (2.7) or pass `--smoke-question`, or use `--skip-smoke` and run the smoke test by hand, as Phases 14 and 15 did. Phase 17 used `--skip-smoke` for the full deploy (before the load) and `--smoke-question` for the image-only deploy.
 
 ### 2.7 Load data
 
 Order: stage inputs, Hadoop, entity resolution, Spark, loader. Each step has its own record. Commands: [scripts/README.md](../scripts/README.md) sections `stage-dblp-prefix.sh`, `run-bounded-pipeline.sh` and `run-batch-task.sh`, and [Terraform README](../infra/terraform/README.md) "Deploy order" steps 5 to 7. Archived runs, not replayed: Experiments A and B ([experiments.md](experiments.md#2-results-per-experiment)).
 
-The loader often needs more than one pass: each pass polls Neptune once, so a later pass records the load as finished. Experiment A needed three passes ([experiments.md](experiments.md#6-limitations), item 11). An exit 5 (INCOMPLETE) that is waiting on Neptune is not a failure; a load status of FAILED is.
+The loader often needs more than one pass: each pass polls Neptune once, so a later pass records the load as finished. Experiment A needed three passes ([experiments.md](experiments.md#6-limitations), item 11). An exit 5 (INCOMPLETE) that is waiting on Neptune is not a failure; a load status of FAILED is. The Phase 17 redeploy loaded the committed Phase 7 sample run with one loader task and no EMR run: attempt 1 ended exit 5 INCOMPLETE, attempt 2 under a new record SUCCEEDED ([attempt 1](agent-runs/phase-17/verification/p17-redeploy/live/batch-tasks/course-loader-20261129T101803Z/batch-task.json), [attempt 2](agent-runs/phase-17/verification/p17-redeploy/live/batch-tasks/course-loader-20261129T102339Z/batch-task.json)).
 
 ## 3. Smoke tests
 
@@ -128,13 +128,13 @@ AWS_PROFILE=scholarchain-tf scripts/smoke-test.sh --env course \
   --no-topic --year-from 1996 --year-to 2009
 ```
 
-Passed at 2026-11-22T00:26:14Z; saved responses in [smoke-after-a4/course-20261122T002614Z](agent-runs/phase-15/verification/smoke-after-a4/course-20261122T002614Z/). Six earlier attempts that night did not pass (one 504, five abstentions) and are kept beside it. Phase 14's passing run is in the [Phase 14 gate record](agent-runs/phase-14/human-gate.md).
+Passed at 2026-11-22T00:26:14Z; saved responses in [smoke-after-a4/course-20261122T002614Z](agent-runs/phase-15/verification/smoke-after-a4/course-20261122T002614Z/). Six earlier attempts that night did not pass (one 504, five abstentions) and are kept beside it. Phase 14's passing run is in the [Phase 14 gate record](agent-runs/phase-14/human-gate.md). In Phase 17 the smoke test passed three times on 2026-11-29 on the Phase 7 sample, with the question "Who are the coauthors of Randal E. Bryant between 1996 and 2009?" and `--no-topic`: in the image-only deploy at 10:28:50Z, and by hand after each rollback leg, at 10:35:42Z and 10:41:10Z. Each passed every step, step 4b included ([saved bodies](agent-runs/phase-17/verification/p17-redeploy/live/smoke/), [Phase 17 log](agent-runs/phase-17/run-status.md)).
 
-Checks, in order: HTTP redirects to HTTPS, `/healthz`, `/readyz`, one bounded query (200, or 202 and poll), one evidence item, an idempotent replay, and 401 without a token. Since late fix P10-LATE-01 (2026-11-28) the script also sends `GET /v1/graph/nodes/{nodeId}` for the first researcher of the answer (step 4b), which the ALB routes to the graph service, and `deploy.sh` and `rollback.sh` wait for and check the graph service after the API service. These steps were tested offline only; the passing runs above predate them. After the first apply of that shape, `/v1/graph/*` answers 503 until the graph tasks are healthy, and the smoke test fails if the answer lists no researcher ([infra report](agent-runs/phase-10/agent-reports/P10-LATE-01b-infra-engineer.md), RISKS; [review](agent-runs/phase-10/reviews/P10-LATE-01-code-reviewer.md), findings 6 and 8).
+Checks, in order: HTTP redirects to HTTPS, `/healthz`, `/readyz`, one bounded query (200, or 202 and poll), one evidence item, an idempotent replay, and 401 without a token. Since late fix P10-LATE-01 (2026-11-28) the script also sends `GET /v1/graph/nodes/{nodeId}` for the first researcher of the answer (step 4b), which the ALB routes to the graph service, and `deploy.sh` and `rollback.sh` wait for and check the graph service after the API service. The Phase 15 runs above predate these steps; the three Phase 17 runs exercised them on AWS (step 4b: `GET /v1/graph/nodes/orcid:0000-0001-5024-6613`, a Researcher node, HTTP 200 through the graph route, [response](agent-runs/phase-17/verification/p17-redeploy/live/smoke/course-20261129T102850Z/graph-node.body)). The API service's 404 for `/v1/graph/*` cannot be reached from outside and is shown by offline tests only. After the first apply of that shape, `/v1/graph/*` answers 503 until the graph tasks are healthy, and the smoke test fails if the answer lists no researcher ([infra report](agent-runs/phase-10/agent-reports/P10-LATE-01b-infra-engineer.md), RISKS; [review](agent-runs/phase-10/reviews/P10-LATE-01-code-reviewer.md), findings 6 and 8).
 
 ## 4. Common failures
 
-Each row happened. Sources: Phase 14 [run status](agent-runs/phase-14/run-status.md) and [report](../reports/deployments/phase-14-course-2026-11-19.md); Phase 15 [run status](agent-runs/phase-15/run-status.md) and [experiments.md section 5](experiments.md#5-failures-and-attempts).
+Each row happened. Sources: Phase 14 [run status](agent-runs/phase-14/run-status.md) and [report](../reports/deployments/phase-14-course-2026-11-19.md); Phase 15 [run status](agent-runs/phase-15/run-status.md) and [experiments.md section 5](experiments.md#5-failures-and-attempts); Phase 17 [run status](agent-runs/phase-17/run-status.md) (rows marked P17).
 
 ### Deploy and access
 
@@ -148,6 +148,10 @@ Each row happened. Sources: Phase 14 [run status](agent-runs/phase-14/run-status
 | "approval record is not tracked by git" | the record was not committed before `--execute` | commit the record, rerun; nothing had changed |
 | API task 0 of 1 running | model keys not in place yet | put the values in place; ECS replaces the task |
 | full apply: "The field AllocationStrategy is not supported by Step Functions" | first state-machine render with a task fleet | field removed (P15-WO-19) |
+| P17: full deploy applies, then "service graph did not become stable"; graph rollout FAILED by the circuit breaker, tasks exit 2 | the graph tasks started before the model keys were in place; the breaker stopped the rollout while the API service recovered by itself | the image-only deploy made a new graph task definition and the service came up; no manual service update |
+| P17: during an apply, "Credentials were refreshed, but the refreshed credentials are still expired" | the human's AWS sign-in session expired; separately, an exported read-only session overrode `AWS_PROFILE` | sign in again; unset the exported variables in the apply terminal |
+| P17: cleanup list mode with the read-only profile fails at `terraform plan -destroy`: "failed to load assume role" | the Terraform provider cannot use that sign-in | export the read-only keys first, as the [Terraform README](../infra/terraform/README.md) says; nothing had changed |
+| P17: every experiment request answers 401 | the API auth header file was written for the previous stack | run `scripts/write-api-auth-header.sh` for the new stack; the G retry stops itself when its first 3 requests answer 401 or 403 |
 
 ### Batch and pipeline
 
@@ -179,7 +183,14 @@ Each row happened. Sources: Phase 14 [run status](agent-runs/phase-14/run-status
 
 ## 5. Rollback
 
-**Never run on AWS.** No rollback was needed in Phase 14 ([report, section 8](../reports/deployments/phase-14-course-2026-11-19.md)), and no rollback record exists in later phases. Shown by [test-rollback.sh](../scripts/test/test-rollback.sh) and the offline [image_tag_change test](../infra/terraform/envs/course/tests/image_tag_change.tftest.hcl).
+**Run twice on AWS, on 2026-11-29 (archived runs, not replayed).** No rollback was needed in Phase 14 ([report, section 8](../reports/deployments/phase-14-course-2026-11-19.md)) or Phase 15. In the Phase 17 redeploy the human ran it as a planned exercise, each leg under its own signed record:
+
+| Leg | Record | No-drift plan | Rollback plan | Result | Smoke test |
+|---|---|---|---|---|---|
+| 10:32:16Z, `da9fe95` back to `188caf2` | [record](agent-runs/phase-17/human-gate-rollback-course-188caf2.md) | empty, "No changes" ([log](agent-runs/phase-17/verification/p17-redeploy/live/rollbacks/course-20261129T103216Z/no-drift.log)) | 0 create, 4 update, 6 replace (task definitions), 0 delete, destructive 0 | "6 added, 4 changed, 6 destroyed"; `services:18` and `graph:3` at `188caf2` ([rollback.json](agent-runs/phase-17/verification/p17-redeploy/live/rollbacks/course-20261129T103216Z/rollback.json)) | passed by hand at 10:35:42Z, step 4b included ([bodies](agent-runs/phase-17/verification/p17-redeploy/live/smoke/course-20261129T103542Z/)) |
+| 10:36:41Z, `188caf2` forward to `da9fe95` | [record](agent-runs/phase-17/human-gate-rollback-course-da9fe95.md) | empty ([log](agent-runs/phase-17/verification/p17-redeploy/live/rollbacks/course-20261129T103641Z/no-drift.log)) | 0 create, 4 update, 6 replace, 0 delete, destructive 0 | "6 added, 4 changed, 6 destroyed"; `services:19` and `graph:4` at `da9fe95` ([rollback.json](agent-runs/phase-17/verification/p17-redeploy/live/rollbacks/course-20261129T103641Z/rollback.json)) | passed by hand at 10:41:10Z ([bodies](agent-runs/phase-17/verification/p17-redeploy/live/smoke/course-20261129T104110Z/)) |
+
+Plan counts and times: [Phase 17 run log](agent-runs/phase-17/run-status.md). Both legs used `--skip-smoke`, and the human ran the smoke test by hand with the sample question, because the script's own smoke test uses its default question, which may abstain on the sample data ([redeploy plan](agent-runs/phase-17/redeploy-plan.md), section 5, step 13). `188caf2` and `da9fe95` run the same code (they differ only in `docs/agent-runs/phase-17/commit.txt`, [redeploy plan](agent-runs/phase-17/redeploy-plan.md), section 1), so the exercise shows the mechanism (new task-definition revisions, image digests, revision check, smoke test), not a change of behaviour. The offline tests are [test-rollback.sh](../scripts/test/test-rollback.sh) and the [image_tag_change test](../infra/terraform/envs/course/tests/image_tag_change.tftest.hcl).
 
 1. Write and commit `human-gate-rollback-<...>.md`:
 
@@ -201,7 +212,7 @@ Each row happened. Sources: Phase 14 [run status](agent-runs/phase-14/run-status
 
 3. The script refuses if either image is missing, if `HEAD` has drifted from what is deployed, or if the plan touches anything an image tag does not. It then applies, checks the revision and runs the smoke test.
 
-Limits: it rolls back images only. Infrastructure rolls back by planning and deploying an earlier commit. ECR keeps the last 5 images. Data does not roll back. Do not roll the batch image back to a version before loader rule `storage-loader/10` while a loader run is open ([scripts/README.md](../scripts/README.md), `rollback.sh`). The ECS deployment circuit breaker rolls back a failed service deployment by itself; no such event is recorded.
+Limits: it rolls back images only. Infrastructure rolls back by planning and deploying an earlier commit. ECR keeps the last 5 images. Data does not roll back. Do not roll the batch image back to a version before loader rule `storage-loader/10` while a loader run is open ([scripts/README.md](../scripts/README.md), `rollback.sh`). The ECS deployment circuit breaker rolls back a failed service deployment by itself. In Phase 17 it stopped the first graph rollout ("tasks failed to start", section 4); a rollback by the breaker is not recorded.
 
 ## 6. Incident escalation
 
@@ -255,10 +266,13 @@ Archived runs, not replayed. If `--execute` fails part way, follow [Terraform RE
 | Phase 14, 2026-11-19 | 241 | 241 destroyed | [record](agent-runs/phase-14/human-gate-cleanup-course-2026-11-19.md), [log](agent-runs/phase-14/run-status.md) |
 | Phase 15, 2026-11-23 | 242 | 242 destroyed | [record](agent-runs/phase-15/human-gate-cleanup-course-2026-11-23.md), [inventory](agent-runs/phase-15/verification/inventory-after-cleanup/README.md) |
 | Phase 16, 2026-11-24 | 1 | state empty | [record](agent-runs/phase-16/human-gate-cleanup-anthropic-secret.md), [inventory](agent-runs/phase-16/verification/inventory-cleanup/README.md) |
+| Phase 17, 2026-11-30 | 251 | 251 destroyed, read-only role kept; then `--anthropic-secret` list mode: "the state holds no resources" | [record](agent-runs/phase-17/human-gate-cleanup-course-2026-11-29.md), [list](agent-runs/phase-17/verification/p17-redeploy/live/cleanup-list-20261130T062508Z.summary.txt), [execute](agent-runs/phase-17/verification/p17-redeploy/live/cleanup-execute-20261130T062549Z.summary.txt), [key entry](agent-runs/phase-17/verification/p17-redeploy/live/cleanup-anthropic-list-20261130T064738Z.log) |
+
+The Phase 17 record named a condition, the human's word that the demonstration was recorded; on 2026-11-30 the human decided "tear down now" with no live recording, which took its place, and the signed record was not edited ([Phase 17 log](agent-runs/phase-17/run-status.md)).
 
 ### 8.2 Resource classes (README "Cleanup requirements")
 
-State after the Phase 15 teardown. "Destroyed" means it was in the 242 resources of the signed destroy.
+State after the Phase 15 teardown. "Destroyed" means it was in the 242 resources of the signed destroy. The Phase 17 teardown left the same classes destroyed, with the Phase 17 counts in 8.3: Neptune (no snapshot), DynamoDB, S3 Vectors, ECR, the 7 S3 buckets (preserve prefixes `evidence/` and `log-exports/` held 0 objects), the three Secrets Manager entries, CloudFront, the load balancer and the VPC are in its destroy log ([execute log](agent-runs/phase-17/verification/p17-redeploy/live/cleanup-execute-20261130T062549Z.summary.txt)).
 
 | Class | Final state | Checked by |
 |---|---|---|
@@ -277,10 +291,10 @@ State after the Phase 15 teardown. "Destroyed" means it was in the 242 resources
 
 ### 8.3 Inventories
 
-| When | Phase 14 | Phase 15 | Phase 16 |
-|---|---|---|---|
-| before | list mode, 241, in the [log](agent-runs/phase-14/run-status.md) | list mode, 242; the tagged-resource query was **not run** and cannot be made now | Terraform state lists; account-wide **not run** |
-| after | state empty, in the log; tagged inventory not recorded | [archived](agent-runs/phase-15/verification/inventory-after-cleanup/README.md): 92 tagged entries, each explained, none billable | [archived](agent-runs/phase-16/verification/inventory-cleanup/README.md): Secrets Manager only |
+| When | Phase 14 | Phase 15 | Phase 16 | Phase 17 |
+|---|---|---|---|---|
+| before | list mode, 241, in the [log](agent-runs/phase-14/run-status.md) | list mode, 242; the tagged-resource query was **not run** and cannot be made now | Terraform state lists; account-wide **not run** | list mode, 251; tagged-resource query, 259 entries, including inactive entries of earlier phases ([inventory](agent-runs/phase-17/verification/p17-redeploy/live/inventory-before-20261130T062407Z.json)) |
+| after | state empty, in the log; tagged inventory not recorded | [archived](agent-runs/phase-15/verification/inventory-after-cleanup/README.md): 92 tagged entries, each explained, none billable | [archived](agent-runs/phase-16/verification/inventory-cleanup/README.md): Secrets Manager only | `terraform state list` empty ([file](agent-runs/phase-17/verification/p17-redeploy/live/terraform-state-after-cleanup.txt)); 154 tagged entries: ecs 105 (99 INACTIVE task-definition revisions, and services, cluster and tasks destroyed in this run), ec2 37 (security-group rules, the default security group, 2 VPC endpoints and the flow log, destroyed in this run per the log), 12 terminated EMR clusters of earlier phases. No Neptune, load balancer, CloudFront, DynamoDB, S3, S3 Vectors, Secrets Manager, SQS or Step Functions entry ([inventory](agent-runs/phase-17/verification/p17-redeploy/live/inventory-after-20261130T0650Z.json), breakdown in the [Phase 17 log](agent-runs/phase-17/run-status.md)). A later inventory to show the stale entries cleared is not recorded |
 
 ### 8.4 Retained, and why
 
@@ -292,4 +306,4 @@ State after the Phase 15 teardown. "Destroyed" means it was in the 242 resources
 | local Terraform state, backups, `target/` logs | gitignored, local evidence. A backup is the full pre-teardown state: treat it as sensitive |
 | committed evidence under `docs/agent-runs/` | grading; must not be deleted before the instructor approves its archive |
 
-**Planned cleanup date:** done; there is nothing left to remove. If the stack is redeployed for a demonstration (a human decision, not planned), it needs its own deploy records and a same-day cleanup record. The human should decide when to delete the read-only role and whether to restore the region policy.
+**Planned cleanup date:** done; there is nothing left to remove. The last teardown, of the Phase 17 redeploy, finished on 2026-11-30 at about 06:47Z. Any later redeploy needs its own deploy records and a cleanup record. The human should decide when to delete the read-only role and whether to restore the region policy.

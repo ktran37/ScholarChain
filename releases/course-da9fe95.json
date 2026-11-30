@@ -1,0 +1,237 @@
+{
+  "schema": "release-record-v1",
+  "schemaNote": "Same format as releases/course-54260c8.json (introduced by deploy-engineer under P14-WO-08). Written by deploy-engineer under P17-RD-WO-07 on 2026-11-30, after the teardown, from committed evidence only: no script, no --execute and no AWS call. Paths under docs/agent-runs/phase-17/verification/p17-redeploy/ are the orchestrator's redacted copies of the gitignored target/ run directories; deploy-engineer read nothing under target/.",
+  "environment": "course",
+  "region": "us-east-1",
+  "account": "masked; not repeated here (the plan records name it masked as targetAccount)",
+  "commit": "da9fe953fb80d7a055ca9d3f69fa50565547cb29",
+  "commitShort": "da9fe95",
+  "commitSource": "docs/agent-runs/phase-17/verification/p17-redeploy/live/deployments/course-20261129T102542Z/deployment.json (gitSha); docs/agent-runs/phase-17/redeploy-plan.md section 1 (main = origin/main = da9fe95 on 2026-11-29)",
+  "deploymentHeadSha": "a3f97a2802d8054e359201b72368a435a5c0c36d",
+  "deploymentHeadShaNote": "HEAD at the image-only deploy (deployment.json headSha): the record commit of the loader attempt 2 approval (docs/agent-runs/phase-17/run-status.md, R3b entry). deploy.sh allows HEAD to differ from the deployed commit only under docs/agent-runs/; deploy-engineer did not run git diff for this file.",
+  "packageManifest": "target/package/da9fe953fb80d7a055ca9d3f69fa50565547cb29/manifest.json (named by deployment.json; not committed)",
+  "packageDirty": "false per the image labels (dirty=false, revision da9fe95) recorded in docs/agent-runs/phase-17/run-status.md (image-only deploy entry); the package manifest is not committed",
+  "images": {
+    "services": {
+      "repository": "scholarchain-course/services",
+      "tag": "da9fe953fb80d7a055ca9d3f69fa50565547cb29",
+      "digest": "sha256:af7b69852adbb897f8a3663a716521d603f5f336a31b08b99ffea475782f0290",
+      "platform": "not recorded in the committed files"
+    },
+    "batch": {
+      "repository": "scholarchain-course/batch",
+      "tag": "da9fe953fb80d7a055ca9d3f69fa50565547cb29",
+      "digest": "sha256:af60830d7121157a18849a84f580b1c2297f055e42040acf4acae77fa49f5325",
+      "platform": "not recorded in the committed files"
+    },
+    "digestSource": "deployment.json of course-20261129T102542Z (imageDigest, batchImageDigest; localImageId and batchLocalImageId hold the same values); the same two values are in the roll-forward rollback.json of course-20261129T103641Z",
+    "digestResolvedByRunningTasks": "not recorded",
+    "rollbackTargetImages": {
+      "commit": "188caf218b81acdd4dc3d9f68e61c3dfa45fdb32",
+      "services": "sha256:b700af8739ccdd5393219abb3cc338a404da02ce38d864816f89a3a7ee035cc6",
+      "batch": "sha256:d04d68b6f4c6d372389c161e344d4587d4e2495968ac87aff958740f9b5c9855",
+      "source": "docs/agent-runs/phase-17/verification/p17-redeploy/live/rollbacks/course-20261129T103216Z/rollback.json (imageDigest, batchImageDigest); the full deploy at 188caf2 wrote no deployment.json, so this is the only committed record of these digests"
+    }
+  },
+  "taskDefinitions": {
+    "afterImageOnlyDeploy": {
+      "services": "scholarchain-course-services:17",
+      "graph": "scholarchain-course-graph:2",
+      "embedding-worker": "scholarchain-course-embedding-worker:17",
+      "loader": "not recorded",
+      "entity-resolution": "not recorded",
+      "embedding": "not recorded",
+      "source": "deployment.json of course-20261129T102542Z (taskDefinition, graphTaskDefinition); docs/agent-runs/phase-17/verification/p17-redeploy/live/describe-services-20261129T1032Z.txt (embedding-worker)"
+    },
+    "afterRollForward": {
+      "services": "scholarchain-course-services:19",
+      "graph": "scholarchain-course-graph:4",
+      "source": "docs/agent-runs/phase-17/verification/p17-redeploy/live/rollbacks/course-20261129T103641Z/rollback.json"
+    }
+  },
+  "ecs": {
+    "cluster": "scholarchain-course",
+    "services": [
+      { "name": "services", "desired": 1, "running": 1, "status": "ACTIVE", "rollout": "COMPLETED" },
+      { "name": "graph", "desired": 1, "running": 1, "status": "ACTIVE", "rollout": "COMPLETED" },
+      { "name": "embedding-worker", "desired": 0, "running": 0, "status": "ACTIVE", "rollout": "COMPLETED" }
+    ],
+    "seenAt": "2026-11-29 about 10:32Z (after the image-only deploy, before the rollback)",
+    "source": "docs/agent-runs/phase-17/verification/p17-redeploy/live/describe-services-20261129T1032Z.txt"
+  },
+  "cloudfrontUrl": "not recorded (redacted as <cloudfront> in docs/agent-runs/phase-17/run-status.md)",
+  "plan": {
+    "file": "target/plans/course/course-da9fe953fb80-infra-20261129T101219Z.tfplan (gitignored)",
+    "sha256": "6372d95a3e76b0891da17df569b40d8466a0cb7722a6eca23675b19c1ec2c3c4",
+    "record": "docs/agent-runs/phase-17/verification/p17-redeploy/plan-image-da9fe95/course-da9fe953fb80-infra-20261129T101219Z.plan-record.json",
+    "log": "docs/agent-runs/phase-17/verification/p17-redeploy/plan-image-da9fe95/course-da9fe953fb80-infra-20261129T101219Z.plan.log (line 835: 'Plan: 6 to add, 4 to change, 6 to destroy.')",
+    "createdAt": "2026-11-29T10:12:32Z",
+    "headSha": "f3c95f2076df8186668fe05a457eb243404b52d0",
+    "tree": "clean, image tag is not HEAD",
+    "callerRole": "ScholarChainReadOnly",
+    "counts": { "create": 0, "update": 4, "replace": 6, "delete": 0, "import": 0 },
+    "destructive": 0,
+    "taskDefinitionReplacements": 6,
+    "iamChanges": 0,
+    "statefulChanges": 0
+  },
+  "approvalRecord": "docs/agent-runs/phase-17/human-gate-deploy-image-da9fe95.md",
+  "deployment": {
+    "record": "docs/agent-runs/phase-17/verification/p17-redeploy/live/deployments/course-20261129T102542Z/deployment.json",
+    "applyResult": "Apply complete! Resources: 6 added, 4 changed, 6 destroyed.",
+    "applyResultSource": "docs/agent-runs/phase-17/run-status.md (image-only deploy entry); the apply log is not committed",
+    "started": "2026-11-29T10:25:42Z",
+    "finishedAt": "2026-11-29T10:29:21Z",
+    "revisionCheck": "services:17 and graph:2 verified (run-status.md, image-only deploy entry)"
+  },
+  "precedingApplies": [
+    {
+      "kind": "bootstrap",
+      "commit": "da9fe953fb80d7a055ca9d3f69fa50565547cb29",
+      "planSha256": "c4ec6335ae83821c600b786dd409e765050e03a9aab7e7baf271da2ce78f2158",
+      "approvalRecord": "docs/agent-runs/phase-17/human-gate-deploy-bootstrap-da9fe95.md",
+      "deployment": "course-20261129T093130Z",
+      "finishedAt": "2026-11-29T09:31:37Z",
+      "result": "Apply complete! Resources: 4 added",
+      "source": "docs/agent-runs/phase-17/verification/p17-redeploy/live/deployments/course-20261129T093130Z/deployment.json; result: run-status.md (bootstrap apply entry)"
+    },
+    {
+      "kind": "full",
+      "commit": "188caf218b81acdd4dc3d9f68e61c3dfa45fdb32",
+      "planSha256": "b2bfec58dce5280b39d4a5cf4ffb1c645c02ec545124fc87af4c9a18918c4347",
+      "approvalRecord": "docs/agent-runs/phase-17/human-gate-deploy-full-188caf2.md",
+      "deployment": "course-20261129T093943Z",
+      "result": "Apply complete! Resources: 3 imported, 247 added, 0 changed, 0 destroyed.",
+      "outcome": "FAILED after the apply: services verified at 188caf2 (services:16), then 'service graph did not become stable' (ECS circuit breaker; graph tasks exited with code 2 before the model keys were in place). No deployment.json was written. Recovered by the image-only deploy, which replaced the graph task definition; no manual update-service.",
+      "source": "docs/agent-runs/phase-17/verification/p17-redeploy/live/deployments/course-20261129T093943Z/apply.summary.txt (line 4); run-status.md (full deploy entry); human-gate-deploy-image-da9fe95.md ('The graph service before this deploy')"
+    }
+  ],
+  "data": {
+    "kind": "bounded sample (Phase 7 local pipeline output, ORCID input SYNTHETIC), not Phase 15 EMR output",
+    "sparkRun": "run-9e35908d2405e70f02d7e11b7fb56137",
+    "hadoopEnrichmentRun": "run-b0a79192d40ed5333bdd078e11be8650",
+    "snapshot": "snapshot-2026-11-05",
+    "loaderTaskDefinition": "scholarchain-course-loader:16 (image 188caf2)",
+    "commandSha256": "73d67629e3f0d2a3c82930308966a3ebea9ef6750299ffaf290ae1b9f37142d3",
+    "attempts": [
+      {
+        "attempt": 1,
+        "approvalRecord": "docs/agent-runs/phase-17/human-gate-batch-loader-p17.md",
+        "record": "docs/agent-runs/phase-17/verification/p17-redeploy/live/batch-tasks/course-loader-20261129T101803Z/batch-task.json",
+        "execution": "loader-a1-e338dca7f83531819cfbc91662203ba3ffe6d6a2",
+        "status": "FAILED, TaskFailed, exit code 5 (INCOMPLETE)",
+        "finishedAt": "2026-11-29T10:20:09Z",
+        "counters": "rule storage-loader/14; entries 79 (LOADED 12, SUBMITTED 10, NOT_SELECTED 57, FAILED 0); neptuneLoads 2, rejectionObjects 0, portItemsWritten 2060, portObjectsCreated 735, portVectorsPut 368, vectorsWithheldByCap 0; provenance PARTIAL",
+        "countersSource": "docs/agent-runs/phase-17/run-status.md (loader attempt 1 entry; read-only log fetch by the human); not in the committed batch-task.json"
+      },
+      {
+        "attempt": 2,
+        "approvalRecord": "docs/agent-runs/phase-17/human-gate-batch-loader-p17-a2.md",
+        "record": "docs/agent-runs/phase-17/verification/p17-redeploy/live/batch-tasks/course-loader-20261129T102339Z/batch-task.json",
+        "execution": "loader-a2-554a24d0c62cba739fba58976ee371c9621d5f95",
+        "status": "SUCCEEDED, exitCode 0",
+        "finishedAt": "2026-11-29T10:25:15Z",
+        "counters": "not recorded",
+        "ledger": "run COMPLETED at 10:24:08Z; neptune#nodes and neptune#relationships LOADED (run-status.md, demo runner entry)"
+      }
+    ]
+  },
+  "smoke": {
+    "question": "Who are the coauthors of Randal E. Bryant between 1996 and 2009?",
+    "options": "--year-from 1996 --year-to 2009 --no-topic",
+    "bodiesOnly": "only the response bodies are archived; HTTP codes and the replay header come from docs/agent-runs/phase-17/run-status.md",
+    "runs": [
+      {
+        "id": "course-20261129T102850Z",
+        "revision": "da9fe95 (image-only deploy, built-in smoke of deploy.sh)",
+        "result": "passed",
+        "queryId": "qry-17959481320456548fb82e8a5670c",
+        "jobState": "SUCCEEDED",
+        "claims": 3,
+        "claimsVerified": 2,
+        "claimsUnsupported": 1,
+        "unsupportedNote": "claim-1 removed: 'claim text not bound to its assertions ... (rag-claim-render/4)'",
+        "workflowRun": "run-1889ae88bff394dd25bb4b0a08e00f7d",
+        "evidenceFetched": "ev-identity-resolution-21b51d6454d2f79520434307e3af9d33",
+        "graphNode": "orcid:0000-0001-5024-6613, Researcher, runId run-9e35908d2405e70f02d7e11b7fb56137",
+        "unauthenticated": "401 UNAUTHENTICATED"
+      },
+      {
+        "id": "course-20261129T103542Z",
+        "revision": "188caf2 (after the rollback; by hand)",
+        "result": "passed",
+        "queryId": "qry-17959485444542b7cfd2953cfa509",
+        "jobState": "SUCCEEDED",
+        "claims": 2,
+        "claimsVerified": 2,
+        "workflowRun": "run-a6017120db25c7d533081b729805868a",
+        "evidenceFetched": "ev-identity-resolution-21b51d6454d2f79520434307e3af9d33",
+        "graphNode": "orcid:0000-0001-5024-6613, Researcher",
+        "unauthenticated": "401 UNAUTHENTICATED"
+      },
+      {
+        "id": "course-20261129T104110Z",
+        "revision": "da9fe95 (after the roll forward; by hand)",
+        "result": "passed",
+        "queryId": "qry-17959488724528af93bf46bf758b2",
+        "jobState": "SUCCEEDED",
+        "claims": 3,
+        "claimsVerified": 3,
+        "workflowRun": "run-73ce945a10b8b41300aa0f0a65463330",
+        "evidenceFetched": "ev-identity-resolution-21b51d6454d2f79520434307e3af9d33",
+        "graphNode": "orcid:0000-0001-5024-6613, Researcher",
+        "unauthenticated": "401 UNAUTHENTICATED"
+      }
+    ],
+    "notShownLive": "the API service answering /v1/graph/* with 404 (unreachable from outside by design; offline route-table tests only)",
+    "source": "docs/agent-runs/phase-17/verification/p17-redeploy/live/smoke/<id>/*.body; outcomes: run-status.md (image-only deploy, rollback and roll-forward entries)"
+  },
+  "alarms": "not recorded (no alarm check is recorded for the Phase 17 window)",
+  "rollback": {
+    "status": "performed live, both legs, each followed by a passing smoke test",
+    "legs": [
+      {
+        "leg": "rollback",
+        "to": "188caf218b81acdd4dc3d9f68e61c3dfa45fdb32",
+        "from": "da9fe953fb80d7a055ca9d3f69fa50565547cb29",
+        "approvalRecord": "docs/agent-runs/phase-17/human-gate-rollback-course-188caf2.md",
+        "record": "docs/agent-runs/phase-17/verification/p17-redeploy/live/rollbacks/course-20261129T103216Z/rollback.json",
+        "noDriftCheck": "docs/agent-runs/phase-17/verification/p17-redeploy/live/rollbacks/course-20261129T103216Z/no-drift.log: 'No changes. Your infrastructure matches the configuration.'",
+        "planCounts": "0 create, 4 update, 6 replace, 0 delete; destructive 0 (run-status.md)",
+        "applyResult": "Apply complete! Resources: 6 added, 4 changed, 6 destroyed. (run-status.md)",
+        "taskDefinitions": "services:18, graph:3",
+        "finishedAt": "2026-11-29T10:35:24Z",
+        "smoke": "course-20261129T103542Z passed"
+      },
+      {
+        "leg": "roll forward",
+        "to": "da9fe953fb80d7a055ca9d3f69fa50565547cb29",
+        "from": "188caf218b81acdd4dc3d9f68e61c3dfa45fdb32",
+        "approvalRecord": "docs/agent-runs/phase-17/human-gate-rollback-course-da9fe95.md",
+        "record": "docs/agent-runs/phase-17/verification/p17-redeploy/live/rollbacks/course-20261129T103641Z/rollback.json",
+        "noDriftCheck": "docs/agent-runs/phase-17/verification/p17-redeploy/live/rollbacks/course-20261129T103641Z/no-drift.log: 'No changes. Your infrastructure matches the configuration.'",
+        "planCounts": "0 create, 4 update, 6 replace, 0 delete; destructive 0 (run-status.md)",
+        "applyResult": "Apply complete! Resources: 6 added, 4 changed, 6 destroyed. (run-status.md)",
+        "taskDefinitions": "services:19, graph:4",
+        "finishedAt": "2026-11-29T10:39:49Z",
+        "smoke": "course-20261129T104110Z passed"
+      }
+    ]
+  },
+  "teardown": {
+    "approvalRecord": "docs/agent-runs/phase-17/human-gate-cleanup-course-2026-11-29.md",
+    "destroyCount": 251,
+    "result": "Apply complete! Resources: 0 added, 0 changed, 251 destroyed.",
+    "resultSource": "docs/agent-runs/phase-17/verification/p17-redeploy/live/cleanup-execute-20261130T062549Z.summary.txt (line 286)",
+    "started": "2026-11-30T06:25:49Z",
+    "finished": "2026-11-30 about 06:47Z (run-status.md)",
+    "stateAfter": "0 addresses (docs/agent-runs/phase-17/verification/p17-redeploy/live/terraform-state-after-cleanup.txt, empty)",
+    "inventoryBefore": { "taggedEntries": 259, "file": "docs/agent-runs/phase-17/verification/p17-redeploy/live/inventory-before-20261130T062407Z.json" },
+    "inventoryAfter": { "taggedEntries": 154, "byService": { "ecs": 105, "ec2": 37, "elasticmapreduce": 12 }, "file": "docs/agent-runs/phase-17/verification/p17-redeploy/live/inventory-after-20261130T0650Z.json", "explained": "docs/agent-runs/phase-17/run-status.md (inventory after entry): deregistered task definitions, destroyed ECS and EC2 entries still listed by the tag index, terminated EMR clusters of earlier phases" },
+    "kept": "ScholarChainReadOnly role, its attachment and inline policy (removed from state, left in AWS); the local state file (no resources)",
+    "windowNote": "The signed cleanup record bounds the run to 'before the window's latest end (2026-11-29T15:31Z)' and to after the demonstration is recorded. The run took place on 2026-11-30 on the human's chat decisions recorded in run-status.md ('until i done the demo'; 'tear down now'); the signed records were not edited. For the human to confirm at the gate."
+  },
+  "deploymentReport": "reports/deployments/phase-17-course-2026-11-29.md",
+  "recordedAt": "2026-11-30",
+  "recordedBy": "deploy-engineer (P17-RD-WO-07)"
+}

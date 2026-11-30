@@ -1,0 +1,4726 @@
+{
+    "ResourceTagMappingList": [
+        {
+            "ResourceARN": "arn:aws:ec2:us-east-1:<ACCOUNT>:security-group-rule/sgr-0a7d97251d32134ac",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ec2:us-east-1:<ACCOUNT>:security-group-rule/sgr-0a89ab138d17182e4",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-entity-resolution:10",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-loader:4",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-embedding-worker:1",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-embedding-worker:11",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ec2:us-east-1:<ACCOUNT>:security-group-rule/sgr-022c92ff6625597fd",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ec2:us-east-1:<ACCOUNT>:security-group-rule/sgr-0b2e1b041fb195cbf",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ec2:us-east-1:<ACCOUNT>:security-group-rule/sgr-0cff2dc407d99fe72",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-entity-resolution:9",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-entity-resolution:17",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-embedding-worker:10",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-embedding:2",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-loader:19",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-graph:1",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-services:12",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-services:1",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-loader:3",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-graph:2",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-entity-resolution:5",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:elasticmapreduce:us-east-1:<ACCOUNT>:cluster/j-01483212Y15PT5XRTHL0",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Snapshot",
+                    "Value": "snapshot-2026-11-25"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "Execution",
+                    "Value": "course-snapshot-2026-11-25-a8-20261122T144347Z"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "step-functions"
+                },
+                {
+                    "Key": "CapacityMode",
+                    "Value": "managed"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Purpose",
+                    "Value": "bounded-pipeline"
+                },
+                {
+                    "Key": "for-use-with-amazon-emr-managed-policies",
+                    "Value": "true"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-services:10",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-loader:12",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-loader:7",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-services:18",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-embedding:3",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-embedding-worker:16",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-services:9",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ec2:us-east-1:<ACCOUNT>:security-group-rule/sgr-09bfb11f4d6e1e987",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ec2:us-east-1:<ACCOUNT>:security-group-rule/sgr-069a1ddb5fa4b81b7",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ec2:us-east-1:<ACCOUNT>:security-group-rule/sgr-04bc8cd8f04f02981",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:service/scholarchain-course/services",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-loader:8",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-embedding-worker:15",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-embedding-worker:7",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-services:13",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-services:5",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ec2:us-east-1:<ACCOUNT>:security-group-rule/sgr-0aef6d3447fd7fb1b",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ec2:us-east-1:<ACCOUNT>:security-group-rule/sgr-0ac6d4bae324e95c7",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-embedding-worker:13",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-entity-resolution:15",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-services:14",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-embedding-worker:6",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-services:3",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-services:19",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:elasticmapreduce:us-east-1:<ACCOUNT>:cluster/j-0070375H45HGUOVF0AR",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Snapshot",
+                    "Value": "snapshot-2026-11-20"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "Execution",
+                    "Value": "course-snapshot-2026-11-20-a2-20261121T162322Z"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "step-functions"
+                },
+                {
+                    "Key": "CapacityMode",
+                    "Value": "fixed"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Purpose",
+                    "Value": "bounded-pipeline"
+                },
+                {
+                    "Key": "for-use-with-amazon-emr-managed-policies",
+                    "Value": "true"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:elasticmapreduce:us-east-1:<ACCOUNT>:cluster/j-02257072JQWVZEFAESD7",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Snapshot",
+                    "Value": "snapshot-2026-11-20"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "Execution",
+                    "Value": "course-snapshot-2026-11-20-a5-20261121T231102Z"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "step-functions"
+                },
+                {
+                    "Key": "CapacityMode",
+                    "Value": "fixed"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Purpose",
+                    "Value": "bounded-pipeline"
+                },
+                {
+                    "Key": "for-use-with-amazon-emr-managed-policies",
+                    "Value": "true"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:elasticmapreduce:us-east-1:<ACCOUNT>:cluster/j-07568682CZ3DQPJNUU8Z",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Snapshot",
+                    "Value": "snapshot-2026-11-20"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "Execution",
+                    "Value": "course-snapshot-2026-11-20-a5-20261121T224452Z"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "step-functions"
+                },
+                {
+                    "Key": "CapacityMode",
+                    "Value": "fixed"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Purpose",
+                    "Value": "bounded-pipeline"
+                },
+                {
+                    "Key": "for-use-with-amazon-emr-managed-policies",
+                    "Value": "true"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ec2:us-east-1:<ACCOUNT>:vpc-endpoint/vpce-09e568db06fd8c9e9",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                },
+                {
+                    "Key": "Name",
+                    "Value": "scholarchain-course-dynamodb"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ec2:us-east-1:<ACCOUNT>:vpc-endpoint/vpce-095c08e48631a036e",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                },
+                {
+                    "Key": "Name",
+                    "Value": "scholarchain-course-s3"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-embedding:4",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-embedding:1",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-services:6",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:elasticmapreduce:us-east-1:<ACCOUNT>:cluster/j-0215271S6FAKXQGVCUQ",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Snapshot",
+                    "Value": "snapshot-2026-11-20"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "Execution",
+                    "Value": "course-snapshot-2026-11-20-a3-20261121T175734Z"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "step-functions"
+                },
+                {
+                    "Key": "CapacityMode",
+                    "Value": "fixed"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Purpose",
+                    "Value": "bounded-pipeline"
+                },
+                {
+                    "Key": "for-use-with-amazon-emr-managed-policies",
+                    "Value": "true"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task/scholarchain-course/40d38d482e664c9ab089a516edba3b50",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-embedding-worker:19",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-embedding:7",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-services:16",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-loader:10",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-services:7",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-services:2",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-services:15",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-entity-resolution:7",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-loader:9",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-entity-resolution:1",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-loader:13",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-embedding:5",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:elasticmapreduce:us-east-1:<ACCOUNT>:cluster/j-01830172A9I377N05YO6",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Snapshot",
+                    "Value": "snapshot-2026-11-20"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "Execution",
+                    "Value": "course-snapshot-2026-11-20-a4-20261121T202457Z"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "step-functions"
+                },
+                {
+                    "Key": "CapacityMode",
+                    "Value": "fixed"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Purpose",
+                    "Value": "bounded-pipeline"
+                },
+                {
+                    "Key": "for-use-with-amazon-emr-managed-policies",
+                    "Value": "true"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task/scholarchain-course/99a3ca8e114e4539a6864c2973fa83f9",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-embedding-worker:4",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-entity-resolution:6",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-embedding:18",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-entity-resolution:11",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-loader:2",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:elasticmapreduce:us-east-1:<ACCOUNT>:cluster/j-058435229X1I4O9MGJ21",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Snapshot",
+                    "Value": "snapshot-2026-11-20"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "Execution",
+                    "Value": "course-snapshot-2026-11-20-a2-20261121T155059Z"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "step-functions"
+                },
+                {
+                    "Key": "CapacityMode",
+                    "Value": "fixed"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Purpose",
+                    "Value": "bounded-pipeline"
+                },
+                {
+                    "Key": "for-use-with-amazon-emr-managed-policies",
+                    "Value": "true"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ec2:us-east-1:<ACCOUNT>:security-group-rule/sgr-09a1213d7d1b1ab6b",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ec2:us-east-1:<ACCOUNT>:security-group-rule/sgr-0cba6b8f02c25dd29",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-entity-resolution:13",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-embedding:19",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-embedding:9",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-loader:6",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ec2:us-east-1:<ACCOUNT>:security-group-rule/sgr-0d345f05cb0551c03",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ec2:us-east-1:<ACCOUNT>:security-group-rule/sgr-0f05b8c8dcab88f24",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ec2:us-east-1:<ACCOUNT>:security-group-rule/sgr-02806706f54293ee5",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ec2:us-east-1:<ACCOUNT>:security-group-rule/sgr-0e2489732224984a0",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:service/scholarchain-course/embedding-worker",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-embedding-worker:2",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-loader:18",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-embedding:13",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-embedding-worker:17",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-services:4",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-loader:1",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-embedding:17",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-entity-resolution:2",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ec2:us-east-1:<ACCOUNT>:security-group-rule/sgr-0c9b6e1953052dba7",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ec2:us-east-1:<ACCOUNT>:security-group-rule/sgr-0e8dec56178793aa9",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ec2:us-east-1:<ACCOUNT>:security-group-rule/sgr-092e9be7f9b610d7c",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ec2:us-east-1:<ACCOUNT>:security-group-rule/sgr-019b5321c73c9e2d8",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ec2:us-east-1:<ACCOUNT>:security-group-rule/sgr-05e0b30083d6e6ebd",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ec2:us-east-1:<ACCOUNT>:security-group-rule/sgr-0813fb236fde37a00",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-entity-resolution:14",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ec2:us-east-1:<ACCOUNT>:security-group-rule/sgr-03a10b3c0f2027967",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ec2:us-east-1:<ACCOUNT>:security-group-rule/sgr-0746b8c36a8380362",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-services:11",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-embedding-worker:14",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-embedding:6",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-embedding:12",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-embedding-worker:8",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-entity-resolution:4",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:elasticmapreduce:us-east-1:<ACCOUNT>:cluster/j-07623241AVFG17M3AN2X",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Snapshot",
+                    "Value": "snapshot-2026-11-20"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "Execution",
+                    "Value": "course-snapshot-2026-11-20-a3-20261121T184158Z"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "step-functions"
+                },
+                {
+                    "Key": "CapacityMode",
+                    "Value": "fixed"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Purpose",
+                    "Value": "bounded-pipeline"
+                },
+                {
+                    "Key": "for-use-with-amazon-emr-managed-policies",
+                    "Value": "true"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:elasticmapreduce:us-east-1:<ACCOUNT>:cluster/j-0744500PEJZB105IG3T",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Snapshot",
+                    "Value": "snapshot-2026-11-25"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "Execution",
+                    "Value": "course-snapshot-2026-11-25-a8-20261122T084142Z"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "step-functions"
+                },
+                {
+                    "Key": "CapacityMode",
+                    "Value": "managed"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Purpose",
+                    "Value": "bounded-pipeline"
+                },
+                {
+                    "Key": "for-use-with-amazon-emr-managed-policies",
+                    "Value": "true"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ec2:us-east-1:<ACCOUNT>:security-group-rule/sgr-07fb06fd15fe22859",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ec2:us-east-1:<ACCOUNT>:security-group-rule/sgr-01fab90e932e80ee1",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ec2:us-east-1:<ACCOUNT>:security-group-rule/sgr-038330f5e84d21faf",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-loader:15",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-loader:17",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-embedding:16",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-embedding-worker:3",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-entity-resolution:16",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-embedding-worker:9",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-embedding-worker:12",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-graph:4",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ec2:us-east-1:<ACCOUNT>:security-group-rule/sgr-0db9f9f597358bfb7",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ec2:us-east-1:<ACCOUNT>:vpc-flow-log/fl-017d243a3912440f7",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                },
+                {
+                    "Key": "Name",
+                    "Value": "scholarchain-course-flow-reject"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:cluster/scholarchain-course",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-services:8",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-loader:5",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-graph:3",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-services:17",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-entity-resolution:12",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-embedding-worker:18",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:elasticmapreduce:us-east-1:<ACCOUNT>:cluster/j-07240481C6WYL6WGRJ2F",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Snapshot",
+                    "Value": "snapshot-2026-11-20"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "Execution",
+                    "Value": "course-snapshot-2026-11-20-a1-20261121T145126Z"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "step-functions"
+                },
+                {
+                    "Key": "CapacityMode",
+                    "Value": "fixed"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Purpose",
+                    "Value": "bounded-pipeline"
+                },
+                {
+                    "Key": "for-use-with-amazon-emr-managed-policies",
+                    "Value": "true"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:elasticmapreduce:us-east-1:<ACCOUNT>:cluster/j-07305501IRSX64LOOR87",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Snapshot",
+                    "Value": "snapshot-2026-11-25"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "Execution",
+                    "Value": "course-snapshot-2026-11-25-a7-20261122T063840Z"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "step-functions"
+                },
+                {
+                    "Key": "CapacityMode",
+                    "Value": "managed"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Purpose",
+                    "Value": "bounded-pipeline"
+                },
+                {
+                    "Key": "for-use-with-amazon-emr-managed-policies",
+                    "Value": "true"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ec2:us-east-1:<ACCOUNT>:security-group-rule/sgr-00abcfb3cc037bea4",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ec2:us-east-1:<ACCOUNT>:security-group-rule/sgr-01c9348d396863efa",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ec2:us-east-1:<ACCOUNT>:security-group-rule/sgr-0f8c933581f424b65",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ec2:us-east-1:<ACCOUNT>:security-group-rule/sgr-05db927bef7a121fe",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ec2:us-east-1:<ACCOUNT>:security-group-rule/sgr-07dccf596e006d1ff",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:service/scholarchain-course/graph",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-entity-resolution:3",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-embedding:14",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-entity-resolution:8",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-embedding-worker:5",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ec2:us-east-1:<ACCOUNT>:security-group/sg-0a5b42d420749d1d6",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                },
+                {
+                    "Key": "Name",
+                    "Value": "scholarchain-course-default-deny"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-embedding:15",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-embedding:11",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-loader:11",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-embedding:8",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-embedding:10",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-entity-resolution:19",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-entity-resolution:18",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-loader:14",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-loader:16",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "terraform"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        },
+        {
+            "ResourceARN": "arn:aws:elasticmapreduce:us-east-1:<ACCOUNT>:cluster/j-01212931T7C0TDBQ0NXW",
+            "Tags": [
+                {
+                    "Key": "Project",
+                    "Value": "ScholarChain"
+                },
+                {
+                    "Key": "Snapshot",
+                    "Value": "snapshot-2026-11-20"
+                },
+                {
+                    "Key": "Owner",
+                    "Value": "scholarchain-team"
+                },
+                {
+                    "Key": "Execution",
+                    "Value": "course-snapshot-2026-11-20-a4-20261121T210503Z"
+                },
+                {
+                    "Key": "ManagedBy",
+                    "Value": "step-functions"
+                },
+                {
+                    "Key": "CapacityMode",
+                    "Value": "fixed"
+                },
+                {
+                    "Key": "ExpiresOn",
+                    "Value": "2026-12-30"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "course"
+                },
+                {
+                    "Key": "Purpose",
+                    "Value": "bounded-pipeline"
+                },
+                {
+                    "Key": "for-use-with-amazon-emr-managed-policies",
+                    "Value": "true"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "CS441"
+                }
+            ]
+        }
+    ]
+}

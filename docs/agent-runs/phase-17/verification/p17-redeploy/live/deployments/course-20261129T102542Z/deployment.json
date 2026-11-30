@@ -1,0 +1,29 @@
+{
+  "environment": "course",
+  "region": "us-east-1",
+  "planKind": "full",
+  "gitSha": "da9fe953fb80d7a055ca9d3f69fa50565547cb29",
+  "headSha": "a3f97a2802d8054e359201b72368a435a5c0c36d",
+  "planSha256": "6372d95a3e76b0891da17df569b40d8466a0cb7722a6eca23675b19c1ec2c3c4",
+  "taskDefinition": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-services:17",
+  "graphTaskDefinition": "arn:aws:ecs:us-east-1:<ACCOUNT>:task-definition/scholarchain-course-graph:2",
+  "smoke": {
+    "skipped": false,
+    "arguments": [
+      "--question",
+      "Who are the coauthors of Randal E. Bryant between 1996 and 2009?",
+      "--year-from",
+      "1996",
+      "--year-to",
+      "2009",
+      "--no-topic"
+    ]
+  },
+  "imageDigest": "sha256:af7b69852adbb897f8a3663a716521d603f5f336a31b08b99ffea475782f0290",
+  "batchImageDigest": "sha256:af60830d7121157a18849a84f580b1c2297f055e42040acf4acae77fa49f5325",
+  "approvalRecord": "docs/agent-runs/phase-17/human-gate-deploy-image-da9fe95.md",
+  "finishedAt": "2026-11-29T10:29:21Z",
+  "packageManifest": "target/package/da9fe953fb80d7a055ca9d3f69fa50565547cb29/manifest.json",
+  "localImageId": "sha256:af7b69852adbb897f8a3663a716521d603f5f336a31b08b99ffea475782f0290",
+  "batchLocalImageId": "sha256:af60830d7121157a18849a84f580b1c2297f055e42040acf4acae77fa49f5325"
+}

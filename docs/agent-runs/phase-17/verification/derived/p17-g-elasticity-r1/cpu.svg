@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="340" font-family="sans-serif" font-size="11">
+<rect width="1000" height="340" fill="white"/>
+<text x="64" y="18" font-weight="bold">ECS CPUUtilization Average per minute (x: minutes after 2026-11-29T11:25:47.493Z)</text>
+<line x1="64" y1="294.0" x2="740.0" y2="294.0" stroke="black"/>
+<line x1="64" y1="294.0" x2="64" y2="40.0" stroke="black"/>
+<line x1="64.0" y1="294.0" x2="64.0" y2="298.0" stroke="black"/>
+<text x="64.0" y="310.0" text-anchor="middle">-10</text>
+<line x1="131.6" y1="294.0" x2="131.6" y2="298.0" stroke="black"/>
+<text x="131.6" y="310.0" text-anchor="middle">-5</text>
+<line x1="199.2" y1="294.0" x2="199.2" y2="298.0" stroke="black"/>
+<text x="199.2" y="310.0" text-anchor="middle">0</text>
+<line x1="266.8" y1="294.0" x2="266.8" y2="298.0" stroke="black"/>
+<text x="266.8" y="310.0" text-anchor="middle">5</text>
+<line x1="334.4" y1="294.0" x2="334.4" y2="298.0" stroke="black"/>
+<text x="334.4" y="310.0" text-anchor="middle">10</text>
+<line x1="402.0" y1="294.0" x2="402.0" y2="298.0" stroke="black"/>
+<text x="402.0" y="310.0" text-anchor="middle">15</text>
+<line x1="469.6" y1="294.0" x2="469.6" y2="298.0" stroke="black"/>
+<text x="469.6" y="310.0" text-anchor="middle">20</text>
+<line x1="537.2" y1="294.0" x2="537.2" y2="298.0" stroke="black"/>
+<text x="537.2" y="310.0" text-anchor="middle">25</text>
+<line x1="604.8" y1="294.0" x2="604.8" y2="298.0" stroke="black"/>
+<text x="604.8" y="310.0" text-anchor="middle">30</text>
+<line x1="672.4" y1="294.0" x2="672.4" y2="298.0" stroke="black"/>
+<text x="672.4" y="310.0" text-anchor="middle">35</text>
+<line x1="740.0" y1="294.0" x2="740.0" y2="298.0" stroke="black"/>
+<text x="740.0" y="310.0" text-anchor="middle">40</text>
+<line x1="64" y1="294.0" x2="740.0" y2="294.0" stroke="#eeeeee"/>
+<text x="58" y="298.0" text-anchor="end">0</text>
+<line x1="64" y1="230.5" x2="740.0" y2="230.5" stroke="#eeeeee"/>
+<text x="58" y="234.5" text-anchor="end">20</text>
+<line x1="64" y1="167.0" x2="740.0" y2="167.0" stroke="#eeeeee"/>
+<text x="58" y="171.0" text-anchor="end">40</text>
+<line x1="64" y1="103.5" x2="740.0" y2="103.5" stroke="#eeeeee"/>
+<text x="58" y="107.5" text-anchor="end">60</text>
+<line x1="64" y1="40.0" x2="740.0" y2="40.0" stroke="#eeeeee"/>
+<text x="58" y="44.0" text-anchor="end">80</text>
+<text x="402.0" y="332.0" text-anchor="middle">minutes after the run start (UTC; shared by every panel)</text>
+<text x="14" y="167.0" transform="rotate(-90 14 167.0)" text-anchor="middle">CPU utilization (percent)</text>
+<line x1="199.2" y1="294.0" x2="199.2" y2="40.0" stroke="#777777" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="201.2" y="49.0" font-size="9" fill="#777777">baseline start</text>
+<line x1="239.8" y1="294.0" x2="239.8" y2="40.0" stroke="#777777" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="241.8" y="59.0" font-size="9" fill="#777777">burst start</text>
+<line x1="375.0" y1="294.0" x2="375.0" y2="40.0" stroke="#777777" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="377.0" y="49.0" font-size="9" fill="#777777">low start</text>
+<line x1="645.4" y1="294.0" x2="645.4" y2="40.0" stroke="#777777" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="647.4" y="59.0" font-size="9" fill="#777777">collection start</text>
+<line x1="239.9" y1="294.0" x2="239.9" y2="40.0" stroke="#bbbbbb" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="241.9" y="69.0" font-size="9" fill="#bbbbbb">2 clients</text>
+<line x1="280.3" y1="294.0" x2="280.3" y2="40.0" stroke="#bbbbbb" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="282.3" y="79.0" font-size="9" fill="#bbbbbb">4 clients</text>
+<line x1="320.9" y1="294.0" x2="320.9" y2="40.0" stroke="#bbbbbb" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="322.9" y="69.0" font-size="9" fill="#bbbbbb">8 clients</text>
+<line x1="64" y1="103.5" x2="740.0" y2="103.5" stroke="#ff7f0e" stroke-dasharray="8,4"/>
+<text x="68" y="100.5" font-size="9" fill="#ff7f0e">graph target 60 %</text>
+<polyline fill="none" stroke="#1f77b4" stroke-width="2.2" points="120.9,292.4 134.4,292.4 147.9,292.2 161.5,289.2 175.0,292.4 188.5,292.5 202.0,273.8 215.5,281.8 229.1,285.7 242.6,163.6 256.1,222.1 269.6,215.9 283.1,217.5 296.7,236.4 310.2,235.8 323.7,196.1 337.2,226.9 350.7,250.3 364.3,268.4 377.8,286.7 391.3,290.4 404.8,288.8 418.3,290.2 431.9,289.7 445.4,291.5 458.9,289.0 472.4,289.9 485.9,290.3 499.5,289.2 513.0,288.3 526.5,287.6 540.0,290.0 553.5,290.0 567.1,289.1 580.6,290.6 594.1,289.6 607.6,289.3 621.1,291.5 634.7,286.2 648.2,292.5 661.7,292.8 675.2,292.5 688.7,292.1"/>
+<text x="760" y="54" fill="#1f77b4">api (services) Average</text>
+<polyline fill="none" stroke="#ff7f0e" stroke-width="1.6" stroke-dasharray="7,4" points="120.9,292.4 134.4,292.4 147.9,292.4 161.5,291.7 175.0,291.2 188.5,292.4 202.0,283.3 215.5,281.6 229.1,283.9 242.6,158.4 256.1,193.1 269.6,208.4 283.1,167.4 296.7,144.5 310.2,190.9 323.7,141.7 337.2,152.9 350.7,177.9 364.3,168.5 377.8,284.5 391.3,287.6 404.8,288.0 418.3,287.8 431.9,287.6 445.4,288.0 458.9,287.6 472.4,287.7 485.9,287.8 499.5,287.6 513.0,284.0 526.5,287.7 540.0,287.9 553.5,287.6 567.1,287.6 580.6,287.8 594.1,288.0 607.6,287.8 621.1,287.7 634.7,287.6 648.2,291.7 661.7,292.4 675.2,292.4 688.7,292.5"/>
+<text x="760" y="70" fill="#ff7f0e">graph (graph) Average</text>
+<text x="760" y="86" font-size="9">CloudWatch timestamps are period starts</text>
+<text x="760" y="98" font-size="9">(60 s periods); orange dashed line: the</text>
+<text x="760" y="110" font-size="9">graph service's CPU target tracking</text>
+<text x="760" y="122" font-size="9">value (course.tfvars:46)</text>
+</svg>

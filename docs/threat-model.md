@@ -1,6 +1,6 @@
 # ScholarChain threat model
 
-Scope: the runtime system (API, retrieval, stores, batch jobs) and the build-time agent system that produced it, at `ad262f3`. The AWS stack is torn down ([inventory](agent-runs/phase-15/verification/inventory-after-cleanup/README.md)), so the AWS controls below describe what the Terraform code builds and what was deployed in Phases 14 to 16.
+Scope: the runtime system (API, retrieval, stores, batch jobs) and the build-time agent system that produced it, at `ad262f3`. The AWS stack is torn down ([inventory](agent-runs/phase-15/verification/inventory-after-cleanup/README.md)), so the AWS controls below describe what the Terraform code builds and what was deployed in Phases 14 to 16 and in the Phase 17 redeploy of 2026-11-29, which was torn down on 2026-11-30 ([experiments.md](experiments.md#7-cleanup-and-inventory) section 7).
 
 How to read "shown by":
 
@@ -168,7 +168,7 @@ flowchart LR
 - The account's organization policy was edited by hand so that us-east-1 could be used at all, and that affects the whole organization ([run-status.md](agent-runs/phase-14/run-status.md)).
 - API and one-off tasks run in public subnets with public IPs for egress; they accept traffic only from the ALB group, or none.
 - Neptune deletion protection is off (`cleanup_mode = true`).
-- The graph service added in Terraform by late fix P10-LATE-01 (2026-11-28, not deployed) runs under the runtime task role, so a compromised graph task holds every grant of the API task, although it serves only the graph routes. A narrower role first needs the process to skip the query workflow, job store and model clients in role `graph` ([infra README](../infra/terraform/README.md), scaling table; [review](agent-runs/phase-10/reviews/P10-LATE-01-code-reviewer.md), finding 3). The same change widens the deployment role's `ecs:DescribeServices` from the API service to the API and graph services (read-only; a security change for the human's plan review, finding 2).
+- The graph service added in Terraform by late fix P10-LATE-01 (2026-11-28; deployed only in the Phase 17 redeploy) runs under the runtime task role, so a compromised graph task holds every grant of the API task, although it serves only the graph routes. A narrower role first needs the process to skip the query workflow, job store and model clients in role `graph` ([infra README](../infra/terraform/README.md), scaling table; [review](agent-runs/phase-10/reviews/P10-LATE-01-code-reviewer.md), finding 3). The same change widens the deployment role's `ecs:DescribeServices` from the API service to the API and graph services (read-only; a security change for the human's plan review, finding 2).
 
 ### 4.5 Denial of service
 
@@ -186,7 +186,7 @@ flowchart LR
 
 - No WAF and no per-client rate limit. One token holder can fill the queue and spend model money. WAF was left out for cost.
 - Budgets only alert. Nothing stops spending, and billing data lags by up to about a day.
-- The API was load-tested with 1, 3, 5 and 10 clients only, and it never scaled out ([experiments.md](experiments.md#6-limitations), item 7). Behaviour beyond that is not recorded.
+- The API was load-tested with 1, 3, 5 and 10 clients only, and it never scaled out in that test ([experiments.md](experiments.md#6-limitations), item 7). In Phase 17's Experiment G, a load of about 247 requests per minute, mostly reads and replays, scaled it out 1 to 3 and back; the graph service did not scale ([experiments.md](experiments.md#28-experiment-g-api-and-graph-service-elasticity-phase-17)). Behaviour beyond that is not recorded.
 - A stalled-connection attack on the main port can delay probes; the separate probe listener is the mitigation ([rest-api.md section 3](rest-api.md#3-common-http-behaviour)).
 - Neptune has one writer and no replica. B4's bulk loads FAILED on `db.t4g.medium`, and one nodes load recorded `OUT_OF_MEMORY_ERROR`. The later load succeeded after the instance class and LOW parallelism changed together, so the fix cannot be attributed to either ([incident record](incidents/INC-2026-11-22-neptune-bulk-load-out-of-memory.md)).
 - Nothing in IAM limits how many pipeline executions the deployment role starts at once ([Terraform README](../infra/terraform/README.md), NIT 17).
@@ -198,9 +198,9 @@ flowchart LR
 | Control | Where | Shown by |
 |---|---|---|
 | Agents may plan, never apply. Deny rules and the guard block apply, destroy, state surgery, forced pushes, recursive deletes and destructive cloud verbs | [settings.json](../.claude/settings.json) (98 deny rules), [guard-dangerous.sh](../.claude/hooks/guard-dangerous.sh) | offline: 61 of 61 synthetic inputs in [Phase 1](agent-runs/phase-01/report.md); later guard blocks are recorded verbatim in the phase reports |
-| A deploy applies one reviewed plan file whose sha256 the human's committed record quotes; deletes and scale-downs need explicit lines | [deploy.sh](../scripts/deploy.sh) | offline: [test-deploy.sh](../scripts/test/test-deploy.sh); AWS: Phase 14 and 15 records |
-| Cleanup lists everything first, compares the count with the signed record, downloads preserved evidence before any change, and never deletes the read-only role | [cleanup.sh](../scripts/cleanup.sh) | offline: [test-cleanup.sh](../scripts/test/test-cleanup.sh); AWS: 241 and 242 resources destroyed exactly as signed ([runbook.md section 8](runbook.md#8-cleanup)) |
-| Rollback changes only what an image tag changes | [rollback.sh](../scripts/rollback.sh) | offline: [test-rollback.sh](../scripts/test/test-rollback.sh); **never run on AWS** |
+| A deploy applies one reviewed plan file whose sha256 the human's committed record quotes; deletes and scale-downs need explicit lines | [deploy.sh](../scripts/deploy.sh) | offline: [test-deploy.sh](../scripts/test/test-deploy.sh); AWS: Phase 14, 15 and 17 records |
+| Cleanup lists everything first, compares the count with the signed record, downloads preserved evidence before any change, and never deletes the read-only role | [cleanup.sh](../scripts/cleanup.sh) | offline: [test-cleanup.sh](../scripts/test/test-cleanup.sh); AWS: 241, 242 and 251 resources destroyed exactly as signed ([runbook.md section 8](runbook.md#8-cleanup)) |
+| Rollback changes only what an image tag changes | [rollback.sh](../scripts/rollback.sh) | offline: [test-rollback.sh](../scripts/test/test-rollback.sh); AWS: two legs on 2026-11-29, each with an empty no-drift plan and a plan of task-definition replacements and service updates only, destructive 0 ([runbook.md section 5](runbook.md#5-rollback)) |
 | Experiment and batch records are single-use; commands are never retried; raw results are never overwritten | [run-experiment.sh](../scripts/run-experiment.sh), [run-batch-task.sh](../scripts/run-batch-task.sh) | offline: [test-run-experiment.sh](../scripts/test/test-run-experiment.sh), [test-run-batch-task.sh](../scripts/test/test-run-batch-task.sh) |
 
 **Residual risk.** The guard's known gaps (section 5). The human's own credentials can do anything, by design. With `cleanup_mode = true` a signed cleanup destroys data with no snapshot and no recovery window.

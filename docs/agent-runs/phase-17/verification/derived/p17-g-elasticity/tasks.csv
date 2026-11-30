@@ -1,0 +1,32 @@
+at,atRaw,service,ecsService,kind,phase,desired,running,pending,readError,fromDesired,toDesired,statusCode,inRunWindow,marked,endAt,note
+2026-11-22T03:05:32.191000Z,2026-11-21T21:05:32.191000-06:00,api,services,scaling-activity,before the run,,,,,not recorded,3,Successful,False,False,2026-11-22T03:06:37.371000Z,
+2026-11-22T03:22:56.678000Z,2026-11-21T21:22:56.678000-06:00,api,services,scaling-activity,before the run,,,,,not recorded,2,Successful,False,False,2026-11-22T03:23:28.677000Z,
+2026-11-22T03:25:56.639000Z,2026-11-21T21:25:56.639000-06:00,api,services,scaling-activity,before the run,,,,,not recorded,1,Successful,False,False,2026-11-22T03:26:30.569000Z,
+2026-11-29T10:49:58.138Z,2026-11-29T10:49:58.138Z,api,services,sample,baseline,1,1,0,False,,,,,,,baseline start
+2026-11-29T10:49:58.138Z,2026-11-29T10:49:58.138Z,graph,graph,sample,baseline,1,1,0,False,,,,,,,baseline start
+2026-11-29T10:50:57.952Z,2026-11-29T10:50:57.952Z,api,services,sample,baseline,1,1,0,False,,,,,,,every 60 s
+2026-11-29T10:50:57.952Z,2026-11-29T10:50:57.952Z,graph,graph,sample,baseline,1,1,0,False,,,,,,,every 60 s
+2026-11-29T10:51:58.539Z,2026-11-29T10:51:58.539Z,api,services,sample,baseline,1,1,0,False,,,,,,,every 60 s
+2026-11-29T10:51:58.539Z,2026-11-29T10:51:58.539Z,graph,graph,sample,baseline,1,1,0,False,,,,,,,every 60 s
+2026-11-29T10:52:57.989Z,2026-11-29T10:52:57.989Z,api,services,sample,burst,1,1,0,False,,,,,,,burst start
+2026-11-29T10:52:57.989Z,2026-11-29T10:52:57.989Z,graph,graph,sample,burst,1,1,0,False,,,,,,,burst start
+2026-11-29T10:52:59.018Z,2026-11-29T10:52:59.018Z,api,services,sample,burst,1,1,0,False,,,,,,,every 60 s
+2026-11-29T10:52:59.018Z,2026-11-29T10:52:59.018Z,graph,graph,sample,burst,1,1,0,False,,,,,,,every 60 s
+2026-11-29T10:54:00.284Z,2026-11-29T10:54:00.284Z,api,services,sample,burst,1,1,0,False,,,,,,,every 60 s
+2026-11-29T10:54:00.284Z,2026-11-29T10:54:00.284Z,graph,graph,sample,burst,1,1,0,False,,,,,,,every 60 s
+2026-11-29T10:55:00.782Z,2026-11-29T10:55:00.782Z,api,services,sample,burst,1,1,0,False,,,,,,,every 60 s
+2026-11-29T10:55:00.782Z,2026-11-29T10:55:00.782Z,graph,graph,sample,burst,1,1,0,False,,,,,,,every 60 s
+2026-11-29T10:56:01.347Z,2026-11-29T10:56:01.347Z,api,services,sample,burst,1,1,0,False,,,,,,,every 60 s
+2026-11-29T10:56:01.347Z,2026-11-29T10:56:01.347Z,graph,graph,sample,burst,1,1,0,False,,,,,,,every 60 s
+2026-11-29T10:57:01.818Z,2026-11-29T10:57:01.818Z,api,services,sample,burst,1,1,0,False,,,,,,,every 60 s
+2026-11-29T10:57:01.818Z,2026-11-29T10:57:01.818Z,graph,graph,sample,burst,1,1,0,False,,,,,,,every 60 s
+2026-11-29T10:58:02.354Z,2026-11-29T10:58:02.354Z,api,services,sample,burst,1,1,0,False,,,,,,,every 60 s
+2026-11-29T10:58:02.354Z,2026-11-29T10:58:02.354Z,graph,graph,sample,burst,1,1,0,False,,,,,,,every 60 s
+2026-11-29T10:59:02.886Z,2026-11-29T10:59:02.886Z,api,services,sample,burst,1,1,0,False,,,,,,,every 60 s
+2026-11-29T10:59:02.886Z,2026-11-29T10:59:02.886Z,graph,graph,sample,burst,1,1,0,False,,,,,,,every 60 s
+2026-11-29T11:00:03.468Z,2026-11-29T11:00:03.468Z,api,services,sample,burst,1,1,0,False,,,,,,,every 60 s
+2026-11-29T11:00:03.468Z,2026-11-29T11:00:03.468Z,graph,graph,sample,burst,1,1,0,False,,,,,,,every 60 s
+2026-11-29T11:01:03.967Z,2026-11-29T11:01:03.967Z,api,services,sample,burst,1,1,0,False,,,,,,,every 60 s
+2026-11-29T11:01:03.967Z,2026-11-29T11:01:03.967Z,graph,graph,sample,burst,1,1,0,False,,,,,,,every 60 s
+2026-11-29T11:01:34.845Z,2026-11-29T11:01:34.845Z,api,services,sample,burst,1,1,0,False,,,,,,,after the collection wait
+2026-11-29T11:01:34.845Z,2026-11-29T11:01:34.845Z,graph,graph,sample,burst,1,1,0,False,,,,,,,after the collection wait

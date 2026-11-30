@@ -1,0 +1,17 @@
+# P17-RD-WO-02 code-reviewer: Experiment G (p17-g-elasticity) review (orchestrator copy of the agent's final message, condensed; findings verbatim in substance)
+
+**Verdict: APPROVE WITH CONDITIONS.** No BLOCKER or HIGH. Conditions C1 to C4 (findings 1 to 4) before R7 is signed; findings 5 to 9 LOW, optional.
+
+1. MEDIUM, provenance (C1): the manifest cites `docs/agent-runs/phase-17/redeploy-plan.md` (manifest.json:12, :27, :28), which is not tracked; the plan is in gitignored `target/p17-redeploy/`. Cheapest fix keeping the sha256: the orchestrator places the plan at the cited path.
+2. MEDIUM, tree placement (C2): the files are uncommitted in the main checkout; `require_clean_tree` (scripts/lib/common.sh:145-151) refuses deploy.sh and rollback.sh at steps 8, 12, 13 while they are present. Move them out before step 8; at step 14 check the restored bytes equal the reviewed bytes (manifest sha256 aca798c0…cca36).
+3. MEDIUM, test evidence (C3): only summary lines, and file times leave doubt that the tests ran on the final bytes. Rerun `experiments/tests/run_tests.sh --mutants` on the final bytes, raw output and sha256s.
+4. MEDIUM, query accounting (C4): a keyed POST whose key record is missing starts a new workflow (IdempotencyKeys.scala:270; QueryService.scala:309-311); such a replay is an unconfirmed 2xx, charged $0.11 from the standing reserve, replays stop (elasticity_load.py:533-543), but it is not in `totalQueries` (:1084-1087). Spend bound holds; "at most 12 real POSTs" holds for new-key POSTs only. R7 should say "at most 12 queries plus at most 1 possible replay workflow", or the human accepts it.
+5. LOW: workers and monitor catch no exceptions (:484-557, :884-902); a thread can die silently (rates still capped).
+6. LOW: API load uses only IDs from the run's own queries (:503-510); if they fail the API cannot scale, run still lasts about 45 min.
+7. LOW: target-group split by SEARCH label not yet seen live (:590-598, :620-628); unmatched series kept as "unclassified" but not counted in the summary.
+8. LOW, test gaps: baseline-trigger skip path; fake `api503` unused; SIGTERM sealing; in-run graph check tolerance 17 vs pacer 16 (test:503); replay in flight after `release_replay_reserve` (:1013) uncharged on abnormal exit.
+9. LOW, cosmetic: README says M340-M360 (M356, M359 do not exist); G omits D's DynamoDB throttle and Neptune request-rate series.
+
+Checked correct: spend bound and cost gate (QueryBudget 12 after gate.reserve; refusals; $0.11 replay reserve; replay path verified in QueryService.scala:252-262, :288-292, :711-733, Views.scala:20-22, :36, IdempotencyKeys.scala:272, QueryCommand.scala:26-73); AWS safety (READ_ALLOW list of four read operations, `--profile scholarchain-readonly`, AWS_* removed, 120 s timeouts; local `terraform output`; curl `--max-time`; token only via `--header @path`, sentinel test); load bounds (API at most 241 starts per 60 s, graph at most 41 per second, 13 clients, 2580 s <= 2700); measurement (describe-services every 60 s, ECS CPU, memory, LiveTaskCount, per-TG metrics, scaling activities, model_call lines); runner fit; tests and mutants; ownership (only experiments/** and load-tests/**).
+
+Guard blocks during the review (quoted by the agent): three "piped command not allowed for code-reviewer" (a `|` inside a grep pattern), one "command not on the code-reviewer read-only allowlist: grep -n -i elastic .../redeploy-plan.md"; it used Read instead.

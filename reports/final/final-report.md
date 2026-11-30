@@ -2,15 +2,15 @@
 
 Temporal coauthorship analytics with evidence-backed Graph-RAG, built by a controlled agentic software factory.
 
-Student: Kim Ngan Tran. Course: CS 441. Written under P17-WO-05 on 2026-11-24, at commit `ad262f3`; the final test run at `b84f7ba` was added under P17-WO-11. The report adds no new AWS measurement. Phase 15 results come from [experiments.md][exp]; Phase 16 results come from [evaluation.md][eval]; other numbers name the file they come from. Times are UTC unless stated.
+Student: Kim Ngan Tran. Course: CS 441. Written under P17-WO-05 on 2026-11-24, at commit `ad262f3`; the final test run at `b84f7ba` was added under P17-WO-11. The report adds no new AWS measurement. Phase 15 results come from [experiments.md][exp]; Phase 16 results come from [evaluation.md][eval]; other numbers name the file they come from. The results of the Phase 17 redeploy (2026-11-29 to 2026-11-30: deploy, two rollback legs, Experiment G and the teardown) were added under P17-RD-WO-06 from their recorded evidence ([run status][rs17], [experiments.md][exp] sections 2.8, 4.4, 5 and 7). Times are UTC unless stated.
 
 Every claim about the system is in one of three classes, and the words are used in this sense throughout:
 
-- **on AWS**: shown on the live course stack in us-east-1 with real DBLP data, 2026-11-21 to 2026-11-23. The inputs also include three synthetic ORCID records, so the counts include a few synthetic ORCID works (5 in the local rebuild of A's graph, [evaluation.md][eval] section 3.1);
+- **on AWS**: shown on the live course stack in us-east-1 with real DBLP data, 2026-11-21 to 2026-11-23, or in the Phase 17 redeploy of 2026-11-29 on the committed Phase 7 sample (real DBLP records with OpenAlex and Crossref samples); no EMR run took place in that window. The inputs also include three synthetic ORCID records, so the counts include a few synthetic ORCID works (5 in the local rebuild of A's graph, [evaluation.md][eval] section 3.1);
 - **locally**: shown by tests, fixtures or a run on one machine;
 - **designed**: built or configured, but not exercised.
 
-**State of the system.** No stack is live. 242 resources were destroyed on 2026-11-23 ([inventory][inv15]), and the one Phase 16 resource was removed on 2026-11-24 ([inventory][inv16]).
+**State of the system.** No stack is live. 242 resources were destroyed on 2026-11-23 ([inventory][inv15]), and the one Phase 16 resource was removed on 2026-11-24 ([inventory][inv16]). The Phase 17 redeploy ran from 2026-11-29T09:31:30Z and its 251 resources were destroyed on 2026-11-30, leaving Terraform state at 0 and the read-only role ([cleanup log][cexe17], [inventory after][inva17]).
 
 ### Summary of outcomes
 
@@ -21,8 +21,8 @@ Every claim about the system is in one of three classes, and the words are used 
 | Are answers trustworthy? | Every edge, path, publication, identifier and number checked in verified claims **agreed with the project's own data**: edges, paths, publications and identifiers with the local rebuild of the graph, numbers with the cited evidence. They were not checked against Neptune or an outside source. 19 of 60 claims failed the system's own wording check, and whether they were true is unknown (section 18) |
 | Is entity resolution good? | No wrong decision on the held-out set. Recall is 0.875 (identity) and 0.636 (works), on small sets; a human condition on the held-out report was not met (section 8) |
 | Were three real enrichment datasets linked? | **No.** Two real ones (OpenAlex, Crossref) were processed on AWS. **None of their records joined a DBLP work by DOI in the A and B runs**; they do join locally, on the committed DBLP sample. The ORCID records are synthetic and link to nothing by design (section 3) |
-| Did it scale? | EMR and the embedding worker scaled out and in. **The API never scaled out** (section 17) |
-| What did it cost? | $4.41 billed at the last reading, a lower bound, against a $25 cap (section 20) |
+| Did it scale? | EMR and the embedding worker scaled out and in. The API never scaled out in Phase 15's D; **in Phase 17's G it scaled out 1 to 3 and back in to 1**. **The graph service did not scale** in G (section 17) |
+| What did it cost? | $4.41 billed at the last reading, a lower bound, against a $25 cap; the Phase 17 redeploy is estimated at about $3.5 to $4.4 from public prices, and its bill was not read (section 20) |
 
 ### Where the Phase 17 items are
 
@@ -161,7 +161,7 @@ The repository is the work of one student. All 194 commits up to `ad262f3` have 
 | Datasets | `dataset-engineer`; license spot-check in Phase 3 by Codex under delegation; label review by Kim Ngan Tran |
 | Experiments | prepared by `experiment-engineer`; run on AWS by Kim Ngan Tran |
 | Documentation | `documentation-engineer`, reviewed by `code-reviewer` |
-| Demonstration | Kim Ngan Tran (not recorded yet; [demo script][demo]) |
+| Demonstration | Kim Ngan Tran (not recorded yet; to be recorded from archived evidence and the results of 2026-11-29, with no live stack; [demo script][demo]; the link is added by the human) |
 
 ## 7. Hadoop pipeline
 
@@ -281,7 +281,7 @@ The safety of an answer rests on four rules. An ambiguous or missing name makes 
 
 One JVM process serves the API: 11 routes, bearer-token scopes, typed errors with trace IDs, bounded queues and timeouts, idempotency keys, health and readiness ([api-reference.md][api], [rest-api.md][rest]). A query not answered within the synchronous deadline is handed off as a job with 202.
 
-**Deviation.** The README baseline asks for at least three independently deployable runtime services. What was deployed is two ECS services (the API and the embedding worker), plus one-off task families for the loader, embedding and entity resolution; graph retrieval, vector retrieval and synthesis run in-process in the API ([Terraform README][inf], "Deviations and limitations"). **No instructor approval of this deviation is recorded.** The recorded reason is that the services module is one process and one service bounds the runtime cost ([Phase 12 run log][rs12], O2). It is also why experiment D cannot show per-stage elasticity.
+**Deviation.** The README baseline asks for at least three independently deployable runtime services. What was deployed in Phases 14 and 15 is two ECS services (the API and the embedding worker), plus one-off task families for the loader, embedding and entity resolution; graph retrieval, vector retrieval and synthesis ran in-process in the API ([Terraform README][inf], "Deviations and limitations"). **No instructor approval of this deviation is recorded.** The recorded reason is that the services module is one process and one service bounds the runtime cost ([Phase 12 run log][rs12], O2). It is also why experiment D cannot show per-stage elasticity. Late fix P10-LATE-01 (2026-11-28) moved graph retrieval to its own service, `graph`, running the same image in role `graph`. The Phase 17 redeploy ran all three, `services`, `graph` and `embedding-worker` (idle at 0 tasks) ([describe-services][desc17]); the graph service answered its routes live (smoke step 4b and Experiment G) but did not scale (section 17). Vector retrieval and synthesis still run in the API, and the graph task holds the API's task role.
 
 ## 14. Terraform architecture
 
@@ -291,7 +291,7 @@ Everything on AWS came from one Terraform root and 12 modules ([Terraform README
 
 ## 15. Build, deployment, experiment, and reproduction automation
 
-The scripts are the interface; there is no CI server ([scripts/README.md][scr]). `scripts/check.sh` runs 13 gates; a fresh clone at `ad262f3` ended "ALL GATES PASSED (13 steps)", with `sbt check` taking 1,748 s ([baseline log][base]). The final run used a fresh clone of `b84f7ba`, whose code is the same (git diff check, [run status][rs17]). There `sbt clean check` **attempt 1 FAILED** (exit 1): 1 of 4,850 tests, `RepairR2Spec` F3, ran into its 30 s limit, and `VersionLedgerSpec` did not run. The machine slept during the run, which is the likely cause and not proven. **Attempt 2 passed** (4,977 tests, 4,975 passed, 0 failed, 2 skipped), and `scripts/check.sh` passed all 13 gates ([totals][wo09t], [report][wo09]). The Phase 16 fresh clone recorded 4,977 tests, 0 failed, 2 skipped ([frozen log][flog]; the total is the sum of its ten summary lines). `deploy.sh`, `rollback.sh`, `stage-dblp-prefix.sh`, `run-bounded-pipeline.sh`, `run-batch-task.sh` and `run-experiment.sh` are dry runs without `--execute`, `cleanup.sh` without it only lists, and with it each refuses without a matching record. `check.sh`, `package.sh`, `plan.sh`, `smoke-test.sh` and `archive-evidence.sh` need no record: they build or check locally, plan under a read-only role, send a query, or archive evidence ([scripts/README.md][scr], "Human approval" of each script). `rollback.sh` is **designed** and was never exercised on AWS, because no rollback was needed ([Phase 14 gate][g14], process notes).
+The scripts are the interface; there is no CI server ([scripts/README.md][scr]). `scripts/check.sh` runs 13 gates; a fresh clone at `ad262f3` ended "ALL GATES PASSED (13 steps)", with `sbt check` taking 1,748 s ([baseline log][base]). The final run used a fresh clone of `b84f7ba`, whose code is the same (git diff check, [run status][rs17]). There `sbt clean check` **attempt 1 FAILED** (exit 1): 1 of 4,850 tests, `RepairR2Spec` F3, ran into its 30 s limit, and `VersionLedgerSpec` did not run. The machine slept during the run, which is the likely cause and not proven. **Attempt 2 passed** (4,977 tests, 4,975 passed, 0 failed, 2 skipped), and `scripts/check.sh` passed all 13 gates ([totals][wo09t], [report][wo09]). The Phase 16 fresh clone recorded 4,977 tests, 0 failed, 2 skipped ([frozen log][flog]; the total is the sum of its ten summary lines). `deploy.sh`, `rollback.sh`, `stage-dblp-prefix.sh`, `run-bounded-pipeline.sh`, `run-batch-task.sh` and `run-experiment.sh` are dry runs without `--execute`, `cleanup.sh` without it only lists, and with it each refuses without a matching record. `check.sh`, `package.sh`, `plan.sh`, `smoke-test.sh` and `archive-evidence.sh` need no record: they build or check locally, plan under a read-only role, send a query, or archive evidence ([scripts/README.md][scr], "Human approval" of each script). `rollback.sh` was not needed in Phases 14 and 15 ([Phase 14 gate][g14], process notes). In the Phase 17 redeploy the human ran it **on AWS** twice on 2026-11-29 as a planned exercise, from `da9fe95` back to `188caf2` and forward again, each under its own record, with an empty no-drift plan, a plan that only replaced task definitions and updated the three services and the batch state machine, and a passing smoke test. The two commits run the same code, so this shows the mechanism, not a change of behaviour ([runbook][rb] section 5).
 
 Reproducibility evidence: the derived tables regenerate byte for byte (56 of 56 files), the evaluation tables do too (27 of 27), and two local replays of the 10k pipeline ended with equal counts ([evaluation.md][eval] section 8). For this report `derive_all.py` was replayed offline: 54 files and an `INDEX.json`, and `diff -r` against the committed set was empty. The raw inputs exist only in the checkout that ran the experiments.
 
@@ -299,11 +299,11 @@ Reproducibility evidence: the derived tables regenerate byte for byte (56 of 56 
 
 The threats, controls and residual risks are in [threat-model.md][tm]. The four that shaped the code are prompt injection (retrieved text is data, and no user text reaches a query), provenance tampering (content hashes, conditional writes, create-only objects), credential exposure (secrets live in Secrets Manager, and scripts pass tokens through files, never on a command line), and destructive actions by agents (guard, permission rules, human-only records).
 
-Disclosed weak points: the guard is a text matcher with known bypasses ([threat-model.md][tm] section 5); bearer tokens cross one hop unencrypted inside AWS; there is no NAT gateway, WAF or customer-managed key; OpenTelemetry was not built, so trace IDs stop at HTTP ([architecture.md][arch] section 6). An Anthropic key pasted into a chat was raised at the Phase 14 gate, and the human's confirmation that it was deleted is not ticked in that record ([Phase 14 gate][g14]). The stack and its stored secrets no longer exist, but a key is only safe once the provider has revoked it.
+Disclosed weak points: the guard is a text matcher with known bypasses ([threat-model.md][tm] section 5); bearer tokens cross one hop unencrypted inside AWS; there is no NAT gateway, WAF or customer-managed key; OpenTelemetry was not built, so trace IDs stop at HTTP ([architecture.md][arch] section 6). An Anthropic key pasted into a chat was raised at the Phase 14 gate, and the human's confirmation that it was deleted is not ticked in that record ([Phase 14 gate][g14]); before the Phase 17 redeploy the human confirmed in chat, "yes, the Phase 14 key was revoked" ([redeploy plan][rplan17], section 0). The stack and its stored secrets no longer exist, but a key is only safe once the provider has revoked it.
 
 ## 17. Elasticity experiments
 
-Six experiments ran on AWS. The scaling rules, plots and every timestamp are in [experiments.md][exp] sections 2 and 3.
+Six experiments ran on AWS in Phase 15, and a seventh, G, in the Phase 17 redeploy. The scaling rules, plots and every timestamp are in [experiments.md][exp] sections 2 and 3.
 
 **Scale comparison of the integrated pipeline.** Required by the professor's condition 1, which names execution times, resource utilization, costs and performance at both scales ([approval][prof]). Query performance (experiment D) was measured on A's data only, so **performance is not compared at B's scale** beyond the stage times below.
 
@@ -325,11 +325,12 @@ Source: [combined A][ca] and [combined B][cb], tabulated in [experiments.md][exp
 |---|---|---|
 | EMR | scaled 2 to 3 in B1 (attempts 7 and 8) and B3; scaled in to 2 before the end in B1. Provisioning took 144.458 to 146.843 s over two attempts | [capacity, attempt 8][cap8]; [evaluation.md][eval] section 6 |
 | Embedding worker (ECS) | 0 to 1 to 0 in C-r2, C-r3 and F; 300 messages drained in 291.9 s and 267.0 s | [C-r3 timeline][c3t]; [F timeline][ft] |
-| **API service** | **never scaled out**: one task throughout D, with a configured target of 60 requests per task per minute and a peak of 174 per minute in the 10-client level. Why is **not verified**; no alarm history was collected | [D-r1 levels][dlev]; [experiments.md][exp] section 2.5 |
+| **API service** | **D (Phase 15): never scaled out**: one task throughout D, with a configured target of 60 requests per task per minute and a peak of 174 per minute in the 10-client level. Why is **not verified**; no alarm history was collected. **G (Phase 17): scaled out 1 to 3** at 11:34:38 on 2026-11-29, about 6 minutes into a 10-minute burst of about 247 requests per minute (evidence and explain reads, Idempotency-Key replays and 11 real queries), and **back in** to 2 at 11:56:26 and to 1 at 11:59:26. 0 % 5xx and 429; burst p50 / p95 / p99 113 / 248 / 703 ms at the client | [D-r1 levels][dlev]; [experiments.md][exp] sections 2.5 and 2.8; [G summary][gsum17] |
+| **Graph service** (Phase 17 only) | **did not scale** in G: one task throughout, CPU average at most 48.0 % against its 60 % target, while it answered 12,823 burst requests, all 200 (p50 / p95 185 / 403 ms). So it has no scale-out evidence | [experiments.md][exp] section 2.8; [G summary][gsum17] |
 | DynamoDB | on demand, 0 write throttles in D | [experiments.md][exp] section 2.5 |
 | Neptune | fixed instance, not elastic. The only attempt-8 stage that failed at B's size; one load recorded OUT_OF_MEMORY on `db.t4g.medium`, and the later fix changed class and parallelism together | [incident][inc22] |
 
-**Query load (D-r1, one run, A's data).** 154 of 154 queries answered, 0 errors at 1, 3, 5 and 10 clients. Throughput rose to 0.3068 then 0.3113 queries per second and stayed flat between 5 and 10 clients, while p50 rose from 13.8 s to 31.0 s ([levels][dlev]). These are the collector's values: queries over the time from the first submission to the last completion. [evaluation.md][eval] section 6 shows 0.3035 and 0.3092 for the same levels, because it divides by the whole wall time of the level. Levels above 10 clients (the README suggests 50 and 100) were not run, for budget; the human accepted that ([experiments.md][exp] section 2.5). The embedding worker is capped at one task, so no one-to-N worker step was shown. The node that EMR added peaked at an average CPU of 14.2 % and 8.9 % in B1's two attempts and 22.6 % in B3, well below the original core node, so the larger cluster was not shown to help ([experiments.md][exp] section 2.2).
+**Query load (D-r1, one run, A's data).** 154 of 154 queries answered, 0 errors at 1, 3, 5 and 10 clients. Throughput rose to 0.3068 then 0.3113 queries per second and stayed flat between 5 and 10 clients, while p50 rose from 13.8 s to 31.0 s ([levels][dlev]). These are the collector's values: queries over the time from the first submission to the last completion. [evaluation.md][eval] section 6 shows 0.3035 and 0.3092 for the same levels, because it divides by the whole wall time of the level. Levels above 10 clients (the README suggests 50 and 100) were not run, for budget; the human accepted that ([experiments.md][exp] section 2.5). The embedding worker is capped at one task, so no one-to-N worker step was shown. G is one run on the small Phase 7 sample graph, from one client host, and its API load was mostly reads and replays, so it does not show the API scaling under query load ([experiments.md][exp] section 6, items 7 and 19). Its first attempt failed on a stale API token: every request answered 401, at no model cost; the retry added a fail-fast on 401 and 403 ([experiments.md][exp] section 5). The node that EMR added peaked at an average CPU of 14.2 % and 8.9 % in B1's two attempts and 22.6 % in B3, well below the original core node, so the larger cluster was not shown to help ([experiments.md][exp] section 2.2).
 
 ## 18. Retrieval and answer evaluation
 
@@ -395,6 +396,8 @@ Source: billed readings, [experiments.md][exp] section 4.1 and [Phase 15 README]
 
 Source: [performance.json][perf] (`estimatedCost`). These leave out ER model calls, Voyage, Neptune I/O, S3, DynamoDB and CloudWatch. Model calls for the query load and EMR hours are the two largest drivers among the runs. The idle stack is larger than any of them: it was up from 2026-11-21 14:03 to about 2026-11-23 00:47, and at $0.14 per hour that is about $4.9 (derived from public prices, [experiments.md][exp] section 4.3, not a bill). It was torn down after Phase 14 and after Phase 15, but kept up overnight for B.
 
+**Phase 17 redeploy (an estimate; the bill was not read).** No account cost call was made, and the billed amount of the window was not read. The stack was up about 21.3 hours, from the bootstrap apply at 2026-11-29T09:31:30Z to the end of the cleanup at about 2026-11-30T06:47Z, because the human extended the window for the demonstration and then decided to tear down. At the plan's idle price of about $0.16 per hour (planned at $0.20) that is about $3.4 to $4.3, plus about $0.15 of one-off use and model calls by the orchestrator's estimate, so **about $3.5 to $4.4**, derived from public prices. G's model calls were $0.04309 by the explain counters. 20 real queries were sent in the window, of a planned cap of 30. With the "about $6 to $10" the plan counted before the window, the project is at about $9.5 to $14.4 by estimate, inside the $25 cap ([experiments.md][exp] section 4.4; [redeploy plan][rplan17], section 2; [run status][rs17]). Idle hours were again the largest cost.
+
 ## 21. Failures and incident analysis
 
 Every failed run is kept, labelled and listed in [experiments.md][exp] section 5 and [evaluation.md][eval] section 9. The ones with a lesson:
@@ -407,10 +410,12 @@ Every failed run is kept, labelled and listed in [experiments.md][exp] section 5
 | `p16-evaluation` FAILED | an ERR trap stopped both local replays | kept as FAILED; replays rerun once as `p16-replay` |
 | C attempt 1 | the AWS CLI refused a piped JSON file | send path fixed |
 | Smoke test after A4: one 504, then five abstentions | a first query after the load, then rankings the data or the verifier could not support | the seventh run passed with a named-coauthor question |
+| Phase 17: first full deploy, "service graph did not become stable" | the graph tasks started before the model keys were in place and exited 2; the circuit breaker stopped the rollout | the image-only deploy made a new task definition, and the service came up |
+| Phase 17: G attempt 1, every request HTTP 401 | a stale API token file from the Phase 15 stack | kept as FAILED; the retry G-r1 added a fail-fast on 401 and 403 and SUCCEEDED |
 
-Source: [experiments.md][exp] section 5, [evaluation.md][eval] section 9, repairs [15.1][rep1], [15.2][rep2], [15.3][rep3], [16][rep16].
+Source: [experiments.md][exp] section 5, [evaluation.md][eval] section 9, repairs [15.1][rep1], [15.2][rep2], [15.3][rep3], [16][rep16]; Phase 17 rows, [run status][rs17].
 
-**Incidents.** Two records exist. The first is a [planned poison-message exercise][inc21] (Experiment F on AWS): the poison was received three times, refused before any model call, moved to the dead-letter queue, and a corrected message was written; the duplicate was not written again (idempotency). The second is the [Neptune bulk-load failure][inc22] (unplanned), which was discovered because a loader resubmitted work, not by an alarm. It lists its causes as hypotheses. Both records were written afterwards from archived evidence, and each marks what it could not see. No rollback was ever needed or run.
+**Incidents.** Two records exist. The first is a [planned poison-message exercise][inc21] (Experiment F on AWS): the poison was received three times, refused before any model call, moved to the dead-letter queue, and a corrected message was written; the duplicate was not written again (idempotency). The second is the [Neptune bulk-load failure][inc22] (unplanned), which was discovered because a loader resubmitted work, not by an alarm. It lists its causes as hypotheses. Both records were written afterwards from archived evidence, and each marks what it could not see. No rollback was needed for either; the only rollbacks run were the planned Phase 17 exercise (section 15).
 
 ## 22. Threats to validity
 
@@ -430,11 +435,11 @@ The full list is in [evaluation.md][eval] section 11. In short:
 - **A human condition on the held-out report was not met**: no per-source cells and no fixed caveat (section 8).
 - **A title question is refused** by design of the planner; there is no title lookup.
 - **Institution questions cannot be answered**: there is no affiliation edge in the served graph.
-- **The API was not elastic** in the runs, and the reason is not verified. Workers scaled 0 to 1 only.
+- **The API did not scale in D**, and the reason is not verified. In Phase 17's G it scaled out 1 to 3 and back, under a load that was mostly reads and replays. **The graph service did not scale** in G, so it has no scale-out evidence. Workers scaled 0 to 1 only.
 - **B did not complete as designed**, and B's load is not like-for-like with A's. B's graph has 428,776 edge rows, against the README's recommendation of 1,000,000.
-- **One API service** instead of at least three independently deployable runtime services (section 13). **OpenSearch was not built**; Bedrock was never called; OpenTelemetry was not built.
+- **Two long-running services in Phases 14 and 15**, instead of at least three independently deployable runtime services; the Phase 17 redeploy ran three (API, graph, embedding worker), with vector retrieval and synthesis still inside the API (section 13). **OpenSearch was not built**; Bedrock was never called; OpenTelemetry was not built.
 - **Vectors are a capped subset**: 1,000 of 28,976 for A. The retrieval result is about the subset.
-- **No final bill**, no account-wide inventory before cleanup, and **no live stack to demonstrate**; the video is not recorded yet.
+- **No final bill**, and the Phase 17 window's bill was not read. No account-wide inventory was taken before the Phase 15 cleanup; the Phase 17 cleanup has a tagged inventory before (259 entries) and after (154) ([before][invb17], [after][inva17]). **No live stack to demonstrate**: the video is not recorded yet; it is to be recorded from archived evidence and the results of 2026-11-29, and the link is added by the human. No EMR run took place in the Phase 17 window, and the API's refusal of graph paths is shown by offline tests only.
 - Open follow-ups: the verifier's wording-binding check, which removed claims whose truth is unknown (`rag-engineer`), and the Phase 15 and 16 follow-ups listed in those gates ([15][g15], [16][g16]).
 
 ### 23.1 Instructor-approved deviations
@@ -460,7 +465,8 @@ Not covered by that record: one API service, the omitted optional OpenSearch tie
 5. **Rules must be enforceable.** What the hooks did not reach (a Codex session outside them, `Bash` edits) is exactly what had to be disclosed (section 5).
 6. **Freeze before looking, and keep the failed run.** Freezing Phase 16 output before conclusions made it safe to report a FAILED run and a post-hoc comparison honestly.
 7. **Bound every number in the claim.** Wide intervals on small sets changed how this report states entity resolution.
-8. **A stack that can be destroyed in one command is a feature.** Idle hours cost more than any run (section 20), and both teardowns were one reviewed script.
+8. **A stack that can be destroyed in one command is a feature.** Idle hours cost more than any run (section 20), and each teardown was one reviewed script.
+9. **A credential belongs to one stack.** G's first attempt reused the auth header of the Phase 15 stack and measured only 401s for about 11 minutes; the retry stops itself when its first 3 answers are 401 or 403 ([experiments.md][exp] section 5).
 
 ## 25. Reproduction and cleanup instructions
 
@@ -487,9 +493,9 @@ These are local runs on samples and fixtures, not AWS. The network clone from Gi
 
 To regenerate the result tables, make the derived tables with `python3 -I experiments/derive/derive_all.py --list experiments/derive/final-runs.json --out <new dir>` (needs the raw directories under `target/experiments/`, which exist only where the experiments ran), and verify the frozen Phase 16 checksums with `(cd docs/agent-runs/phase-16/verification/frozen && shasum -a 256 -c FROZEN-SHA256SUMS)`, replayed for this report with 320 OK. Replays of the local 10k pipeline and the compare rule are in [evaluation.md][eval] section 8.
 
-**With AWS (human only).** Packaging, plan, deploy, smoke, pipeline and experiments are in the [runbook][rb] and [scripts/README.md][scr]. Each live command needs a signed record and cost bound; none was run for this report, and they are documented from archived runs.
+**With AWS (human only).** Packaging, plan, deploy, smoke, pipeline and experiments are in the [runbook][rb] and [scripts/README.md][scr]. Each live command needs a signed record and cost bound; none was run for this report, and they are documented from archived runs. The Phase 17 redeploy is the latest such run: [deployment report][dep17] and [run status][rs17].
 
-**Cleanup.** List mode, then execute, under a record that counts the resources: `scripts/cleanup.sh --env course`. The run of record destroyed 242 resources and left only the free read-only role ([inventory][inv15], [runbook][rb] section 8). Revisions, digests and run IDs are in the [release manifest][relman]; the final test run is in section 15.
+**Cleanup.** List mode, then execute, under a record that counts the resources: `scripts/cleanup.sh --env course`. The Phase 15 run destroyed 242 resources and the Phase 17 run 251, each leaving only the free read-only role ([inventory][inv15], [cleanup log][cexe17], [runbook][rb] section 8). Revisions, digests and run IDs are in the [release manifest][relman]; the final test run is in section 15.
 
 [readme]: ../../README.md
 [exp]: ../../docs/experiments.md
@@ -530,6 +536,13 @@ To regenerate the result tables, make the derived tables with `python3 -I experi
 [wo09t]: ../../docs/agent-runs/phase-17/verification/p17-wo-09/08-test-totals.txt
 [wo09c]: ../../docs/agent-runs/phase-17/verification/p17-wo-09/api/api-http-status.txt
 [rs17]: ../../docs/agent-runs/phase-17/run-status.md
+[rplan17]: ../../docs/agent-runs/phase-17/redeploy-plan.md
+[gsum17]: ../../docs/agent-runs/phase-17/verification/experiments/p17-g-elasticity-r1/raw-run-01/summary.json
+[desc17]: ../../docs/agent-runs/phase-17/verification/p17-redeploy/live/describe-services-20261129T1032Z.txt
+[cexe17]: ../../docs/agent-runs/phase-17/verification/p17-redeploy/live/cleanup-execute-20261130T062549Z.summary.txt
+[invb17]: ../../docs/agent-runs/phase-17/verification/p17-redeploy/live/inventory-before-20261130T062407Z.json
+[inva17]: ../../docs/agent-runs/phase-17/verification/p17-redeploy/live/inventory-after-20261130T0650Z.json
+[dep17]: ../../reports/deployments/phase-17-course-2026-11-29.md
 [relman]: ../../releases/release-manifest.json
 [flog]: ../../docs/agent-runs/phase-16/verification/frozen/p16-evaluation/raw/logs/fresh-clone-sbt-clean-check.stdout
 [rs]: ../../docs/agent-runs/phase-15/run-status.md

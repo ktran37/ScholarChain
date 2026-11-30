@@ -1,0 +1,6 @@
+{"at": "2026-11-29T10:49:57.414Z", "event": "start", "phase": "baseline", "plannedSeconds": 180.0}
+{"at": "2026-11-29T10:52:57.417Z", "event": "end", "phase": "baseline", "reason": "planned duration", "seconds": 180.002}
+{"at": "2026-11-29T10:52:57.418Z", "event": "start", "phase": "burst", "plannedSeconds": 600.0}
+{"at": "2026-11-29T10:52:57.991Z", "clients": 2, "event": "graph step", "phase": "burst", "plannedSeconds": 180.0}
+{"at": "2026-11-29T10:55:57.444Z", "clients": 4, "event": "graph step", "phase": "burst", "plannedSeconds": 180.0}
+{"at": "2026-11-29T10:58:57.526Z", "clients": 8, "event": "graph step", "phase": "burst", "plannedSeconds": 240.0}

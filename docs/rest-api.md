@@ -193,7 +193,10 @@ log `route: unmatched`, before any token check; a known path with another method
 not serve it, not 405 (`ServiceRoleSpec`, `ServiceRoleWireSpec`, local mode; [p10late01a]). Deployed, Terraform runs the API task with
 `api` and a second ECS service, `graph`, with `graph`; an ALB listener rule (priority 10) forwards `/v1/graph/*` to
 the graph target group and every other path stays on the API ([tf-runtime]; [p10late01b]). That deployment shape
-is defined in Terraform and tested offline only; it has not been deployed. The deployed composition path is covered
+is defined in Terraform and tested offline; it was deployed once, in the Phase 17 redeploy of 2026-11-29, where the
+graph role answered `graph.node.v1` through the ALB rule (smoke step 4b,
+[response](agent-runs/phase-17/verification/p17-redeploy/live/smoke/course-20261129T102850Z/graph-node.body)); the
+`api` role's 404 for the graph routes cannot be reached from outside and was not shown live. The deployed composition path is covered
 by `ServiceRoleDeployedSpec` ([roledeployedspec]): it composes through `DeployedComposition.compose` with
 `Access.Stub` for `api`, `graph` and `all`, and through `Startup.compose` in deployed mode, with local stubs and no
 AWS call. It was added in round 3 and closed code review condition C1 ([p10late01a] "Round 3"; [p10late01rev]

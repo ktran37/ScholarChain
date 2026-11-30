@@ -1,0 +1,76 @@
+{
+    "ScalingActivities": [
+        {
+            "ActivityId": "884452c5-efc0-40e1-a97e-01d1a831cd5e",
+            "ServiceNamespace": "ecs",
+            "ResourceId": "service/scholarchain-course/services",
+            "ScalableDimension": "ecs:service:DesiredCount",
+            "Description": "Setting desired count to 1.",
+            "Cause": "monitor alarm TargetTracking-service/scholarchain-course/services-AlarmLow-f3774603-e02b-4d8b-a2b8-dae55408db45 in state ALARM triggered policy scholarchain-course-services-alb-requests",
+            "StartTime": "2026-11-29T05:59:26.098000-06:00",
+            "EndTime": "2026-11-29T06:00:02.036000-06:00",
+            "StatusCode": "Successful",
+            "StatusMessage": "Successfully set desired count to 1. Change successfully fulfilled by ecs."
+        },
+        {
+            "ActivityId": "441d32cc-a8da-441f-af5f-58c4551ccea2",
+            "ServiceNamespace": "ecs",
+            "ResourceId": "service/scholarchain-course/services",
+            "ScalableDimension": "ecs:service:DesiredCount",
+            "Description": "Setting desired count to 2.",
+            "Cause": "monitor alarm TargetTracking-service/scholarchain-course/services-AlarmLow-f3774603-e02b-4d8b-a2b8-dae55408db45 in state ALARM triggered policy scholarchain-course-services-alb-requests",
+            "StartTime": "2026-11-29T05:56:26.071000-06:00",
+            "EndTime": "2026-11-29T05:57:00.030000-06:00",
+            "StatusCode": "Successful",
+            "StatusMessage": "Successfully set desired count to 2. Change successfully fulfilled by ecs."
+        },
+        {
+            "ActivityId": "d5b34400-807b-44ea-be8b-16a520e16593",
+            "ServiceNamespace": "ecs",
+            "ResourceId": "service/scholarchain-course/services",
+            "ScalableDimension": "ecs:service:DesiredCount",
+            "Description": "Setting desired count to 3.",
+            "Cause": "monitor alarm TargetTracking-service/scholarchain-course/services-AlarmHigh-12a78384-f992-4ad9-acfa-ca9c5e9c6d49 in state ALARM triggered policy scholarchain-course-services-alb-requests",
+            "StartTime": "2026-11-29T05:34:38.798000-06:00",
+            "EndTime": "2026-11-29T05:35:44.047000-06:00",
+            "StatusCode": "Successful",
+            "StatusMessage": "Successfully set desired count to 3. Change successfully fulfilled by ecs."
+        },
+        {
+            "ActivityId": "3eebe8c5-b513-47c8-b3bb-f1d22ea4dea3",
+            "ServiceNamespace": "ecs",
+            "ResourceId": "service/scholarchain-course/services",
+            "ScalableDimension": "ecs:service:DesiredCount",
+            "Description": "Setting desired count to 1.",
+            "Cause": "monitor alarm TargetTracking-service/scholarchain-course/services-AlarmLow-f74536ef-bf2e-4e79-8ed9-508f95bff950 in state ALARM triggered policy scholarchain-course-services-alb-requests",
+            "StartTime": "2026-11-21T21:25:56.639000-06:00",
+            "EndTime": "2026-11-21T21:26:30.569000-06:00",
+            "StatusCode": "Successful",
+            "StatusMessage": "Successfully set desired count to 1. Change successfully fulfilled by ecs."
+        },
+        {
+            "ActivityId": "ddc12371-8abc-44f1-a42c-24c79ac5c446",
+            "ServiceNamespace": "ecs",
+            "ResourceId": "service/scholarchain-course/services",
+            "ScalableDimension": "ecs:service:DesiredCount",
+            "Description": "Setting desired count to 2.",
+            "Cause": "monitor alarm TargetTracking-service/scholarchain-course/services-AlarmLow-f74536ef-bf2e-4e79-8ed9-508f95bff950 in state ALARM triggered policy scholarchain-course-services-alb-requests",
+            "StartTime": "2026-11-21T21:22:56.678000-06:00",
+            "EndTime": "2026-11-21T21:23:28.677000-06:00",
+            "StatusCode": "Successful",
+            "StatusMessage": "Successfully set desired count to 2. Change successfully fulfilled by ecs."
+        },
+        {
+            "ActivityId": "c6c665fa-8608-4b64-ae6a-dc4be38ff123",
+            "ServiceNamespace": "ecs",
+            "ResourceId": "service/scholarchain-course/services",
+            "ScalableDimension": "ecs:service:DesiredCount",
+            "Description": "Setting desired count to 3.",
+            "Cause": "monitor alarm TargetTracking-service/scholarchain-course/services-AlarmHigh-1e03ba6f-47f3-4c47-ab27-25a0d56b097c in state ALARM triggered policy scholarchain-course-services-alb-requests",
+            "StartTime": "2026-11-21T21:05:32.191000-06:00",
+            "EndTime": "2026-11-21T21:06:37.371000-06:00",
+            "StatusCode": "Successful",
+            "StatusMessage": "Successfully set desired count to 3. Change successfully fulfilled by ecs."
+        }
+    ]
+}

@@ -1002,6 +1002,50 @@ MUTANTS = [
         ("M365", "AUTH_STATUSES = (401, 403)", "AUTH_STATUSES = (401,)",
          ["AuthFailFastRunTest.test_every_call_403_stops_before_the_burst_and_exits_5"]),
     ]
+] + [
+    # P17-RD-WO-05: derived tables and plots of experiment G (derive/derive_g.py, rule experiment-derive-g/1)
+    (mid, "experiments/derive/derive_g.py", old, new, ["test_p17g_derive." + t for t in tests])
+    for mid, old, new, tests in [
+        ("M370", "    return xs[max(1, int(math.ceil(p / 100.0 * len(xs)))) - 1]",
+         "    return xs[int(p / 100.0 * (len(xs) - 1))]", ["PercentileTest"]),
+        ("M371", "    return isinstance(status, int) and not isinstance(status, bool) and 200 <= status <= 299",
+         "    return isinstance(status, int)",
+         ["PhaseSplitTest.test_phases_steps_rates_and_errors", "FailedAttemptTest"]),
+        ("M372", "st = stats([r for r in reqs if r.get(\"phase\") == n and r.get(\"service\") == role])",
+         "st = stats([r for r in reqs if r.get(\"service\") == role])",
+         ["PhaseSplitTest.test_phases_steps_rates_and_errors"]),
+        ("M373", "\"marked\": in_win and status == \"Successful\"", "\"marked\": in_win", ["ScalingMarksTest"]),
+        ("M374", "[p + (lo <= p[0] <= hi,) for p in parsed]", "[p + (True,) for p in parsed]",
+         ["ScalingMarksTest", "FailedAttemptTest"]),
+        ("M375", "            if status == \"Successful\" and is_int(to):", "            if is_int(to):", ["ScalingMarksTest"]),
+        ("M376", "D.to_utc(a[\"StartTime\"]), a[\"StartTime\"],", "a[\"StartTime\"], a[\"StartTime\"],", ["ScalingMarksTest"]),
+        ("M377", "return (n * 60.0 / seconds) if", "return (n / seconds) if",
+         ["PhaseSplitTest.test_phases_steps_rates_and_errors"]),
+        ("M378", "secs = end[2] if end and T.num(end[2]) else NR", "secs = end[2] if end and T.num(end[2]) else 600.0",
+         ["FailedAttemptTest", "PhaseSplitTest.test_phases_steps_rates_and_errors"]),
+        ("M379", "return None, None, \"aws/cloudwatch-metrics.json holds no %r series\" % label", "continue",
+         ["CpuTest.test_cpu_skipped_with_the_reason_when_a_series_is_missing"]),
+        ("M380", "            ok = d == r", "            ok = True",
+         ["ChecksTest.test_a_difference_is_reported_and_neither_side_is_adjusted"]),
+        ("M381", "            elif sums[name] != h:", "            elif False:",
+         ["RefusalTest.test_an_input_that_differs_from_the_raw_sums_is_refused"]),
+        ("M382", "if out_real == raw or out_real.startswith(raw + os.sep):", "if False:",
+         ["RefusalTest.test_out_inside_raw_is_refused"]),
+        ("M383", "            for m in range(min(mins), max(mins) + 1):", "            for m in sorted(set(mins)):",
+         ["PhaseSplitTest.test_per_minute_every_minute_with_zero_rows"]),
+        ("M384", "enumerate([x for x in acts or [] if x[\"marked\"]])", "enumerate([x for x in acts or [] if False])",
+         ["ScalingMarksTest"]),
+        ("M385", "GRAPH_CPU_TARGET_PERCENT = 60", "GRAPH_CPU_TARGET_PERCENT = 50",
+         ["CpuTest.test_cpu_rows_in_utc_with_the_graph_target_line", "CpuTest.test_target_line_value_is_the_terraform_value"]),
+        ("M386", "r.get(\"phase\") == \"burst\" and r.get(\"step\") == c and r.get(\"service\") == role",
+         "r.get(\"phase\") == \"burst\" and r.get(\"service\") == role",
+         ["PhaseSplitTest.test_phases_steps_rates_and_errors", "PercentileTest"]),
+        ("M387", "crows.append((s, role, stat, [at, rawt, role, name, stat, v]))",
+         "crows.append((s, role, stat, [rawt, rawt, role, name, stat, v]))",
+         ["CpuTest.test_cpu_rows_in_utc_with_the_graph_target_line"]),
+        ("M388", "                ok = abs(d - r) <= tol", "                ok = True",
+         ["ChecksTest.test_a_difference_is_reported_and_neither_side_is_adjusted"]),
+    ]
 ]
 
 

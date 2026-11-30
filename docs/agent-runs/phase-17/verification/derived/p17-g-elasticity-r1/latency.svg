@@ -1,0 +1,215 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1360" font-family="sans-serif" font-size="11">
+<rect width="1000" height="1360" fill="white"/>
+<text x="64" y="18" font-weight="bold">Latency per minute, api service services (x: minutes after 2026-11-29T11:25:47.493Z)</text>
+<line x1="64" y1="294.0" x2="740.0" y2="294.0" stroke="black"/>
+<line x1="64" y1="294.0" x2="64" y2="40.0" stroke="black"/>
+<line x1="64.0" y1="294.0" x2="64.0" y2="298.0" stroke="black"/>
+<text x="64.0" y="310.0" text-anchor="middle">-5</text>
+<line x1="148.5" y1="294.0" x2="148.5" y2="298.0" stroke="black"/>
+<text x="148.5" y="310.0" text-anchor="middle">0</text>
+<line x1="233.0" y1="294.0" x2="233.0" y2="298.0" stroke="black"/>
+<text x="233.0" y="310.0" text-anchor="middle">5</text>
+<line x1="317.5" y1="294.0" x2="317.5" y2="298.0" stroke="black"/>
+<text x="317.5" y="310.0" text-anchor="middle">10</text>
+<line x1="402.0" y1="294.0" x2="402.0" y2="298.0" stroke="black"/>
+<text x="402.0" y="310.0" text-anchor="middle">15</text>
+<line x1="486.5" y1="294.0" x2="486.5" y2="298.0" stroke="black"/>
+<text x="486.5" y="310.0" text-anchor="middle">20</text>
+<line x1="571.0" y1="294.0" x2="571.0" y2="298.0" stroke="black"/>
+<text x="571.0" y="310.0" text-anchor="middle">25</text>
+<line x1="655.5" y1="294.0" x2="655.5" y2="298.0" stroke="black"/>
+<text x="655.5" y="310.0" text-anchor="middle">30</text>
+<line x1="740.0" y1="294.0" x2="740.0" y2="298.0" stroke="black"/>
+<text x="740.0" y="310.0" text-anchor="middle">35</text>
+<line x1="64" y1="294.0" x2="740.0" y2="294.0" stroke="#eeeeee"/>
+<text x="58" y="298.0" text-anchor="end">0</text>
+<line x1="64" y1="209.3" x2="740.0" y2="209.3" stroke="#eeeeee"/>
+<text x="58" y="213.3" text-anchor="end">5000</text>
+<line x1="64" y1="124.7" x2="740.0" y2="124.7" stroke="#eeeeee"/>
+<text x="58" y="128.7" text-anchor="end">10000</text>
+<line x1="64" y1="40.0" x2="740.0" y2="40.0" stroke="#eeeeee"/>
+<text x="58" y="44.0" text-anchor="end">15000</text>
+<text x="402.0" y="332.0" text-anchor="middle">minutes after the run start (UTC; shared by every panel)</text>
+<text x="14" y="167.0" transform="rotate(-90 14 167.0)" text-anchor="middle">latency (ms)</text>
+<line x1="148.5" y1="294.0" x2="148.5" y2="40.0" stroke="#777777" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="150.5" y="49.0" font-size="9" fill="#777777">baseline start</text>
+<line x1="199.2" y1="294.0" x2="199.2" y2="40.0" stroke="#777777" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="201.2" y="59.0" font-size="9" fill="#777777">burst start</text>
+<line x1="368.2" y1="294.0" x2="368.2" y2="40.0" stroke="#777777" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="370.2" y="49.0" font-size="9" fill="#777777">low start</text>
+<line x1="706.2" y1="294.0" x2="706.2" y2="40.0" stroke="#777777" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="708.2" y="59.0" font-size="9" fill="#777777">collection start</text>
+<line x1="199.4" y1="294.0" x2="199.4" y2="40.0" stroke="#bbbbbb" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="201.4" y="69.0" font-size="9" fill="#bbbbbb">2 clients</text>
+<line x1="249.9" y1="294.0" x2="249.9" y2="40.0" stroke="#bbbbbb" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="251.9" y="79.0" font-size="9" fill="#bbbbbb">4 clients</text>
+<line x1="300.6" y1="294.0" x2="300.6" y2="40.0" stroke="#bbbbbb" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="302.6" y="69.0" font-size="9" fill="#bbbbbb">8 clients</text>
+<polyline fill="none" stroke="#1f77b4" stroke-width="2.2" points="143.6,72.7 160.5,290.6 177.4,290.9 194.3,291.8 211.2,292.1 228.1,292.1 245.0,292.1 261.9,292.2 278.8,292.1 295.7,292.1 312.6,291.7 329.5,292.1 346.4,291.8 363.3,292.2 380.2,291.0 397.1,290.9 414.0,290.9 430.9,291.1 447.8,291.1 464.7,291.1 481.6,291.0 498.5,291.1 515.4,290.9 532.3,290.9 549.2,291.0 566.1,290.7 583.0,291.2 599.9,291.3 616.8,291.3 633.7,291.1 650.6,290.8 667.5,291.2 684.4,291.3 701.3,291.4"/>
+<text x="760" y="54" fill="#1f77b4">p50</text>
+<polyline fill="none" stroke="#d62728" stroke-width="1.6" stroke-dasharray="7,4" points="143.6,72.7 160.5,285.4 177.4,289.2 194.3,289.2 211.2,290.4 228.1,290.8 245.0,291.0 261.9,291.6 278.8,286.7 295.7,290.4 312.6,283.5 329.5,289.0 346.4,287.1 363.3,291.8 380.2,287.6 397.1,289.6 414.0,290.6 430.9,289.6 447.8,290.8 464.7,290.9 481.6,289.7 498.5,290.7 515.4,289.5 532.3,290.4 549.2,290.4 566.1,283.3 583.0,291.0 599.9,289.6 616.8,287.9 633.7,287.0 650.6,285.7 667.5,289.4 684.4,290.6 701.3,290.8"/>
+<text x="760" y="70" fill="#d62728">p95</text>
+<text x="760" y="86" font-size="9">nearest-rank percentiles of the requests</text>
+<text x="760" y="98" font-size="9">started in each UTC minute (plotted</text>
+<text x="760" y="110" font-size="9">at the middle of the minute); every</text>
+<text x="760" y="122" font-size="9">route, real POST /v1/query included</text>
+<text x="64" y="358" font-weight="bold">Latency per minute, graph service graph (x: minutes after 2026-11-29T11:25:47.493Z)</text>
+<line x1="64" y1="634.0" x2="740.0" y2="634.0" stroke="black"/>
+<line x1="64" y1="634.0" x2="64" y2="380.0" stroke="black"/>
+<line x1="64.0" y1="634.0" x2="64.0" y2="638.0" stroke="black"/>
+<text x="64.0" y="650.0" text-anchor="middle">-5</text>
+<line x1="148.5" y1="634.0" x2="148.5" y2="638.0" stroke="black"/>
+<text x="148.5" y="650.0" text-anchor="middle">0</text>
+<line x1="233.0" y1="634.0" x2="233.0" y2="638.0" stroke="black"/>
+<text x="233.0" y="650.0" text-anchor="middle">5</text>
+<line x1="317.5" y1="634.0" x2="317.5" y2="638.0" stroke="black"/>
+<text x="317.5" y="650.0" text-anchor="middle">10</text>
+<line x1="402.0" y1="634.0" x2="402.0" y2="638.0" stroke="black"/>
+<text x="402.0" y="650.0" text-anchor="middle">15</text>
+<line x1="486.5" y1="634.0" x2="486.5" y2="638.0" stroke="black"/>
+<text x="486.5" y="650.0" text-anchor="middle">20</text>
+<line x1="571.0" y1="634.0" x2="571.0" y2="638.0" stroke="black"/>
+<text x="571.0" y="650.0" text-anchor="middle">25</text>
+<line x1="655.5" y1="634.0" x2="655.5" y2="638.0" stroke="black"/>
+<text x="655.5" y="650.0" text-anchor="middle">30</text>
+<line x1="740.0" y1="634.0" x2="740.0" y2="638.0" stroke="black"/>
+<text x="740.0" y="650.0" text-anchor="middle">35</text>
+<line x1="64" y1="634.0" x2="740.0" y2="634.0" stroke="#eeeeee"/>
+<text x="58" y="638.0" text-anchor="end">0</text>
+<line x1="64" y1="570.5" x2="740.0" y2="570.5" stroke="#eeeeee"/>
+<text x="58" y="574.5" text-anchor="end">200</text>
+<line x1="64" y1="507.0" x2="740.0" y2="507.0" stroke="#eeeeee"/>
+<text x="58" y="511.0" text-anchor="end">400</text>
+<line x1="64" y1="443.5" x2="740.0" y2="443.5" stroke="#eeeeee"/>
+<text x="58" y="447.5" text-anchor="end">600</text>
+<line x1="64" y1="380.0" x2="740.0" y2="380.0" stroke="#eeeeee"/>
+<text x="58" y="384.0" text-anchor="end">800</text>
+<text x="402.0" y="672.0" text-anchor="middle">minutes after the run start (UTC; shared by every panel)</text>
+<text x="14" y="507.0" transform="rotate(-90 14 507.0)" text-anchor="middle">latency (ms)</text>
+<line x1="148.5" y1="634.0" x2="148.5" y2="380.0" stroke="#777777" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="150.5" y="389.0" font-size="9" fill="#777777">baseline start</text>
+<line x1="199.2" y1="634.0" x2="199.2" y2="380.0" stroke="#777777" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="201.2" y="399.0" font-size="9" fill="#777777">burst start</text>
+<line x1="368.2" y1="634.0" x2="368.2" y2="380.0" stroke="#777777" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="370.2" y="389.0" font-size="9" fill="#777777">low start</text>
+<line x1="706.2" y1="634.0" x2="706.2" y2="380.0" stroke="#777777" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="708.2" y="399.0" font-size="9" fill="#777777">collection start</text>
+<line x1="199.4" y1="634.0" x2="199.4" y2="380.0" stroke="#bbbbbb" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="201.4" y="409.0" font-size="9" fill="#bbbbbb">2 clients</text>
+<line x1="249.9" y1="634.0" x2="249.9" y2="380.0" stroke="#bbbbbb" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="251.9" y="419.0" font-size="9" fill="#bbbbbb">4 clients</text>
+<line x1="300.6" y1="634.0" x2="300.6" y2="380.0" stroke="#bbbbbb" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="302.6" y="409.0" font-size="9" fill="#bbbbbb">8 clients</text>
+<polyline fill="none" stroke="#1f77b4" stroke-width="2.2" points="143.6,453.0 160.5,548.3 177.4,555.9 194.3,548.0 211.2,574.3 228.1,582.6 245.0,583.5 261.9,580.0 278.8,580.3 295.7,574.9 312.6,564.8 329.5,573.4 346.4,569.5 363.3,577.8 380.2,587.3 397.1,587.6 414.0,588.0 430.9,588.3 447.8,588.0 464.7,588.3 481.6,588.3 498.5,587.0 515.4,588.0 532.3,588.9 549.2,588.3 566.1,582.2 583.0,587.3 599.9,588.3 616.8,585.7 633.7,586.4 650.6,590.2 667.5,588.6 684.4,588.6 701.3,593.0"/>
+<text x="760" y="394" fill="#1f77b4">p50</text>
+<polyline fill="none" stroke="#d62728" stroke-width="1.6" stroke-dasharray="7,4" points="143.6,430.2 160.5,449.9 177.4,470.5 194.3,481.9 211.2,521.0 228.1,553.4 245.0,552.4 261.9,513.4 278.8,509.9 295.7,513.7 312.6,481.0 329.5,499.1 346.4,483.2 363.3,515.3 380.2,579.4 397.1,578.4 414.0,576.5 430.9,573.0 447.8,580.3 464.7,579.1 481.6,570.2 498.5,569.9 515.4,578.8 532.3,573.7 549.2,576.9 566.1,450.2 583.0,568.6 599.9,572.7 616.8,551.1 633.7,562.2 650.6,573.7 667.5,579.1 684.4,576.5 701.3,582.6"/>
+<text x="760" y="410" fill="#d62728">p95</text>
+<text x="760" y="426" font-size="9">nearest-rank percentiles of the requests</text>
+<text x="760" y="438" font-size="9">started in each UTC minute (plotted</text>
+<text x="760" y="450" font-size="9">at the middle of the minute); every</text>
+<text x="760" y="462" font-size="9">route, real POST /v1/query included</text>
+<text x="64" y="698" font-weight="bold">Requests started per minute</text>
+<line x1="64" y1="974.0" x2="740.0" y2="974.0" stroke="black"/>
+<line x1="64" y1="974.0" x2="64" y2="720.0" stroke="black"/>
+<line x1="64.0" y1="974.0" x2="64.0" y2="978.0" stroke="black"/>
+<text x="64.0" y="990.0" text-anchor="middle">-5</text>
+<line x1="148.5" y1="974.0" x2="148.5" y2="978.0" stroke="black"/>
+<text x="148.5" y="990.0" text-anchor="middle">0</text>
+<line x1="233.0" y1="974.0" x2="233.0" y2="978.0" stroke="black"/>
+<text x="233.0" y="990.0" text-anchor="middle">5</text>
+<line x1="317.5" y1="974.0" x2="317.5" y2="978.0" stroke="black"/>
+<text x="317.5" y="990.0" text-anchor="middle">10</text>
+<line x1="402.0" y1="974.0" x2="402.0" y2="978.0" stroke="black"/>
+<text x="402.0" y="990.0" text-anchor="middle">15</text>
+<line x1="486.5" y1="974.0" x2="486.5" y2="978.0" stroke="black"/>
+<text x="486.5" y="990.0" text-anchor="middle">20</text>
+<line x1="571.0" y1="974.0" x2="571.0" y2="978.0" stroke="black"/>
+<text x="571.0" y="990.0" text-anchor="middle">25</text>
+<line x1="655.5" y1="974.0" x2="655.5" y2="978.0" stroke="black"/>
+<text x="655.5" y="990.0" text-anchor="middle">30</text>
+<line x1="740.0" y1="974.0" x2="740.0" y2="978.0" stroke="black"/>
+<text x="740.0" y="990.0" text-anchor="middle">35</text>
+<line x1="64" y1="974.0" x2="740.0" y2="974.0" stroke="#eeeeee"/>
+<text x="58" y="978.0" text-anchor="end">0</text>
+<line x1="64" y1="910.5" x2="740.0" y2="910.5" stroke="#eeeeee"/>
+<text x="58" y="914.5" text-anchor="end">500</text>
+<line x1="64" y1="847.0" x2="740.0" y2="847.0" stroke="#eeeeee"/>
+<text x="58" y="851.0" text-anchor="end">1000</text>
+<line x1="64" y1="783.5" x2="740.0" y2="783.5" stroke="#eeeeee"/>
+<text x="58" y="787.5" text-anchor="end">1500</text>
+<line x1="64" y1="720.0" x2="740.0" y2="720.0" stroke="#eeeeee"/>
+<text x="58" y="724.0" text-anchor="end">2000</text>
+<text x="402.0" y="1012.0" text-anchor="middle">minutes after the run start (UTC; shared by every panel)</text>
+<text x="14" y="847.0" transform="rotate(-90 14 847.0)" text-anchor="middle">requests</text>
+<line x1="148.5" y1="974.0" x2="148.5" y2="720.0" stroke="#777777" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="150.5" y="729.0" font-size="9" fill="#777777">baseline start</text>
+<line x1="199.2" y1="974.0" x2="199.2" y2="720.0" stroke="#777777" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="201.2" y="739.0" font-size="9" fill="#777777">burst start</text>
+<line x1="368.2" y1="974.0" x2="368.2" y2="720.0" stroke="#777777" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="370.2" y="729.0" font-size="9" fill="#777777">low start</text>
+<line x1="706.2" y1="974.0" x2="706.2" y2="720.0" stroke="#777777" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="708.2" y="739.0" font-size="9" fill="#777777">collection start</text>
+<line x1="199.4" y1="974.0" x2="199.4" y2="720.0" stroke="#bbbbbb" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="201.4" y="749.0" font-size="9" fill="#bbbbbb">2 clients</text>
+<line x1="249.9" y1="974.0" x2="249.9" y2="720.0" stroke="#bbbbbb" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="251.9" y="759.0" font-size="9" fill="#bbbbbb">4 clients</text>
+<line x1="300.6" y1="974.0" x2="300.6" y2="720.0" stroke="#bbbbbb" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="302.6" y="749.0" font-size="9" fill="#bbbbbb">8 clients</text>
+<polyline fill="none" stroke="#1f77b4" stroke-width="2.2" points="143.6,973.9 160.5,973.0 177.4,973.2 194.3,967.3 211.2,942.2 228.1,942.0 245.0,942.5 261.9,942.6 278.8,942.5 295.7,942.5 312.6,943.4 329.5,942.0 346.4,943.1 363.3,949.6 380.2,972.7 397.1,972.7 414.0,972.7 430.9,972.7 447.8,972.7 464.7,972.7 481.6,972.7 498.5,972.7 515.4,972.7 532.3,972.7 549.2,972.7 566.1,972.7 583.0,972.7 599.9,972.7 616.8,972.7 633.7,972.7 650.6,972.7 667.5,972.7 684.4,972.7 701.3,973.0"/>
+<text x="760" y="734" fill="#1f77b4">api (services)</text>
+<polyline fill="none" stroke="#ff7f0e" stroke-width="1.6" stroke-dasharray="7,4" points="143.6,973.7 160.5,973.2 177.4,973.2 194.3,961.9 211.2,900.2 228.1,884.3 245.0,867.3 261.9,822.9 278.8,826.3 295.7,811.7 312.6,756.2 329.5,730.0 346.4,754.4 363.3,768.1 380.2,966.4 397.1,966.4 414.0,966.4 430.9,966.4 447.8,966.4 464.7,966.4 481.6,966.4 498.5,966.4 515.4,966.4 532.3,966.4 549.2,966.4 566.1,966.4 583.0,966.4 599.9,966.4 616.8,966.4 633.7,966.4 650.6,966.4 667.5,966.4 684.4,966.4 701.3,967.9"/>
+<text x="760" y="750" fill="#ff7f0e">graph (graph)</text>
+<text x="64" y="1038" font-weight="bold">Non-2xx responses per minute (status 0 = no answer included)</text>
+<line x1="64" y1="1314.0" x2="740.0" y2="1314.0" stroke="black"/>
+<line x1="64" y1="1314.0" x2="64" y2="1060.0" stroke="black"/>
+<line x1="64.0" y1="1314.0" x2="64.0" y2="1318.0" stroke="black"/>
+<text x="64.0" y="1330.0" text-anchor="middle">-5</text>
+<line x1="148.5" y1="1314.0" x2="148.5" y2="1318.0" stroke="black"/>
+<text x="148.5" y="1330.0" text-anchor="middle">0</text>
+<line x1="233.0" y1="1314.0" x2="233.0" y2="1318.0" stroke="black"/>
+<text x="233.0" y="1330.0" text-anchor="middle">5</text>
+<line x1="317.5" y1="1314.0" x2="317.5" y2="1318.0" stroke="black"/>
+<text x="317.5" y="1330.0" text-anchor="middle">10</text>
+<line x1="402.0" y1="1314.0" x2="402.0" y2="1318.0" stroke="black"/>
+<text x="402.0" y="1330.0" text-anchor="middle">15</text>
+<line x1="486.5" y1="1314.0" x2="486.5" y2="1318.0" stroke="black"/>
+<text x="486.5" y="1330.0" text-anchor="middle">20</text>
+<line x1="571.0" y1="1314.0" x2="571.0" y2="1318.0" stroke="black"/>
+<text x="571.0" y="1330.0" text-anchor="middle">25</text>
+<line x1="655.5" y1="1314.0" x2="655.5" y2="1318.0" stroke="black"/>
+<text x="655.5" y="1330.0" text-anchor="middle">30</text>
+<line x1="740.0" y1="1314.0" x2="740.0" y2="1318.0" stroke="black"/>
+<text x="740.0" y="1330.0" text-anchor="middle">35</text>
+<line x1="64" y1="1314.0" x2="740.0" y2="1314.0" stroke="#eeeeee"/>
+<text x="58" y="1318.0" text-anchor="end">0</text>
+<line x1="64" y1="1263.2" x2="740.0" y2="1263.2" stroke="#eeeeee"/>
+<text x="58" y="1267.2" text-anchor="end">0.2</text>
+<line x1="64" y1="1212.4" x2="740.0" y2="1212.4" stroke="#eeeeee"/>
+<text x="58" y="1216.4" text-anchor="end">0.4</text>
+<line x1="64" y1="1161.6" x2="740.0" y2="1161.6" stroke="#eeeeee"/>
+<text x="58" y="1165.6" text-anchor="end">0.6</text>
+<line x1="64" y1="1110.8" x2="740.0" y2="1110.8" stroke="#eeeeee"/>
+<text x="58" y="1114.8" text-anchor="end">0.8</text>
+<line x1="64" y1="1060.0" x2="740.0" y2="1060.0" stroke="#eeeeee"/>
+<text x="58" y="1064.0" text-anchor="end">1</text>
+<text x="402.0" y="1352.0" text-anchor="middle">minutes after the run start (UTC; shared by every panel)</text>
+<text x="14" y="1187.0" transform="rotate(-90 14 1187.0)" text-anchor="middle">responses</text>
+<line x1="148.5" y1="1314.0" x2="148.5" y2="1060.0" stroke="#777777" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="150.5" y="1069.0" font-size="9" fill="#777777">baseline start</text>
+<line x1="199.2" y1="1314.0" x2="199.2" y2="1060.0" stroke="#777777" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="201.2" y="1079.0" font-size="9" fill="#777777">burst start</text>
+<line x1="368.2" y1="1314.0" x2="368.2" y2="1060.0" stroke="#777777" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="370.2" y="1069.0" font-size="9" fill="#777777">low start</text>
+<line x1="706.2" y1="1314.0" x2="706.2" y2="1060.0" stroke="#777777" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="708.2" y="1079.0" font-size="9" fill="#777777">collection start</text>
+<line x1="199.4" y1="1314.0" x2="199.4" y2="1060.0" stroke="#bbbbbb" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="201.4" y="1089.0" font-size="9" fill="#bbbbbb">2 clients</text>
+<line x1="249.9" y1="1314.0" x2="249.9" y2="1060.0" stroke="#bbbbbb" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="251.9" y="1099.0" font-size="9" fill="#bbbbbb">4 clients</text>
+<line x1="300.6" y1="1314.0" x2="300.6" y2="1060.0" stroke="#bbbbbb" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="302.6" y="1089.0" font-size="9" fill="#bbbbbb">8 clients</text>
+<polyline fill="none" stroke="#1f77b4" stroke-width="2.2" points="143.6,1314.0 160.5,1314.0 177.4,1314.0 194.3,1314.0 211.2,1314.0 228.1,1314.0 245.0,1314.0 261.9,1314.0 278.8,1314.0 295.7,1314.0 312.6,1314.0 329.5,1314.0 346.4,1314.0 363.3,1314.0 380.2,1314.0 397.1,1314.0 414.0,1314.0 430.9,1314.0 447.8,1314.0 464.7,1314.0 481.6,1314.0 498.5,1314.0 515.4,1314.0 532.3,1314.0 549.2,1314.0 566.1,1314.0 583.0,1314.0 599.9,1314.0 616.8,1314.0 633.7,1314.0 650.6,1314.0 667.5,1314.0 684.4,1314.0 701.3,1314.0"/>
+<text x="760" y="1074" fill="#1f77b4">api (services)</text>
+<polyline fill="none" stroke="#ff7f0e" stroke-width="1.6" stroke-dasharray="7,4" points="143.6,1314.0 160.5,1314.0 177.4,1314.0 194.3,1314.0 211.2,1314.0 228.1,1314.0 245.0,1314.0 261.9,1314.0 278.8,1314.0 295.7,1314.0 312.6,1314.0 329.5,1314.0 346.4,1314.0 363.3,1314.0 380.2,1314.0 397.1,1314.0 414.0,1314.0 430.9,1314.0 447.8,1314.0 464.7,1314.0 481.6,1314.0 498.5,1314.0 515.4,1314.0 532.3,1314.0 549.2,1314.0 566.1,1314.0 583.0,1314.0 599.9,1314.0 616.8,1314.0 633.7,1314.0 650.6,1314.0 667.5,1314.0 684.4,1314.0 701.3,1314.0"/>
+<text x="760" y="1090" fill="#ff7f0e">graph (graph)</text>
+</svg>

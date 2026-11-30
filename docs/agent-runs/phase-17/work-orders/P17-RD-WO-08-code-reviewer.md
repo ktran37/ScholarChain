@@ -1,0 +1,15 @@
+# P17-RD-WO-08 (code-reviewer): review the Phase 17 redeploy results change
+
+Orchestrator, 2026-11-30. Read-only review of the uncommitted working tree against HEAD (`git status`, `git diff`, and the untracked files listed below). Read `P17-COMMON-rules.md`. Verdict APPROVE, APPROVE WITH CONDITIONS or REQUEST CHANGES, with findings by severity (BLOCKER, HIGH, MEDIUM, LOW), each with file, line and a failure scenario.
+
+## Scope
+
+1. **Code** (experiment-engineer, P17-RD-WO-05): `experiments/derive/derive_g.py`, `experiments/tests/test_p17g_derive.py`, mutants M370-M388 in `experiments/tests/mutants.py`, the G row in `experiments/README.md`. Correctness of the percentiles, phase split, per-minute buckets, scaling marks and the checks against `summary.json`; that the outputs in `docs/agent-runs/phase-17/verification/derived/p17-g-elasticity-r1/` and `.../p17-g-elasticity/` are what the script writes from the redacted raw copies (compare `checks.json` and the CSVs with `summary.json`; the agent reported r1 "63 agree, 0 differ").
+2. **Deployment report and release record** (deploy-engineer, P17-RD-WO-07): `reports/deployments/phase-17-course-2026-11-29.md`, `releases/course-da9fe95.json`, the `releases/release-manifest.json` diff. Every digest, plan hash, revision and count against the committed evidence in `docs/agent-runs/phase-17/verification/p17-redeploy/` and the signed records.
+3. **Documentation** (documentation-engineer, P17-RD-WO-06): the diffs of README.md (submission part; the matrix and course text must be unchanged), docs/experiments.md, docs/runbook.md, docs/demo-script.md, reports/final/final-report.md, docs/evaluation.md, docs/architecture.md, docs/threat-model.md, docs/service-limits.md, docs/rest-api.md. Every new number against its cited source; no claim that the graph service scaled, that the API's 404 on `/v1/graph/*` was shown live, or that the Phase 15 10k or 50k graph was loaded; the demonstration described as recorded without a live stack; the cost stated as an estimate; Phase 15 and 16 results kept.
+4. **Orchestrator evidence** (human-owned area, assembled by the orchestrator): `docs/agent-runs/phase-17/run-status.md` (appended section), the untracked folders `verification/experiments/p17-g-elasticity*/`, `verification/derived/`, `verification/p17-redeploy/live/`, and the moved work orders, reviews and agent report. Check that no account ID, e-mail address, home path, AROA ID or host name appears in any new or changed file (a 12-digit number inside a hash or float is fine; the AWS ELB log-delivery account 127311923021 is allowed).
+5. One-owner check: every changed path belongs to the agent that wrote it (see `docs/agents.md`).
+
+Known items, for your judgement: the cleanup ran after the cleanup record's stated time bound, on the human's chat decisions (`run-status.md`); `releases/README.md` was not updated; the documentation agent edited four files beyond the six named in its order.
+
+Write nothing. End with the report contract and the verdict.
