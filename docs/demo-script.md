@@ -1,8 +1,8 @@
 # ScholarChain demonstration script
 
-A filming plan for the final demonstration, 9 min 50 s, covering all 22 items of README "Demonstration requirements". Written under P17-WO-05 on 2026-11-24 and updated under P17-RD-WO-06 on 2026-11-30 for the Phase 17 redeploy. Recording the video and adding its link are the human's.
+A filming plan for the final demonstration; the plan runs 9 min 50 s and covers all 22 items of README "Demonstration requirements" (these figures describe this plan, not the recorded video). Written under P17-WO-05 on 2026-11-24 and updated under P17-RD-WO-06 on 2026-11-30 for the Phase 17 redeploy. The human recorded the video on 2026-11-30 from archived evidence, with no live stack: <https://youtu.be/5lEImj1jUN8>.
 
-**There is no live stack at recording time.** The human redeployed the course stack on 2026-11-29 (Phase 17) and, on 2026-11-30, decided "tear down now" with no live recording: the video, not recorded yet, is to be recorded from archived evidence and the results recorded on 2026-11-29 ([Phase 17 run log](agent-runs/phase-17/run-status.md)). The redeploy's 251 resources were destroyed on 2026-11-30 ([cleanup log](agent-runs/phase-17/verification/p17-redeploy/live/cleanup-execute-20261130T062549Z.summary.txt)); the Phase 15 stack had been torn down on 2026-11-23 (242 resources, [inventory](agent-runs/phase-15/verification/inventory-after-cleanup/README.md)). So each item below is in one of three classes, and the narration should say which:
+**There is no live stack at recording time.** The human redeployed the course stack on 2026-11-29 (Phase 17) and, on 2026-11-30, decided "tear down now" with no live recording: the video was recorded by the human on 2026-11-30 from archived evidence and the results recorded on 2026-11-29 ([Phase 17 run log](agent-runs/phase-17/run-status.md)). The API responses recorded on 2026-11-29 are in the [demo-check folder](agent-runs/phase-17/verification/p17-redeploy/live/demo-check/). The redeploy's 251 resources were destroyed on 2026-11-30 ([cleanup log](agent-runs/phase-17/verification/p17-redeploy/live/cleanup-execute-20261130T062549Z.summary.txt)); the Phase 15 stack had been torn down on 2026-11-23 (242 resources, [inventory](agent-runs/phase-15/verification/inventory-after-cleanup/README.md)). So each item below is in one of three classes, and the narration should say which:
 
 | Mark | Meaning |
 |---|---|
@@ -244,4 +244,4 @@ Seen by the orchestrator through CloudFront on 2026-11-29 at about 12:10 to 12:1
 - [ ] No token, account ID, e-mail address or home path in frame.
 - [ ] Item 20 says that the API did not scale out in D and did in G, and that the graph service did not scale; item 21 says B4 failed.
 - [ ] The gaps are said: no EMR run in the Phase 17 window, and the API's refusal of graph paths shown by offline tests only.
-- [ ] The video link is added to the README and the [final report](../reports/final/final-report.md) after recording.
+- [x] The video link is added to the README and the [final report](../reports/final/final-report.md) after recording.

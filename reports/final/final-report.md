@@ -161,7 +161,7 @@ The repository is the work of one student. All 194 commits up to `ad262f3` have 
 | Datasets | `dataset-engineer`; license spot-check in Phase 3 by Codex under delegation; label review by Kim Ngan Tran |
 | Experiments | prepared by `experiment-engineer`; run on AWS by Kim Ngan Tran |
 | Documentation | `documentation-engineer`, reviewed by `code-reviewer` |
-| Demonstration | Kim Ngan Tran (not recorded yet; to be recorded from archived evidence and the results of 2026-11-29, with no live stack; [demo script][demo]; the link is added by the human) |
+| Demonstration | Kim Ngan Tran (recorded by the human on 2026-11-30 from archived evidence and the results of 2026-11-29, with no live stack; [demo script][demo]; video: <https://youtu.be/5lEImj1jUN8>) |
 
 ## 7. Hadoop pipeline
 
@@ -439,7 +439,7 @@ The full list is in [evaluation.md][eval] section 11. In short:
 - **B did not complete as designed**, and B's load is not like-for-like with A's. B's graph has 428,776 edge rows, against the README's recommendation of 1,000,000.
 - **Two long-running services in Phases 14 and 15**, instead of at least three independently deployable runtime services; the Phase 17 redeploy ran three (API, graph, embedding worker), with vector retrieval and synthesis still inside the API (section 13). **OpenSearch was not built**; Bedrock was never called; OpenTelemetry was not built.
 - **Vectors are a capped subset**: 1,000 of 28,976 for A. The retrieval result is about the subset.
-- **No final bill**, and the Phase 17 window's bill was not read. No account-wide inventory was taken before the Phase 15 cleanup; the Phase 17 cleanup has a tagged inventory before (259 entries) and after (154) ([before][invb17], [after][inva17]). **No live stack to demonstrate**: the video is not recorded yet; it is to be recorded from archived evidence and the results of 2026-11-29, and the link is added by the human. No EMR run took place in the Phase 17 window, and the API's refusal of graph paths is shown by offline tests only.
+- **No final bill**, and the Phase 17 window's bill was not read. No account-wide inventory was taken before the Phase 15 cleanup; the Phase 17 cleanup has a tagged inventory before (259 entries) and after (154) ([before][invb17], [after][inva17]). **No live stack to demonstrate**: the video was recorded by the human on 2026-11-30 from archived evidence and the results of 2026-11-29 (<https://youtu.be/5lEImj1jUN8>). No EMR run took place in the Phase 17 window, and the API's refusal of graph paths is shown by offline tests only.
 - Open follow-ups: the verifier's wording-binding check, which removed claims whose truth is unknown (`rag-engineer`), and the Phase 15 and 16 follow-ups listed in those gates ([15][g15], [16][g16]).
 
 ### 23.1 Instructor-approved deviations

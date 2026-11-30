@@ -807,10 +807,10 @@ Each item is checked against the cited evidence.
     title-lookup operation (section 2.6).
 13. **The before-cleanup `get-resources` inventory was missed.** It cannot be made after the fact. The signed
     242-address destroy list and the apply stand in for it [inv].
-14. **The demo video is not recorded yet, and will have no live stack.** The human deferred it in Phase 15 ("do
+14. **The demo video was recorded with no live stack.** The human deferred it in Phase 15 ("do
     demo later", [wo56]; [rs] line 567). In Phase 17 the stack was redeployed, but on 2026-11-30 the human decided
-    "tear down now" with no live recording: the video is to be recorded from archived evidence and the results of
-    2026-11-29 ([p17rs]). The link is the human's to add.
+    "tear down now" with no live recording ([p17rs]). The human recorded the video on 2026-11-30 from archived
+    evidence and the results of 2026-11-29: <https://youtu.be/5lEImj1jUN8>.
 15. **Graph size against the README minimum.** The README recommends at least 1,000,000 graph edges in the scale
     experiment, "subject to course budget". B's Neptune edge files hold 428,776 rows: AUTHORED 120,440 +
     PUBLISHED_IN 28,066 + COAUTHORED_WITH 280,150 + HAS_TOPIC 120 + AFFILIATED_WITH 0, the PARQUET entries of [cb]
