@@ -1,6 +1,6 @@
 # ScholarChain
 
-**Student:** Kim Ngan Tran, ktran70@uic.edu. **Course:** CS441. **Repository:** <https://github.com/ktran37/ScholarChain> (privacy and instructor access are set by the human). **Final tag:** `final` (on commit `fa509d5`; this README line was updated in a later commit). **Video:** <https://youtu.be/5lEImj1jUN8> (recorded by the human on 2026-11-30 from archived evidence, no live stack).
+**Student:** Kim Ngan Tran, ktran70@uic.edu. **Course:** CS441. **Repository:** <https://github.com/ktran37/ScholarChain> (privacy and instructor access are set by the human). **Final tag:** `final` (marks the submitted commit; `git rev-list -n 1 final` shows it). **Video:** <https://youtu.be/5lEImj1jUN8> (recorded by the human on 2026-11-30 from archived evidence, no live stack).
 
 This README is the submission. The [course assignment](docs/course-assignment.md#course-assignment-kept-for-reference) was moved to `docs/course-assignment.md` on 2026-11-30, unchanged except for two dated correction notes and link fixes; the ratified [authority matrix](#agent-authority-and-ownership-matrix) stays at the end of this file. Earlier evidence cites this file by line number; those numbers refer to the file at the commit cited there (`git show ad262f3:README.md` shows the last version before this part; `git show a384234:README.md` the last version that held the course text).
 
@@ -304,7 +304,7 @@ Deviations accepted by the student only (for example Experiment D at 1 to 10 cli
 
 ## Reproducing the agentic workflow
 
-1. **Clone and check out.** `git clone https://github.com/ktran37/ScholarChain.git`, then check out the submitted tag `final` (on commit `fa509d5`; this README line was updated in a later commit).
+1. **Clone and check out.** `git clone https://github.com/ktran37/ScholarChain.git`, then check out the submitted tag `final` (`git checkout final`; `git rev-list -n 1 final` shows its commit).
 2. **Install** Claude Code (vendor instructions) and the toolchain in the [version record](#version-record).
 3. **Configure only what you need.** The bounded exercise below needs an authenticated Claude Code and no AWS. The MCP servers need the names listed under [environment variables](#environment-variable-names): a read-only GitHub token and a read-only AWS profile. Put no secret in the repository.
 4. **Start** `claude` at the repository root. Trust the project so that hooks load.
@@ -434,11 +434,11 @@ Of the verification commands, the agent validation, dataset validation and citat
 
 ## Deliverable index
 
-State on 2026-11-24; rows D11, D13, D14, D19 and D20 were updated on 2026-11-30 for the Phase 17 redeploy, and rows D01, D03, D17 and D18 on 2026-11-30 after the final tag, the final review and the Phase 17 gates, and D05 reworded on 2026-11-30. "Done" means present and reviewed or test-covered in this repository. The Phase 17 pages passed the final review ([P17-WO-12](docs/agent-runs/phase-17/reviews/P17-WO-12-code-reviewer.md), APPROVE; [review reports](docs/agent-runs/phase-17/reviews/)) and the [Phase 17 human gate](docs/agent-runs/phase-17/human-gate.md) (2026-11-28, ACCEPT WITH CONDITIONS, accepted commit `b1425ab`); the redeploy edits are covered by the [redeploy results gate](docs/agent-runs/phase-17/human-gate-redeploy-results.md) (2026-11-30, ACCEPT WITH CONDITIONS).
+State on 2026-11-24; rows D11, D13, D14, D19 and D20 were updated on 2026-11-30 for the Phase 17 redeploy, and rows D01, D03, D17 and D18 on 2026-11-30 after the final review and the Phase 17 gates and before the final tag was placed, and D05 reworded on 2026-11-30. "Done" means present and reviewed or test-covered in this repository. The Phase 17 pages passed the final review ([P17-WO-12](docs/agent-runs/phase-17/reviews/P17-WO-12-code-reviewer.md), APPROVE; [review reports](docs/agent-runs/phase-17/reviews/)) and the [Phase 17 human gate](docs/agent-runs/phase-17/human-gate.md) (2026-11-28, ACCEPT WITH CONDITIONS, accepted commit `b1425ab`); the redeploy edits are covered by the [redeploy results gate](docs/agent-runs/phase-17/human-gate-redeploy-results.md) (2026-11-30, ACCEPT WITH CONDITIONS).
 
 | ID | Deliverable | State | Where |
 |---|---|---|---|
-| D01 | Private repository | partial: the final tag `final` is on `fa509d5` (header line); privacy and instructor access are set by the human, and the repository holds no evidence of them | [repository](https://github.com/ktran37/ScholarChain) |
+| D01 | Private repository | partial: the final tag `final` marks the submitted commit (header line); privacy and instructor access are set by the human, and the repository holds no evidence of them | [repository](https://github.com/ktran37/ScholarChain) |
 | D02 | Agentic constitution | done; one module-graph line of `CLAUDE.md` awaits an amendment | [CLAUDE.md](CLAUDE.md), [agents.md](docs/agents.md), [.claude](.claude/), [.mcp.json](.mcp.json) |
 | D03 | Agent run evidence | done to Phase 17: the Phase 17 human gate is signed (2026-11-28, ACCEPT WITH CONDITIONS, accepted commit `b1425ab`), and the redeploy results have their own gate (2026-11-30, ACCEPT WITH CONDITIONS); phase 00 and 02 to 13 indexes are retrospective and labelled | [agent-runs](docs/agent-runs/), [Phase 17 gate](docs/agent-runs/phase-17/human-gate.md), [redeploy results gate](docs/agent-runs/phase-17/human-gate-redeploy-results.md) |
 | D04 | Deterministic build | done; in the final run the first `sbt clean check` attempt failed on one timed-out test and the second passed | [build.sbt](build.sbt), [baseline log](docs/agent-runs/phase-17/verification/check-baseline-ad262f3.log), [final run](docs/agent-runs/phase-17/verification/p17-wo-09/08-test-totals.txt) |
