@@ -1,6 +1,6 @@
 # ScholarChain
 
-**Student:** Kim Ngan Tran, ktran70@uic.edu. **Course:** CS441. **Repository:** <https://github.com/ktran37/ScholarChain> (privacy and instructor access are set by the human). **Final tag:** to be added by the human. **Video:** <https://youtu.be/5lEImj1jUN8> (recorded by the human on 2026-11-30 from archived evidence, no live stack).
+**Student:** Kim Ngan Tran, ktran70@uic.edu. **Course:** CS441. **Repository:** <https://github.com/ktran37/ScholarChain> (privacy and instructor access are set by the human). **Final tag:** `final` (on commit `fa509d5`; this README line was updated in a later commit). **Video:** <https://youtu.be/5lEImj1jUN8> (recorded by the human on 2026-11-30 from archived evidence, no live stack).
 
 This first part is the submission. The [course assignment](#course-assignment-kept-for-reference) follows it, unchanged except for two dated correction notes, with the ratified [authority matrix](#agent-authority-and-ownership-matrix). Earlier evidence cites this file by line number; those numbers refer to the file at the commit cited there (`git show ad262f3:README.md` shows the last version before this part).
 
@@ -304,7 +304,7 @@ Deviations accepted by the student only (for example Experiment D at 1 to 10 cli
 
 ## Reproducing the agentic workflow
 
-1. **Clone and check out.** `git clone https://github.com/ktran37/ScholarChain.git`, then check out the submitted tag (to be added by the human).
+1. **Clone and check out.** `git clone https://github.com/ktran37/ScholarChain.git`, then check out the submitted tag `final` (on commit `fa509d5`; this README line was updated in a later commit).
 2. **Install** Claude Code (vendor instructions) and the toolchain in the [version record](#version-record).
 3. **Configure only what you need.** The bounded exercise below needs an authenticated Claude Code and no AWS. The MCP servers need the names listed under [environment variables](#environment-variable-names): a read-only GitHub token and a read-only AWS profile. Put no secret in the repository.
 4. **Start** `claude` at the repository root. Trust the project so that hooks load.
