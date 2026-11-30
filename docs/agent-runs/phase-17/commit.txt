@@ -1,3 +1,12 @@
 b1425aba2a5e1d7b944c912e0128b8a03687135d
 8e332b8 P17-LATE-01 to 03
 188caf2 P17-LATE-04
+a0eecec P17-RD bootstrap record
+f3c95f2 P17-RD full deploy record
+86b69d7 P17-RD loader, image, rollback, cleanup records
+a3f97a2 P17-RD loader attempt 2 record
+1a60680 P17-RD-WO-01 elasticity experiment
+c865560 P17-RD experiment record and plan
+fb030de P17-RD-WO-03 elasticity retry
+53ba2e4 P17-RD experiment retry record
+2a942db P17-RD results, docs, gate record
