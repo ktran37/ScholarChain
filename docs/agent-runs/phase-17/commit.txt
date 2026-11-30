@@ -10,3 +10,4 @@ c865560 P17-RD experiment record and plan
 fb030de P17-RD-WO-03 elasticity retry
 53ba2e4 P17-RD experiment retry record
 2a942db P17-RD results, docs, gate record
+e1e16d6 phase-17 documentation-engineer, code-reviewer: demo video link and demo-check responses
