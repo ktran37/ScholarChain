@@ -102,7 +102,7 @@ class LocalJobRunnerSpec extends munit.FunSuite {
       "/orcid-synthetic-9999-0000-0000-00*.xml")
   )
 
-  test("PipelineDriver (all five jobs) through the local job runner, run twice: equal output") {
+  test("PipelineDriver (all six jobs) through the local job runner, run twice: equal output") {
     assert(runnerAvailable, skipNote)
     def go(attempt: Int, reducers: Int, split: Long) = {
       val config = rc(TestSupport.tempDir(s"lr-pipe-$attempt"), attempt, reducers, pipelineInputs)
@@ -127,6 +127,12 @@ class LocalJobRunnerSpec extends munit.FunSuite {
     val (a, ra) = go(41, 3, 20000L)
     val (b, rb) = go(42, 2, 7000L)
     assert(ra.jobs.forall(_.success))
+    // P04-LATE-02: the block-size pre-pass ran through the local job runner, just before blocking
+    assertEquals(
+      ra.jobs.map(_.jobName).takeRight(2),
+      Vector(BlockSizeJob.Name, BlockingJob.Name)
+    )
+    assert(ra.jobs.find(_.jobName == BlockSizeJob.Name).get.counters("PREPASS_KEYS") > 0L)
     assertEquals(ra.jobs.map(_.counters), rb.jobs.map(_.counters))
     assertEquals(logicalAll(a), logicalAll(b))
     assertEquals(ra.observed, rb.observed)

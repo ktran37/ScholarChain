@@ -205,7 +205,15 @@ class PipelineSpec extends munit.FunSuite {
     }
     assertEquals(
       m("jobGraph").arr.map(_("job").str).toVector,
-      Vector("dblp-extract", "source-normalize", "identifier-join", "team-pair", "blocking")
+      // P04-LATE-02: the block-size pre-pass runs just before blocking
+      Vector(
+        "dblp-extract",
+        "source-normalize",
+        "identifier-join",
+        "team-pair",
+        "block-size",
+        "blocking"
+      )
     )
     assertEquals(m("ruleVersions")("blocking").str, BlockingLogic.RuleVersion)
     val dblpInput = m("sourceInputs").arr.find(_("name").str == "dblp").get
@@ -369,9 +377,10 @@ class PipelineSpec extends munit.FunSuite {
       Map("openalex-authors" -> inputs("openalex-authors"))
     )
     val r = runPipeline(c).fold(e => fail(e), identity)
-    // authors only: no works, so blocking and team-pair have nothing to do
+    // authors only: no works, so blocking, its block-size pre-pass (P04-LATE-02) and team-pair
+    // have nothing to do
     val skipped = r.manifest("skippedJobs").arr.map(_("job").str).toSet
-    assertEquals(skipped, Set("blocking", "team-pair"))
+    assertEquals(skipped, Set("block-size", "blocking", "team-pair"))
     assert(r.jobs.exists(_.jobName == "identifier-join")) // enrichment + institutions are inputs
     assertEquals(seq(c, "enrichment").size, 30)
   }

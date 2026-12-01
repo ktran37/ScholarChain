@@ -30,6 +30,11 @@ object Streams {
   val Stats = "stats"
   val SelectedWorks = "selected-works"
 
+  /** P04-LATE-02: side output of the `block-size` pre-pass (oversize block keys, sizes and chunk
+    * boundaries). Read by the blocking job; not exported.
+    */
+  val OversizeKeys = "oversize-keys"
+
   /** Entity streams grouped by id in the reducer. */
   val Shuffled: Set[String] =
     Set(Works, Venues, Topics, Institutions, Enrichment, WorkTopicLinks)
@@ -56,7 +61,8 @@ object Streams {
     "blockoverflow" -> BlockOverflow,
     "identifierlinks" -> IdentifierLinks,
     "stats" -> Stats,
-    "selectedworks" -> SelectedWorks
+    "selectedworks" -> SelectedWorks,
+    "oversizekeys" -> OversizeKeys
   )
 
   /** Streams written as JSON text lines (readable); the rest are SequenceFile(Text, Text). */
@@ -67,7 +73,8 @@ object Streams {
     IdentifierEvidence,
     TeamOverflow,
     BlockOverflow,
-    Stats
+    Stats,
+    OversizeKeys
   )
 
   def namedOutput(stream: String): String =

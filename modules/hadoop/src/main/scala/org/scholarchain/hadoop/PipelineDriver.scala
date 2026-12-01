@@ -86,11 +86,14 @@ final case class PipelineResult(
   * identifier-join   : works, institutions, enrichment -> identifier-links, conflicts
   * team-pair         : works                          -> teams, author-papers, pair-candidates,
   *                     large-team-pairs, team-overflow, selected-works
-  * blocking          : team-pair/selected-works       -> match-candidates, block-overflow
+  * block-size        : team-pair/selected-works       -> oversize-keys (pre-pass, not exported)
+  * blocking          : team-pair/selected-works,      -> match-candidates, block-overflow
+  *                     block-size/oversize-keys
   * }}}
   * The jobs run in the order listed. `blocking` reads `selected-works` (one representation per work
-  * ID), so it runs after `team-pair`. A job whose input streams are all empty is skipped and
-  * recorded as skipped.
+  * ID), so it runs after `team-pair`; `block-size` (P04-LATE-02) runs just before it over the same
+  * input and its oversize-key list is loaded by every blocking map task (`BlockingJob.
+  * PrePassDirKey`). A job whose input streams are all empty is skipped and recorded as skipped.
   *
   * Layout and idempotency. Each job writes `<root>/<snapshot>/<runId>/<job>/<stream>/part-*`. After
   * the last job the driver COPIES the part files of every export stream into
@@ -167,6 +170,17 @@ object PipelineDriver {
     */
   def ruleVersionsFor(rc: RunConfig): Map[String, String] =
     RuleVersions.updated(BlockingJob.Name, BlockingLogic.ruleVersionFor(rc.maxCandidatesPerMember))
+
+  /** Rule version of one job of the job graph: `ruleVersionsFor(rc)`, and for the `block-size`
+    * pre-pass (P04-LATE-02) `BlockingLogic.BlockPrePassRuleVersion`. The pre-pass is deliberately
+    * NOT in `RuleVersions` (so not in `ProducerVersions`, the run-id digest, the run manifest's
+    * top-level `ruleVersions` or the JSON-lines export manifest): adding it would change every run
+    * ID although `match-candidates` is byte-identical (precedent: P04-LATE-01). It is recorded in
+    * the `block-size` job manifest and its `jobGraph` entry.
+    */
+  def jobRuleVersion(rc: RunConfig, job: String): String =
+    if (job == BlockSizeJob.Name) BlockingLogic.BlockPrePassRuleVersion
+    else ruleVersionsFor(rc)(job)
 
   /** Producer versions of a run's run-id digest: `ProducerVersions` with the cap off; with the cap
     * on, `rule.blocking` is the capped rule version (the cap value itself is a configuration line).
@@ -458,7 +472,7 @@ object PipelineDriver {
           job.getConfiguration,
           rcJob,
           name,
-          ruleVersionsFor(rc)(name),
+          jobRuleVersion(rc, name),
           inputs,
           result,
           (System.nanoTime() - t0) / 1000000L,
@@ -507,11 +521,23 @@ object PipelineDriver {
             Map("works" -> works, "institutions" -> institutions, "enrichment" -> enrichment)
           )(IdentifierJoinJob.configure)
           _ <- stage(TeamPairJob.Name, Map("works" -> works))(TeamPairJob.configure)
-          // blocking reads the one selected representation per work ID written by team-pair
-          _ <- stage(
-            BlockingJob.Name,
-            Map("works" -> streamDirs(Seq(TeamPairJob.Name), Streams.SelectedWorks))
-          )(BlockingJob.configure)
+          // blocking reads the one selected representation per work ID written by team-pair;
+          // the block-size pre-pass (P04-LATE-02) reads the same input first and finds the
+          // oversize keys that the blocking mapper then re-keys into chunks
+          selected = Map("works" -> streamDirs(Seq(TeamPairJob.Name), Streams.SelectedWorks))
+          _ <- stage(BlockSizeJob.Name, selected)(BlockSizeJob.configure)
+          _ <-
+            if (selected("works").isEmpty)
+              stage(BlockingJob.Name, selected)((c, r) => BlockingJob.configure(c, r))
+            else {
+              // same run config as before (only `works`); the oversize-keys files are recorded as
+              // inputs of the blocking job (job manifest, jobGraph) for provenance
+              val rcJob = rc.copy(inputPaths = Map("works" -> selected("works").mkString(",")))
+              val prePass = streamDirs(Seq(BlockSizeJob.Name), Streams.OversizeKeys)
+              execute(BlockingJob.Name, rcJob, selected("works") ++ prePass)(c =>
+                BlockingJob.configure(c, rcJob, Some(rcJob.jobDir(BlockSizeJob.Name)))
+              )
+            }
         } yield ()
       }
     } yield ()
@@ -598,7 +624,7 @@ object PipelineDriver {
               jobInputs.getOrElse(r.jobName, Vector.empty).map(ujson.Str(_))
             ),
             "outputDir" -> r.outputDir,
-            "ruleVersion" -> ruleVersionsFor(rc)(r.jobName),
+            "ruleVersion" -> jobRuleVersion(rc, r.jobName),
             "reducers" -> rc.reducersFor(r.jobName),
             "counters" -> counters(r.counters)
           )

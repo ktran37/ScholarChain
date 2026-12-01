@@ -154,6 +154,16 @@ final case class BlockStats(
   * surname + full given name, or a venue + year + title-token key), or a rerun with a larger
   * `maxBlockSize`.
   *
+  * Bound before the reducer (P04-LATE-02, `BlockPrePassRuleVersion`): in the pipeline the
+  * `block-size` pre-pass (`BlockSizeJob`, `BlockSizeLogic`) first counts the distinct members of
+  * every key with this same `mapWork`, and the blocking mapper re-keys the members of each key
+  * above its bound (`boundFor`) into chunk groups (`ChunkShuffleStream`; chunk `c` = distinct ranks
+  * `[c * bound, (c + 1) * bound)`, the same chunks `reduce` writes). `reduceChunk` handles one
+  * chunk and the chunk-0 group writes the one `BLOCK_SUMMARY` (`boundStage: "pre-pass"`), so the
+  * whole oversize group never reaches one reducer. `reduce` keeps the reducer-side bound for a
+  * block that was not re-keyed (no pre-pass directory, or the oversize list above its ceiling;
+  * `boundStage: "reducer"`). `match-candidates` and the counters are the same either way.
+  *
   * Within the bound every pair of distinct members is a candidate (once, at the smallest common
   * key), with the features documented on `features`. `blockSize` is the member count. Exception:
   * with the per-block candidate cap on (`maxCandidatesPerMember > 0`, rule
@@ -227,9 +237,35 @@ object BlockingLogic {
     pos
   }
 
+  /** P04-LATE-02: rule of the `block-size` pre-pass and of the chunk re-keying it drives (see
+    * `BlockSizeJob`). It is NOT part of `RuleVersion` and NOT in `PipelineDriver.RuleVersions` or
+    * `ProducerVersions`: both feed the run-id digest, so a change there would change every run ID
+    * and every golden although `match-candidates` is byte-identical (the P04-LATE-01 precedent,
+    * `TeamLogic.RuleVersion`). It is recorded instead as the `ruleVersion` of the `block-size` job
+    * (job manifest and run-manifest `jobGraph`), in every `oversize-keys` line, and as
+    * `boundStage: "pre-pass"` in every `BLOCK_SUMMARY` the pre-pass drove.
+    */
+  val BlockPrePassRuleVersion = "hadoop-block-prepass/1"
+
+  /** `boundStage` of a `BLOCK_SUMMARY`: where the size bound took effect. */
+  val BoundStagePrePass = "pre-pass"
+  val BoundStageReducer = "reducer"
+
+  /** The size bound of a block type: `maxBlockSize`, or at most `CoarseBlockSizeCap` for the coarse
+    * CJK key. Shared by the pre-pass and the reducer.
+    */
+  def boundFor(blockType: String, maxBlockSize: Int): Int =
+    if (blockType == CjkNameKeys.First1Len) math.min(maxBlockSize, CjkNameKeys.CoarseBlockSizeCap)
+    else maxBlockSize
+
   val FeatureVersion = "blocking-features-v1"
   val Stage = "blocking"
   val ShuffleStream = "block"
+
+  /** P04-LATE-02: shuffle stream of the re-keyed members of an oversize block (one reduce group per
+    * chunk: `blockchunk\u0001<type>\u0001<key>\u0001<chunkIndex>/<chunks>/<size>`).
+    */
+  val ChunkShuffleStream = "blockchunk"
   val NameInitials = "NAME_INITIALS"
   val NameToken = "NAME_TOKEN"
   val AffiliationSurname = "AFFILIATION_SURNAME"
@@ -256,18 +292,44 @@ object BlockingLogic {
 
   // ---- map side ---------------------------------------------------------------------------------
 
-  private def emission(blockType: String, key: String, m: Member): Emission = {
+  /** One shuffle row. A key of a block that the `block-size` pre-pass found above its bound
+    * (`oversize`, P04-LATE-02) goes to the CHUNK stream instead: the group key gains the member's
+    * chunk tag (`<chunkIndex>/<chunks>/<size>`), so each chunk is its own reduce group, partitioned
+    * on its own; the value and the member suffix are the same as on the plain key.
+    */
+  private def emission(
+      blockType: String,
+      key: String,
+      m: Member,
+      oversize: OversizeIndex
+  ): Emission = {
     val json = m.toJson
     val h = Hashing.textHash(json).stripPrefix("sha256:").take(16)
-    Emission(ShuffleStream, s"$blockType\u0001$key\u0001${m.id}\u0001$h", json)
+    oversize.get(blockType, key) match {
+      case None     => Emission(ShuffleStream, s"$blockType\u0001$key\u0001${m.id}\u0001$h", json)
+      case Some(ob) =>
+        Emission(
+          ChunkShuffleStream,
+          s"$blockType\u0001$key\u0001${ob.chunkTag(ob.chunkOf(m.id))}\u0001${m.id}\u0001$h",
+          json
+        )
+    }
   }
 
-  /** All shuffle emissions of one work (its mentions and the work itself). */
-  def mapWork(w: WorkRecord, p: BlockParams): Outcome = {
+  /** All shuffle emissions of one work (its mentions and the work itself). The block keys are the
+    * same with or without `oversize`; `oversize` only re-keys the rows of oversize blocks (the
+    * `block-size` pre-pass calls this with `OversizeIndex.Empty`, the blocking mapper with the
+    * loaded index: one key rule for both jobs).
+    */
+  def mapWork(
+      w: WorkRecord,
+      p: BlockParams,
+      oversize: OversizeIndex = OversizeIndex.Empty
+  ): Outcome = {
     var out = Outcome.empty
     def add(blockType: String, key: String, m: Member): Unit = {
       out = out
-        .copy(emissions = out.emissions :+ emission(blockType, key, m))
+        .copy(emissions = out.emissions :+ emission(blockType, key, m, oversize))
         .count(ScholarChainCounters.BLOCKING_KEYS_EMITTED)
     }
     val n = w.authors.size
@@ -426,10 +488,196 @@ object BlockingLogic {
 
   // ---- reduce side ------------------------------------------------------------------------------
 
-  /** `<stream>\u0001<type>\u0001<key>` of a shuffle key (drops the member suffix). */
+  /** `<stream>\u0001<type>\u0001<key>` of a shuffle key (drops the member suffix); for the chunk
+    * stream `blockchunk\u0001<type>\u0001<key>\u0001<chunk tag>` (one group per chunk).
+    */
   def groupOf(shuffleKey: String): String = {
     val parts = shuffleKey.split('\u0001')
-    if (parts.length >= 3) parts.take(3).mkString("\u0001") else shuffleKey
+    if (parts.length >= 4 && parts(0) == ChunkShuffleStream) parts.take(4).mkString("\u0001")
+    else if (parts.length >= 3) parts.take(3).mkString("\u0001")
+    else shuffleKey
+  }
+
+  private def chunkRow(
+      blockType: String,
+      blockKey: String,
+      memberKind: String,
+      chunkIndex: Int,
+      ids: Iterable[String],
+      runId: String
+  ): String =
+    ujson.write(
+      ujson.Obj(
+        "overflowSchemaVersion" -> TeamLogic.OverflowSchema,
+        "kind" -> "BLOCK_CHUNK",
+        "blockType" -> blockType,
+        "blockKey" -> blockKey,
+        "memberKind" -> (if (memberKind == "M") "RESEARCHER_MENTION" else "WORK"),
+        "chunkIndex" -> chunkIndex,
+        "memberIds" -> ujson.Arr.from(ids.map(ujson.Str(_))),
+        "runId" -> runId
+      )
+    )
+
+  /** The one `BLOCK_SUMMARY` row of an oversize block. The fields and their order are those of
+    * `hadoop-blocking/2`; `boundStage` (P04-LATE-02) is appended last.
+    */
+  private def summaryRow(
+      coarse: Boolean,
+      blockType: String,
+      blockKey: String,
+      memberKind: String,
+      size: Long,
+      max: Int,
+      chunks: Int,
+      runId: String,
+      boundStage: String
+  ): String =
+    if (coarse)
+      ujson.write(
+        ujson.Obj(
+          "overflowSchemaVersion" -> TeamLogic.OverflowSchema,
+          "kind" -> "BLOCK_SUMMARY",
+          "reasonCode" -> CoarseDroppedReason,
+          "blockType" -> blockType,
+          "blockKey" -> blockKey,
+          "memberKind" -> "RESEARCHER_MENTION",
+          "size" -> ujson.Num(size.toDouble),
+          "maxBlockSize" -> max,
+          "chunks" -> 0,
+          "candidatesEmitted" -> 0,
+          "fallback" -> "none: coarse last-resort key; the WHOLE/PREFIX2/SUFFIX2 blocks stand",
+          "runId" -> runId,
+          "boundStage" -> boundStage
+        )
+      )
+    else
+      ujson.write(
+        ujson.Obj(
+          "overflowSchemaVersion" -> TeamLogic.OverflowSchema,
+          "kind" -> "BLOCK_SUMMARY",
+          "reasonCode" -> "BLOCK_EXCEEDS_MAX_BLOCK_SIZE",
+          "blockType" -> blockType,
+          "blockKey" -> blockKey,
+          "memberKind" -> (if (memberKind == "M") "RESEARCHER_MENTION" else "WORK"),
+          "size" -> ujson.Num(size.toDouble),
+          "maxBlockSize" -> max,
+          "chunks" -> chunks,
+          "candidatesEmitted" -> 0,
+          "fallback" -> "deferred: refine the key (second level) or rerun with a larger maxBlockSize",
+          "runId" -> runId,
+          "boundStage" -> boundStage
+        )
+      )
+
+  /** Facts of a chunk group, for the `PREPASS_CHUNK_OVER_BOUND` counter of the Hadoop reducer. */
+  final case class ChunkFacts(overBound: Long)
+
+  /** Reduce of ONE chunk of an oversize block (P04-LATE-02; group key
+    * `blockchunk\u0001<type>\u0001<key>\u0001<chunkIndex>/<chunks>/<size>`). The members arrive in
+    * the same (member id, value hash) order as on the plain key, restricted to the chunk's ranks.
+    * It counts `BLOCK_MEMBERS` (distinct members of the chunk), `DUPLICATE` and `CONFLICT` exactly
+    * as the plain reducer does, and writes the chunk's `BLOCK_CHUNK` row (not for a coarse block,
+    * which is dropped). Chunk 0 also counts `BLOCKS_SEEN` and `OVERSIZED_BLOCK` (or
+    * `NAME_CJK_COARSE_BLOCKS_DROPPED`) and writes the block's one `BLOCK_SUMMARY` with the pre-pass
+    * size and chunk count, `boundStage: "pre-pass"`. Memory: at most the bound of members. A chunk
+    * that has more distinct members than the bound (only if the blocking input differed from the
+    * pre-pass input) is written as several rows with the same `chunkIndex` and counted in
+    * `overBound`; nothing is dropped.
+    */
+  def reduceChunk(
+      groupKey: String,
+      values: Iterator[String],
+      p: BlockParams,
+      sink: Sink
+  ): (BlockStats, ChunkFacts) = {
+    val parts = groupKey.split('\u0001')
+    val (blockType, blockKey) = (parts(1), parts(2))
+    val Array(ci, cn, sz) = parts(3).split('/')
+    val (chunkIndex, chunks, size) = (ci.toInt, cn.toInt, sz.toLong)
+    val coarse = blockType == CjkNameKeys.First1Len
+    val max = boundFor(blockType, p.maxBlockSize)
+    val buffer = ArrayBuffer.empty[String]
+    var peak = 0
+    var distinct = 0L
+    var overBound = 0L
+    var lastId = ""
+    var lastRaw = ""
+    var memberKind = "M"
+    def flush(): Unit = {
+      if (!coarse && buffer.nonEmpty) {
+        sink.emit(
+          Streams.BlockOverflow,
+          blockKey,
+          chunkRow(blockType, blockKey, memberKind, chunkIndex, buffer, p.runId)
+        )
+        sink.count(ScholarChainCounters.BLOCK_OVERFLOW_MEMBERS, buffer.size.toLong)
+      }
+      buffer.clear()
+    }
+    while (values.hasNext) {
+      val raw = values.next()
+      Member.parse(raw) match {
+        case Left(why) =>
+          sink.count(ScholarChainCounters.SCHEMA_FAILURE)
+          sink.reject(
+            RejectRecord(
+              Stage,
+              "derived",
+              blockKey,
+              p.inputPath,
+              -1L,
+              ReasonCode.JsonMalformed,
+              why,
+              p.runId
+            )
+          )
+        case Right(m) =>
+          if (m.id == lastId) {
+            if (raw == lastRaw) sink.count(ScholarChainCounters.DUPLICATE)
+            else sink.count(ScholarChainCounters.CONFLICT)
+            lastRaw = raw
+          } else {
+            lastId = m.id
+            lastRaw = raw
+            memberKind = m.kind
+            distinct += 1
+            if (buffer.size >= max) { overBound += 1; flush() }
+            buffer += m.id
+            peak = math.max(peak, buffer.size)
+          }
+      }
+    }
+    sink.count(ScholarChainCounters.BLOCK_MEMBERS, distinct)
+    flush()
+    val first = chunkIndex == 0
+    if (first) {
+      sink.count(ScholarChainCounters.BLOCKS_SEEN)
+      sink.count(
+        if (coarse) ScholarChainCounters.NAME_CJK_COARSE_BLOCKS_DROPPED
+        else ScholarChainCounters.OVERSIZED_BLOCK
+      )
+      sink.emit(
+        Streams.BlockOverflow,
+        blockKey,
+        summaryRow(
+          coarse,
+          blockType,
+          blockKey,
+          memberKind,
+          size,
+          max,
+          chunks,
+          p.runId,
+          BoundStagePrePass
+        )
+      )
+    }
+    val stats =
+      if (first)
+        BlockStats(1L, if (coarse) 0L else 1L, size, blockType, blockKey, peak)
+      else BlockStats(0L, 0L, 0L, "", "", peak)
+    (stats, ChunkFacts(overBound))
   }
 
   /** @param groupKey
@@ -449,8 +697,7 @@ object BlockingLogic {
       if (parts.length >= 3) (parts(1), parts(2)) else ("UNKNOWN", groupKey)
     val coarse = blockType == CjkNameKeys.First1Len
     // a coarse block is dropped above CoarseBlockSizeCap members (the buffer never grows past it)
-    val max =
-      if (coarse) math.min(p.maxBlockSize, CjkNameKeys.CoarseBlockSizeCap) else p.maxBlockSize
+    val max = boundFor(blockType, p.maxBlockSize)
     val buffer = ArrayBuffer.empty[Member]
     var peak = 0
     var size = 0L
@@ -465,18 +712,7 @@ object BlockingLogic {
       sink.emit(
         Streams.BlockOverflow,
         blockKey,
-        ujson.write(
-          ujson.Obj(
-            "overflowSchemaVersion" -> TeamLogic.OverflowSchema,
-            "kind" -> "BLOCK_CHUNK",
-            "blockType" -> blockType,
-            "blockKey" -> blockKey,
-            "memberKind" -> (if (memberKind == "M") "RESEARCHER_MENTION" else "WORK"),
-            "chunkIndex" -> chunks,
-            "memberIds" -> ujson.Arr.from(buffer.map(m => ujson.Str(m.id))),
-            "runId" -> p.runId
-          )
-        )
+        chunkRow(blockType, blockKey, memberKind, chunks, buffer.map(_.id), p.runId)
       )
       sink.count(ScholarChainCounters.BLOCK_OVERFLOW_MEMBERS, buffer.size.toLong)
       chunks += 1
@@ -528,22 +764,7 @@ object BlockingLogic {
       sink.emit(
         Streams.BlockOverflow,
         blockKey,
-        ujson.write(
-          ujson.Obj(
-            "overflowSchemaVersion" -> TeamLogic.OverflowSchema,
-            "kind" -> "BLOCK_SUMMARY",
-            "reasonCode" -> CoarseDroppedReason,
-            "blockType" -> blockType,
-            "blockKey" -> blockKey,
-            "memberKind" -> "RESEARCHER_MENTION",
-            "size" -> ujson.Num(size.toDouble),
-            "maxBlockSize" -> max,
-            "chunks" -> 0,
-            "candidatesEmitted" -> 0,
-            "fallback" -> "none: coarse last-resort key; the WHOLE/PREFIX2/SUFFIX2 blocks stand",
-            "runId" -> p.runId
-          )
-        )
+        summaryRow(true, blockType, blockKey, memberKind, size, max, 0, p.runId, BoundStageReducer)
       )
     } else if (overflowed) {
       flushChunk()
@@ -551,21 +772,16 @@ object BlockingLogic {
       sink.emit(
         Streams.BlockOverflow,
         blockKey,
-        ujson.write(
-          ujson.Obj(
-            "overflowSchemaVersion" -> TeamLogic.OverflowSchema,
-            "kind" -> "BLOCK_SUMMARY",
-            "reasonCode" -> "BLOCK_EXCEEDS_MAX_BLOCK_SIZE",
-            "blockType" -> blockType,
-            "blockKey" -> blockKey,
-            "memberKind" -> (if (memberKind == "M") "RESEARCHER_MENTION" else "WORK"),
-            "size" -> ujson.Num(size.toDouble),
-            "maxBlockSize" -> max,
-            "chunks" -> chunks,
-            "candidatesEmitted" -> 0,
-            "fallback" -> "deferred: refine the key (second level) or rerun with a larger maxBlockSize",
-            "runId" -> p.runId
-          )
+        summaryRow(
+          false,
+          blockType,
+          blockKey,
+          memberKind,
+          size,
+          max,
+          chunks,
+          p.runId,
+          BoundStageReducer
         )
       )
     } else if (buffer.size < 2) {

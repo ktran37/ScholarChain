@@ -20,13 +20,18 @@ orcid synthetic XML ------>                           |    work-topic-links
                                                                       pair-candidates,
                                                                       large-team-pairs,
                                                                       team-overflow, selected-works
-        team-pair/selected-works          --> [5 blocking]        --> match-candidates,
+        team-pair/selected-works          --> [5 block-size]      --> oversize-keys (pre-pass,
+                                                                      not exported)
+        team-pair/selected-works
+          + block-size/oversize-keys      --> [6 blocking]        --> match-candidates,
                                                                       block-overflow
 ```
 
 The numbers are the order of execution in `PipelineDriver` (the work-order job numbers are
 different: team-pair runs before blocking because blocking reads `selected-works`). A job whose
 input streams are all empty is skipped and listed under `skippedJobs` in the run manifest.
+`block-size` (P04-LATE-02) is the blocking pre-pass; see "Block size bound before the reducer"
+below.
 
 | Job | Input | Map key / value | Shuffle key | Reducer |
 |---|---|---|---|---|
@@ -34,7 +39,8 @@ input streams are all empty is skipped and listed under `skippedJobs` in the run
 | `source-normalize` | OpenAlex works / authors (JSON lines), Crossref works (JSON lines), ORCID XML (whole file per record) via `MultipleInputs` | as above, plus `topics`, `institutions`, `enrichment`, `work-topic-links` | `<stream>\u0001<source>\u0002<id>` (grouping per source and id, so the same DOI in two sources is not a conflict) | `GroupResolver` |
 | `identifier-join` | `SequenceFile` streams `works`, `institutions`, `enrichment` | `id\u0001<scheme:value>` -> member row; `work\u0001<workId>`, `mention\u0001<mentionId>` -> key list; `srckey\u0001<source>:<sourceRecordId>` -> work ID | the same | `IdentifierJoinLogic.reduce` |
 | `team-pair` | `SequenceFile` stream `works` | identity (workId -> work JSON) | workId | `TeamLogic.resolve` |
-| `blocking` | `team-pair/selected-works` | `block\u0001<type>\u0001<key>\u0001<memberId>\u0001<valueHash>` -> compact member JSON | full key; partitioned and grouped by the first three parts | `BlockingLogic.reduce` (streams, at most `maxBlockSize` members in memory) |
+| `block-size` | `team-pair/selected-works` | `BlockingLogic.mapWork` (the blocking key rules, shared code): `block\u0001<type>\u0001<key>\u0001<memberId>\u0001<valueHash>` -> member JSON; nothing else is written | as `blocking` (`BlockPartitioner`, `BlockGroupingComparator`) | `BlockSizeLogic.reduce`: exact distinct-member count per key, O(1) state plus at most `MaxIndexEntries` boundary IDs; writes `oversize-keys` lines for keys above their bound only |
+| `blocking` | `team-pair/selected-works`; loads `block-size/oversize-keys` in every map task | plain key `block\u0001<type>\u0001<key>\u0001<memberId>\u0001<valueHash>`; for an oversize key `blockchunk\u0001<type>\u0001<key>\u0001<chunk>/<chunks>/<size>\u0001<memberId>\u0001<valueHash>` (same value) | full key; partitioned and grouped by the first three parts (four for `blockchunk`) | `BlockingLogic.reduce` (plain block, at most `maxBlockSize` members in memory) or `BlockingLogic.reduceChunk` (one chunk of an oversize block, at most the bound) |
 
 ## Streams and schemas
 
@@ -100,7 +106,20 @@ mapper): `reasonCode` `OVERSIZED_TEAM_CONTEXT_SKIPPED`, `blockType` `COAUTHOR_CO
 above `maxTeamSize`. `kind` `BLOCK_CHUNK`: `blockType`, `blockKey`, `memberKind`, `chunkIndex`,
 `memberIds[]` (at most `maxBlockSize` ids per chunk). `kind` `BLOCK_SUMMARY`: `blockType`,
 `blockKey`, `size` (members seen, adjacent duplicates removed), `maxBlockSize`, `chunks`,
-`candidatesEmitted: 0`, `reasonCode` `BLOCK_EXCEEDS_MAX_BLOCK_SIZE`, `fallback`.
+`candidatesEmitted: 0`, `reasonCode` `BLOCK_EXCEEDS_MAX_BLOCK_SIZE`, `fallback`, and since
+P04-LATE-02 `boundStage` (last field; additive, the schema stays `overflow-v1`): `pre-pass` when
+the `block-size` pre-pass found the block and the blocking mapper split it into chunks before the
+shuffle, `reducer` when the block reached one reducer whole (no pre-pass directory given, or the
+oversize list was above its ceiling).
+
+### `block-oversize-v1` (`block-size/oversize-keys`, P04-LATE-02; not exported)
+
+One gzip JSON line per block key whose DISTINCT member count is above its bound:
+`oversizeSchemaVersion`, `blockType`, `blockKey`, `size` (distinct members), `bound`
+(`maxBlockSize`, or `min(maxBlockSize, 200)` for `NAME_CJK_FIRST1_LEN`), `chunks`
+(`ceil(size / bound)`), `boundaries[]` (the member IDs at distinct ranks `bound, 2 * bound, ...` in
+the reducer's sort order), `ruleVersion` (`hadoop-block-prepass/1`), `runId`, `inputPath`. A key
+whose boundaries would exceed the ceiling has `overCeiling: true` and no `boundaries`.
 
 ### `identifier-link-v1`
 
@@ -133,6 +152,17 @@ see "Per-block candidate cap" below) `CAP_BLOCKS_CAPPED`, `CAP_MEMBERS_CAPPED`,
 streams equal the number of rows in the stream. Per-job counters are in `<job>/_job-manifest.json` and in
 `_run-manifest.json`.
 
+P04-LATE-02 adds a second group, `ScholarChainBlockPrePass` (string group; `ScholarChainCounters`
+lives in `core` and is not extended), reported in the same `counters` maps
+(`JobSupport.counterMap`, non-zero values only). `block-size`: `PREPASS_INPUT_RECORDS`,
+`PREPASS_SCHEMA_FAILURE`, `PREPASS_KEYS` (block keys seen), `PREPASS_MEMBERS` (distinct members
+summed over keys), `PREPASS_OVERSIZE_KEYS` (lines in `oversize-keys`), `PREPASS_BOUNDARIES`,
+`PREPASS_KEYS_OVER_CEILING`. `blocking` (zero, so absent, in a normal run):
+`PREPASS_INDEX_OVER_CEILING` (map tasks that found the list above the ceiling and did not load
+it), `PREPASS_CHUNK_OVER_BOUND` (chunk groups larger than the bound; only if the blocking input
+differed from the pre-pass input). The `blocking` job's `ScholarChainCounters` values are the same
+as before the pre-pass for the same input (checked against goldens, see below).
+
 `VENUE_UNUSABLE` (DBLP): the record has a venue name that cannot be a valid Venue (for example
 `<journal>★</journal>`, punctuation only, so the folded name is empty). The Venue is validated
 before anything is emitted; there is no reject and no `SCHEMA_FAILURE`. The work is accepted once
@@ -160,7 +190,11 @@ the same member ID with different content is a `CONFLICT` (the member that sorts
   `maxBlockSize` 500 (a block of more members is `OVERSIZED_BLOCK`: its member ids are streamed to
   `block-overflow` in chunks, no candidate is emitted, nothing is dropped; the fallback is a
   second-level key in Phase 5 or a rerun with a larger bound; the reducer never holds more than
-  `maxBlockSize` members), `maxRecordBytes` 1 MiB (XML record buffer), `maxLinkMembers` 1000.
+  `maxBlockSize` members; since P04-LATE-02 the `block-size` pre-pass finds such a block first and
+  the blocking mapper splits it into chunk groups of at most the bound before the shuffle, so the
+  whole group no longer reaches one reducer), `maxRecordBytes` 1 MiB (XML record buffer),
+  `maxLinkMembers` 1000. The pre-pass oversize list has its own ceiling,
+  `BlockSizeLogic.MaxIndexEntries` 100,000 entries (above it: reducer-side bound only).
   A block at the bound emits up to `maxBlockSize*(maxBlockSize-1)/2` = 124,750 candidates.
 - Hard ceilings (`RunConfig.problems` refuses a run above them): `maxTeamSize` 1,000 and
   `maxBlockSize` 20,000. The ceiling is the memory bound: `team-pair` builds all `pair-candidates`
@@ -247,6 +281,70 @@ Features (`featureVersion` `blocking-features-v1`, all finite in [0, 1], symmetr
 
 A candidate says two members share a block. It is not a decision.
 
+### Block size bound before the reducer (P04-LATE-02, `hadoop-block-prepass/1`)
+
+Before P04-LATE-02 the bound took effect in the reducer only: the whole oversize group reached
+one reducer, which streamed it into `BLOCK_CHUNK` rows. Now a pre-pass applies it before the
+blocking shuffle:
+
+1. `block-size` maps the blocking input with the SAME code (`BlockingLogic.mapWork` with
+   `OversizeIndex.Empty`), partitions, sorts and groups exactly like `blocking`, and counts the
+   DISTINCT members of each block key (a repeated member ID is counted once, so duplicates never
+   make a block oversize). It writes `oversize-keys` (`block-oversize-v1`) for the keys above their
+   bound only, with the size and the chunk boundaries (the IDs at distinct ranks `bound`,
+   `2 * bound`, ...).
+2. Every `blocking` map task loads that list (`BlockSizeJob.loadIndex`; the directory must hold
+   `_SUCCESS`, else the task fails; when it has part files, `block-size/oversize-keys` is listed
+   with sha256 among the `blocking` inputs of its job manifest and `jobGraph` entry; the blocking
+   run config, and so `inputPath` in the candidates' provenance, is unchanged). A member of an oversize key is NOT sent under the plain key:
+   it goes to `blockchunk\u0001<type>\u0001<key>\u0001<chunk>/<chunks>/<size>`, where `chunk` is
+   found by binary search of its ID over the boundaries (UTF-8 byte order of `<id>\u0001`, the
+   order the Text sort comparator gives). Each chunk is its own reduce group, partitioned by its
+   own key, so the chunks of one block are spread over the reducers and no reduce group holds more
+   than the bound of distinct members (exact chunks, no salt spread). Normal blocks are emitted
+   exactly as before.
+3. `BlockingLogic.reduceChunk` writes the chunk's `BLOCK_CHUNK` row (not for a coarse CJK block,
+   which is dropped) and counts `BLOCK_MEMBERS`, `DUPLICATE` and `CONFLICT` as the plain reducer
+   does (all copies of one member ID are in one chunk). The reducer of chunk 0 also counts
+   `BLOCKS_SEEN` and `OVERSIZED_BLOCK` (or `NAME_CJK_COARSE_BLOCKS_DROPPED`) and writes the
+   block's ONE `BLOCK_SUMMARY`, with the pre-pass size and chunk count and `boundStage:
+   "pre-pass"`.
+
+Ceiling: the blocking mapper holds at most `BlockSizeLogic.MaxIndexEntries` = 100,000 entries
+(one per oversize key plus one per boundary; at bound 500 that is, for example, 10,000 keys
+holding 45 million member entries). Above it the list is NOT loaded: no key is re-keyed, every
+oversize block takes the reducer-side bound as before, `PREPASS_INDEX_OVER_CEILING` counts the
+map tasks, and every summary says `boundStage: "reducer"`. The output stays correct.
+
+What is unchanged (checked by `BlockPrePassSpec` against goldens captured on `7931eeb`, before
+the change, by `BlockPrePassGolden`): `match-candidates` byte for byte (rows in part-file order,
+the output root normalized) for the fixture runs at `maxBlockSize` 500, 3, 2 and 5 and a
+synthetic run with duplicates, conflicts, oversize and coarse CJK blocks; the `blocking` job's
+counters (all of them, including `OVERSIZED_BLOCK`, `NAME_CJK_COARSE_BLOCKS_DROPPED`,
+`BLOCK_MEMBERS`, `DUPLICATE`, `CONFLICT`, `BLOCKS_SEEN`, `BLOCK_OVERFLOW_MEMBERS`); the `stats`
+lines' `oversizedBlocks`, `largestBlockSize` and `peakBufferedMembers`; every other exported stream;
+`PipelineDriver.ExportMap`, `Phase4JsonlExport`, the run manifest's top-level `ruleVersions`.
+
+What changed, exactly: (a) the `BLOCK_CHUNK` rows of an oversize block now come from one reducer
+per chunk, so their ORDER in `block-overflow` (and in the exported `overflow`) and the part files
+they land in changed; the chunk boundaries, `chunkIndex` values, `memberIds` and the row bytes are
+the same as before (chunk `c` is still distinct ranks `[c * bound, (c + 1) * bound)`); (b) the
+`BLOCK_SUMMARY` row has the added last field `boundStage`, and it is written by the chunk-0 reducer
+(it no longer follows its block's chunk rows in the same part file); (c) the run has one more job,
+`block-size` (job directory, `_job-manifest.json`, an entry in `jobGraph`, `partitionCounts` and
+`frameworkCounters`; its reducer count is the default, `reducers.block-size` is not a settable
+key); (d) the new counter group above.
+
+Run ID and provenance: `BlockingLogic.RuleVersion` (`hadoop-blocking/2`) and
+`PipelineDriver.ProducerVersions` are NOT changed, so run IDs are the same as before for the same
+inputs and settings. Both feed the run-id digest; bumping them would change every run ID and every
+golden although `match-candidates` is byte-identical. This follows the P04-LATE-01 precedent
+(`TeamLogic.RuleVersion` scaladoc). The new rule is recorded as `BlockingLogic.
+BlockPrePassRuleVersion` = `hadoop-block-prepass/1`: the `ruleVersion` of the `block-size` job
+(job manifest, `jobGraph`), in every `oversize-keys` line, and as `boundStage: "pre-pass"` in the
+summaries. It is not in `PipelineDriver.RuleVersions`, so the run manifest's `ruleVersions` and the
+JSON-lines export manifest are unchanged.
+
 ### CJK name keys (H2, `name-keys-cjk/1`)
 
 Semantics copied from the entity-resolution reference (`CjkNameKeys`); there is no code dependency
@@ -273,7 +371,9 @@ key, so the pair-dedup rule (smallest common key within a block type) is unchang
 
 Coarse block: the reducer buffers at most `min(maxBlockSize, 200)` members of a
 `NAME_CJK_FIRST1_LEN` block. A block of more than that bound (200 with the default `maxBlockSize`
-of 500) is DROPPED, not chunked: no candidate is emitted, `NAME_CJK_COARSE_BLOCKS_DROPPED` is
+of 500) is DROPPED, not chunked (since P04-LATE-02 the pre-pass finds it and its members are
+routed to chunk groups of at most the bound, which only count them and write no `BLOCK_CHUNK`
+row): no candidate is emitted, `NAME_CJK_COARSE_BLOCKS_DROPPED` is
 counted (not `OVERSIZED_BLOCK`), and one `BLOCK_SUMMARY` row with `reasonCode`
 `COARSE_BLOCK_DROPPED`, the size and `candidatesEmitted: 0` is written to `block-overflow`. A block
 of exactly the bound is kept. The drop is counted, but its candidate pairs are LOST: the

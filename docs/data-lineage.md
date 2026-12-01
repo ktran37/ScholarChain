@@ -86,19 +86,19 @@ Job names from the course assignment's ["Detailed Hadoop requirements"](course-a
 | J01 DblpExtractJob | `dblp-extract` | same |
 | J02 SourceNormalizeJob | `source-normalize` | OpenAlex works and authors, Crossref, synthetic ORCID. OpenCitations, arXiv, S2 and Papers with Code are **not implemented** |
 | J03 ExactIdentifierIndexJob, J04 ExactIdentifierJoinJob | `identifier-join` | **merged**: the map emits the keyed index, the reduce joins and flags conflicts |
-| J05 BlockingKeyJob, J06 CandidateJoinJob | `blocking` | **merged**: the map emits block keys, the reduce emits candidate features |
+| J05 BlockingKeyJob, J06 CandidateJoinJob | `block-size`, `blocking` | **merged**: the map emits block keys, the reduce emits candidate features. A pre-pass job, `block-size` (P04-LATE-02), counts the distinct members of every block key first, so the blocking mapper can split an oversize block into chunk groups of at most the bound before the shuffle (section 4.7) |
 | J07 PublicationTeamJob, J08 CoauthorPairExpansionJob | `team-pair` | **merged**: one reduce per work writes teams, author rows and pairs |
 | J09 GraphCandidateExportJob | `PipelineDriver` export and `Phase4JsonlExport` | **not a MapReduce job**: the driver copies part files to export folders and writes JSON lines. Match decisions come from entity resolution, so they are not in it |
 
-Order of execution: dblp-extract, source-normalize, identifier-join, team-pair, blocking (blocking reads `selected-works` from team-pair).
+Order of execution: dblp-extract, source-normalize, identifier-join, team-pair, block-size, blocking (block-size and blocking read `selected-works` from team-pair; every blocking map task also loads `block-size/oversize-keys`). `block-size` was added in P04-LATE-02, so runs A and B had the other five jobs only.
 
-### 4.2 Common to all five jobs
+### 4.2 Common to all six jobs
 
 | Item | Value |
 |---|---|
 | Combiner | none (no `setCombinerClass` in `modules/hadoop/src/main`) |
 | Partitioner | `HashPartitioner` on the Text key, unless stated ([`JobSupport.scala`](../modules/hadoop/src/main/scala/org/scholarchain/hadoop/JobSupport.scala) lines 92 to 121) |
-| Reducers | `reducers.<job>`, else `defaultReducers` = 2. A and B used 2 per job ([A1 manifest] `partitionCounts`) |
+| Reducers | `reducers.<job>`, else `defaultReducers` = 2. A and B used 2 per job ([A1 manifest] `partitionCounts`). `block-size` always uses `defaultReducers`: it is not in `RunConfig.JobNames` ([`RunConfig.scala`](../modules/hadoop/src/main/scala/org/scholarchain/hadoop/RunConfig.scala) line 168), so a `reducers.block-size` key is refused |
 | S3 input | staged inputs `<artifact>/bounded-run/course/inputs/<source>/`, or an earlier job's stream |
 | S3 output | `<artifact>/bounded-run/course/out/attempt-<n>/<snapshot>/<runId>/<job>/<stream>/part-*` |
 | Compression | Gzip map output; Gzip BLOCK `SequenceFile<Text,Text>` for entity streams; gzip JSON lines for audit streams |
@@ -171,19 +171,34 @@ Researcher IDs here are provisional: one `scid-v1` per mention, making no identi
 
 ### 4.7 blocking (J05 and J06)
 
-Code: [`BlockingJob.scala`](../modules/hadoop/src/main/scala/org/scholarchain/hadoop/BlockingJob.scala) (`configure`, line 143), rule `hadoop-blocking/2`, with the cap `hadoop-blocking/2+blocking-candidate-cap/1`.
+Code: [`BlockingJob.scala`](../modules/hadoop/src/main/scala/org/scholarchain/hadoop/BlockingJob.scala) (`configure`, line 184), rule `hadoop-blocking/2`, with the cap `hadoop-blocking/2+blocking-candidate-cap/1`. Pre-pass: [`BlockSizeJob.scala`](../modules/hadoop/src/main/scala/org/scholarchain/hadoop/BlockSizeJob.scala) (`configure`, line 277), rule `hadoop-block-prepass/1` (`BlockingLogic.BlockPrePassRuleVersion`). The pre-pass rule is the `ruleVersion` of the `block-size` job manifest and its `jobGraph` entry and is in every `oversize-keys` line. It is not in `PipelineDriver.RuleVersions`, so run IDs, the run manifest's top-level `ruleVersions` and the export manifest are unchanged ([module README](../modules/hadoop/README.md), "Block size bound before the reducer").
+
+**block-size (pre-pass, P04-LATE-02).** Runs just before `blocking`, over the same input.
 
 | Item | Contract |
 |---|---|
 | Input format | `SequenceFileInputFormat` on `team-pair/selected-works` |
+| Mapper output | `BlockingLogic.mapWork` with `OversizeIndex.Empty`: the same `block\u0001<type>\u0001<key>\u0001<memberId>\u0001<valueHash>` keys and member JSON as `blocking` (one key rule for both jobs); nothing else is written |
+| Partitioner | `BlockPartitioner` with `BlockGroupingComparator`, as `blocking` |
+| Reducer | `BlockSizeLogic.reduce`: the exact count of DISTINCT members per block key (a repeated member ID counts once), O(1) state plus at most `MaxIndexEntries` boundary IDs. Output `oversize-keys` (`block-oversize-v1`, gzip JSON lines, not exported): one line per key above its bound (`maxBlockSize`, or `min(maxBlockSize, 200)` for `NAME_CJK_FIRST1_LEN`) with `size`, `bound`, `chunks`, `boundaries` (the member IDs at distinct ranks `bound, 2 * bound, ...`), `ruleVersion`, `runId`, `inputPath` |
+| Counters | Group `ScholarChainBlockPrePass`, in the job and run manifests: `PREPASS_INPUT_RECORDS`, `PREPASS_SCHEMA_FAILURE`, `PREPASS_KEYS`, `PREPASS_MEMBERS`, `PREPASS_OVERSIZE_KEYS`, `PREPASS_BOUNDARIES`, `PREPASS_KEYS_OVER_CEILING` |
+| Rejects | none: an invalid work is only counted (`PREPASS_SCHEMA_FAILURE`); `blocking` rejects the same record |
+
+**blocking.**
+
+| Item | Contract |
+|---|---|
+| Input format | `SequenceFileInputFormat` on `team-pair/selected-works`; every map task also loads `block-size/oversize-keys` (`BlockSizeJob.loadIndex`; the directory must hold `_SUCCESS`, else the task fails) |
 | Input key, value | work ID; work JSON |
-| Mapper output | `block\u0001<type>\u0001<key>\u0001<memberId>\u0001<valueHash>` to compact member JSON |
-| Partitioner | `BlockPartitioner` on the block part, with `BlockGroupingComparator`: a secondary sort that streams one block in a fixed order |
-| Reducer | at most `maxBlockSize` 500 members in memory; output `match-candidates` (features in [0, 1]), `block-overflow` and `stats` |
-| Giant groups | a block above 500 emits no candidate: its members go to `block-overflow`. Coarse CJK blocks above 200 are dropped and counted. B also used the cap K = 5 (a hash ring, no randomness): 774,173 kept, 3,193,055 dropped |
-| Counters | Map: `INPUT_RECORDS`, `ACCEPTED`, `REJECTED`, `SCHEMA_FAILURE`, `BLOCKING_KEYS_EMITTED`, `MENTIONS_WITHOUT_NAME_KEY`, `MENTIONS_WITHOUT_ANY_KEY`, `OVERSIZED_TEAM_CONTEXT_SKIPPED`, `NAME_KEYS_CJK_EMITTED`, `NAME_CJK_NAME_TOO_LONG`, `NAME_CJK_INVALID_TEXT`. Reduce: `BLOCKS_SEEN`, `BLOCK_MEMBERS`, `BLOCK_SINGLETON`, `OVERSIZED_BLOCK`, `BLOCK_OVERFLOW_MEMBERS`, `NAME_CJK_COARSE_BLOCKS_DROPPED`, `MATCH_CANDIDATES_EMITTED`, `PAIR_DEDUP_SKIPPED`, `DUPLICATE`, `CONFLICT`, `SCHEMA_FAILURE`, `REJECTED`; with the cap on, `CAP_BLOCKS_CAPPED`, `CAP_MEMBERS_CAPPED`, `CAP_CANDIDATES_DROPPED`, `CAP_CANDIDATES_KEPT` |
+| Mapper output | `block\u0001<type>\u0001<key>\u0001<memberId>\u0001<valueHash>` to compact member JSON. A member of an oversize key goes instead to `blockchunk\u0001<type>\u0001<key>\u0001<chunk>/<chunks>/<size>\u0001<memberId>\u0001<valueHash>` (same value), where `chunk` is found by binary search of the member ID over the key's boundaries. Normal blocks are emitted as before |
+| Partitioner | `BlockPartitioner` on the block part (the first three key parts; four for `blockchunk`), with `BlockGroupingComparator`: a secondary sort that streams one block, or one chunk, in a fixed order |
+| Reducer | `BlockingLogic.reduce` for a plain block, at most `maxBlockSize` 500 members in memory; `BlockingLogic.reduceChunk` for one chunk of an oversize block, at most the bound. Output `match-candidates` (features in [0, 1]), `block-overflow` and `stats` |
+| Giant groups | a block above 500 emits no candidate: its members go to `block-overflow`. Since P04-LATE-02 the pre-pass finds such a block first and the mapper splits it into chunk groups of at most the bound, so the whole group no longer reaches one reducer; the reducer of chunk 0 writes the block's one `BLOCK_SUMMARY`, with `boundStage: "pre-pass"`. Above `BlockSizeLogic.MaxIndexEntries` (100,000 entries: one per oversize key plus one per boundary) the list is not loaded, the reducer-side bound applies as before (`boundStage: "reducer"`), and `PREPASS_INDEX_OVER_CEILING` is counted. Coarse CJK blocks above 200 are dropped and counted (with the pre-pass, their chunk groups only count and write no `BLOCK_CHUNK` row). B also used the cap K = 5 (a hash ring, no randomness): 774,173 kept, 3,193,055 dropped. B ran before the pre-pass existed |
+| Counters | Map: `INPUT_RECORDS`, `ACCEPTED`, `REJECTED`, `SCHEMA_FAILURE`, `BLOCKING_KEYS_EMITTED`, `MENTIONS_WITHOUT_NAME_KEY`, `MENTIONS_WITHOUT_ANY_KEY`, `OVERSIZED_TEAM_CONTEXT_SKIPPED`, `NAME_KEYS_CJK_EMITTED`, `NAME_CJK_NAME_TOO_LONG`, `NAME_CJK_INVALID_TEXT`. Reduce: `BLOCKS_SEEN`, `BLOCK_MEMBERS`, `BLOCK_SINGLETON`, `OVERSIZED_BLOCK`, `BLOCK_OVERFLOW_MEMBERS`, `NAME_CJK_COARSE_BLOCKS_DROPPED`, `MATCH_CANDIDATES_EMITTED`, `PAIR_DEDUP_SKIPPED`, `DUPLICATE`, `CONFLICT`, `SCHEMA_FAILURE`, `REJECTED`; with the cap on, `CAP_BLOCKS_CAPPED`, `CAP_MEMBERS_CAPPED`, `CAP_CANDIDATES_DROPPED`, `CAP_CANDIDATES_KEPT`. Group `ScholarChainBlockPrePass` (zero, so absent, in a normal run): `PREPASS_INDEX_OVER_CEILING` (map tasks that did not load the list), `PREPASS_CHUNK_OVER_BOUND` (chunk groups above the bound; only if the blocking input differed from the pre-pass input) |
 | Rejects | Map: `SCHEMA_FAILURE` (an invalid work). Reduce: `JSON_MALFORMED` (an unreadable member), `SCHEMA_FAILURE` (an invalid candidate). `BLOCK_EXCEEDS_MAX_BLOCK_SIZE`, `COARSE_BLOCK_DROPPED` and `OVERSIZED_TEAM_CONTEXT_SKIPPED` are overflow reasons, not rejects |
-| Fixture | [`BlockingLogicSpec`](../modules/hadoop/src/test/scala/org/scholarchain/hadoop/BlockingLogicSpec.scala), [`CandidateCapSpec`](../modules/hadoop/src/test/scala/org/scholarchain/hadoop/CandidateCapSpec.scala), [`CjkBlockingSpec`](../modules/hadoop/src/test/scala/org/scholarchain/hadoop/CjkBlockingSpec.scala), [`StageBJobsSpec`](../modules/hadoop/src/test/scala/org/scholarchain/hadoop/StageBJobsSpec.scala) |
+| Fixture | [`BlockingLogicSpec`](../modules/hadoop/src/test/scala/org/scholarchain/hadoop/BlockingLogicSpec.scala), [`CandidateCapSpec`](../modules/hadoop/src/test/scala/org/scholarchain/hadoop/CandidateCapSpec.scala), [`CjkBlockingSpec`](../modules/hadoop/src/test/scala/org/scholarchain/hadoop/CjkBlockingSpec.scala), [`StageBJobsSpec`](../modules/hadoop/src/test/scala/org/scholarchain/hadoop/StageBJobsSpec.scala), [`BlockPrePassSpec`](../modules/hadoop/src/test/scala/org/scholarchain/hadoop/BlockPrePassSpec.scala) (pre-pass and chunk re-keying; goldens in [`p04-late-02/`](../modules/hadoop/src/test/resources/p04-late-02/), captured on `7931eeb` before the change by [`BlockPrePassGolden`](../modules/hadoop/src/test/scala/org/scholarchain/hadoop/BlockPrePassGolden.scala), sha256 pinned) |
+
+What the pre-pass changes, per the [module README](../modules/hadoop/README.md) ("Block size bound before the reducer"): `match-candidates` and the `blocking` job's `ScholarChainCounters` values are the same as before for the same input (checked by `BlockPrePassSpec` against the goldens at `maxBlockSize` 500, 3, 2 and 5 and a synthetic case). The `BLOCK_CHUNK` rows of an oversize block now come from one reducer per chunk, so their order in `block-overflow` and the part files they land in changed; their bytes did not. `BLOCK_SUMMARY` gains the last field `boundStage` (schema still `overflow-v1`).
 
 ### 4.8 Export (J09)
 

@@ -235,12 +235,25 @@ object JobSupport {
     }
   }
 
+  /** The non-zero ScholarChain counters of a job, plus the non-zero counters of the
+    * `BlockSizeJob.CounterGroup` group (P04-LATE-02; all named `PREPASS_*`, so no name clashes with
+    * `ScholarChainCounters`, which lives in `core` and is not extended). A job that never touches
+    * that group gets exactly the map it got before.
+    */
   def counterMap(job: Job): Map[String, Long] =
     ScholarChainCounters.values.toVector
       .sortBy(_.toString)
       .map { c =>
         c.toString -> job.getCounters.findCounter(c).getValue
       }
+      .filter(_._2 != 0L)
+      .toMap ++ prePassCounters(job.getCounters)
+
+  private[hadoop] def prePassCounters(c: org.apache.hadoop.mapreduce.Counters): Map[String, Long] =
+    Option(c.getGroup(BlockSizeJob.CounterGroup))
+      .map(_.iterator().asScala.toVector)
+      .getOrElse(Vector.empty)
+      .map(x => x.getName -> x.getValue)
       .filter(_._2 != 0L)
       .toMap
 

@@ -39,6 +39,13 @@ final class BlockGroupingComparator extends WritableComparator(classOf[Text], tr
   * `maxBlockSize` members; with `RunConfig.maxCandidatesPerMember` K > 0 a block of more than
   * `2K + 1` members keeps only its hash-ring pairs (`BlockingLogic.CandidateCapVersion`). Output:
   * `<root>/<snapshot>/<runId>/blocking/{match-candidates,block-overflow,rejects,stats}/part-*`.
+  *
+  * P04-LATE-02: when `configure` gets the finished `block-size` directory (the pipeline always
+  * passes it), every map task loads its oversize-key list (`BlockSizeJob.loadIndex`, at most
+  * `BlockSizeLogic.MaxIndexEntries` entries; above that the list is not used and
+  * `PREPASS_INDEX_OVER_CEILING` is counted) and sends the members of an oversize key under
+  * `blockchunk\u0001<type>\u0001<key>\u0001<chunk>/<chunks>/<size>` (one reduce group per chunk of
+  * at most the bound, `BlockingLogic.reduceChunk`) instead of the plain block key.
   */
 object BlockingJob {
   val Name = "blocking"
@@ -59,21 +66,45 @@ object BlockingJob {
       rc.maxCandidatesPerMember
     )
 
+  /** Configuration key of the finished `block-size` job directory (set by `configure` when the
+    * pipeline ran the pre-pass). Unset: no re-keying, the reducer-side bound only (the behaviour
+    * before P04-LATE-02; `BLOCK_SUMMARY` then says `boundStage: "reducer"`).
+    */
+  val PrePassDirKey = "scholarchain.blocking.prePassDir"
+
+  /** Ceiling of the loaded oversize list (default `BlockSizeLogic.MaxIndexEntries`; tests lower
+    * it). Not a run-config field and not part of the run ID.
+    */
+  val PrePassCeilingKey = "scholarchain.blocking.prePassMaxEntries"
+
+  /** Shuffle streams of the blocking mapper: plain blocks and the chunks of oversize blocks. */
+  val ShuffledStreams: Set[String] =
+    Set(BlockingLogic.ShuffleStream, BlockingLogic.ChunkShuffleStream)
+
   final class BlockMapper extends Mapper[Text, Text, Text, Text] {
     private var rc: RunConfig = _
     private var p: BlockParams = _
     private var mos: MultipleOutputs[Text, Text] = _
+    private var oversize: OversizeIndex = OversizeIndex.Empty
 
     override def setup(context: MapCtx): Unit = {
       rc = JobSupport.readRunConfig(context.getConfiguration)
       p = params(rc)
       mos = new MultipleOutputs[Text, Text](context)
+      Option(context.getConfiguration.get(PrePassDirKey)).filter(_.nonEmpty).foreach { dir =>
+        val ceiling = context.getConfiguration
+          .getInt(PrePassCeilingKey, BlockSizeLogic.MaxIndexEntries)
+        oversize = BlockSizeJob.loadIndex(context.getConfiguration, dir, ceiling)
+        if (oversize.overCeiling)
+          context.getCounter(BlockSizeJob.CounterGroup, "PREPASS_INDEX_OVER_CEILING").increment(1L)
+      }
     }
 
     override def map(key: Text, value: Text, context: MapCtx): Unit = {
       val base = Outcome.empty.count(ScholarChainCounters.INPUT_RECORDS)
       val outcome = Contracts.read[WorkRecord](value.toString) match {
-        case Right(w) => base ++ BlockingLogic.mapWork(w, p).count(ScholarChainCounters.ACCEPTED)
+        case Right(w) =>
+          base ++ BlockingLogic.mapWork(w, p, oversize).count(ScholarChainCounters.ACCEPTED)
         case Left(vs) =>
           val ctx = Ctx(
             rc.runId,
@@ -95,7 +126,7 @@ object BlockingJob {
         mos,
         shuffle = true,
         None,
-        Set(BlockingLogic.ShuffleStream)
+        ShuffledStreams
       )
     }
 
@@ -115,9 +146,15 @@ object BlockingJob {
     override def reduce(key: Text, values: java.lang.Iterable[Text], context: RedCtx): Unit = {
       val group = BlockingLogic.groupOf(key.toString) // before iterating: the key object is reused
       val sink = new JobSupport.HadoopSink(context, mos)
-      stats = stats.merge(
-        BlockingLogic.reduce(group, values.iterator().asScala.map(_.toString), p, sink)
-      )
+      val in = values.iterator().asScala.map(_.toString)
+      if (group.startsWith(BlockingLogic.ChunkShuffleStream + "\u0001")) {
+        val (s, facts) = BlockingLogic.reduceChunk(group, in, p, sink)
+        if (facts.overBound > 0L)
+          context
+            .getCounter(BlockSizeJob.CounterGroup, "PREPASS_CHUNK_OVER_BOUND")
+            .increment(facts.overBound)
+        stats = stats.merge(s)
+      } else stats = stats.merge(BlockingLogic.reduce(group, in, p, sink))
     }
 
     override def cleanup(context: RedCtx): Unit = {
@@ -140,8 +177,13 @@ object BlockingJob {
     }
   }
 
-  def configure(conf: Configuration, rc: RunConfig): Job = {
+  /** @param prePassDir
+    *   the finished `block-size` job directory of the same input and settings (the pipeline passes
+    *   it); `None` keeps the reducer-side bound only
+    */
+  def configure(conf: Configuration, rc: RunConfig, prePassDir: Option[String] = None): Job = {
     JobSupport.putRunConfig(conf, rc)
+    prePassDir.foreach(conf.set(PrePassDirKey, _))
     val job = Job.getInstance(conf, s"$Name-${rc.runId}")
     job.setJarByClass(BlockingJob.getClass)
     job.setInputFormatClass(classOf[SequenceFileInputFormat[Text, Text]])

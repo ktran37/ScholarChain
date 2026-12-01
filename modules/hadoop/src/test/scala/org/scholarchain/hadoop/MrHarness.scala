@@ -197,7 +197,7 @@ object MrHarness {
       .asScala
       .map(c => c.getName -> c.getValue)
       .filter(_._2 != 0L)
-      .toMap
+      .toMap ++ JobSupport.prePassCounters(counters)
     Result(
       flat,
       java.nio.file.Paths.get(out.toUri),
